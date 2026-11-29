@@ -31,10 +31,10 @@ export type AgentPlugin = {
 };
 
 export const PLUGIN_ORDER = [
-  "spec-coding", "shadcn-ui-mcp", "anti-slop-design", "playwright-browser-mcp", "glavred-check", "typograf-tilda",
-  "geo-audit-plugin", "schema-llms-kit", "yandex-webmaster-mcp", "google-search-console-mcp", "yandex-metrica-mcp",
+  "spec-coding", "shadcn-ui-mcp", "anti-slop-design", "playwright-browser-mcp", "website-performance", "website-plugin-discovery", "glavred-check", "typograf-tilda",
+  "geo-audit-plugin", "schema-llms-kit", "website-analytics", "yandex-webmaster-mcp", "google-search-console-mcp", "yandex-metrica-mcp",
   "content-factory-plugin", "deploy-kit-actions", "telegram-lead-router", "github-pr-plugin",
-  "obsidian-llm-wiki", "todoist-calendar-mcp", "site-health-monitor",
+  "website-security", "website-monitoring", "obsidian-llm-wiki", "todoist-calendar-mcp", "site-health-monitor",
 ];
 
 const dir = path.join(process.cwd(), "../Library/Plugins");
