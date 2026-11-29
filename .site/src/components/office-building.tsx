@@ -6,6 +6,8 @@ import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/pixelify-sans/700.css";
 import { officeFloors, officeHost, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
 import { cn } from "@/lib/utils";
+import { useTypewriter } from "@/lib/use-typewriter";
+import { AgentSprite, shade } from "./agent-sprite";
 
 /*
  * Пиксельное здание NikAlimp в духе app.teamly.to.
@@ -57,137 +59,6 @@ const C = {
   yellow: "#ffe36e",
   sky: "#64b5f6",
 };
-const SKINS = ["#f6d2b0", "#e8b48a", "#c98b5e"];
-
-function shade(hex: string, k = 0.28) {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = (v: number) => Math.min(255, Math.round(v * (1 - k))).toString(16).padStart(2, "0");
-  return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
-}
-
-/* ---------- Пиксельный спрайт сотрудника ---------- */
-// o контур, h волосы, H тень волос, s кожа, S тень кожи, r румянец, c одежда, C тень одежды, w воротник, p брюки, b обувь
-const BODY = [
-  "................",
-  "....oooooooo....",
-  "...ohhhhhhhho...",
-  "..ohhhhhhhhhho..",
-  "..ohhhhhhhHHho..",
-  "..ohssssssssho..",
-  "..osssssssssso..",
-  "..osssssssssso..",
-  "..osssssssssso..",
-  "..osrssssssrso..",
-  "...osssSSssso...",
-  "....oossssoo....",
-  "...occcwwccco...",
-  "..occcccccccco..",
-  ".occcccccccccco.",
-  ".ocCccccccccCco.",
-  ".osCccccccccCso.",
-  ".oocCCCCCCCCcoo.",
-  "...oppppppppo...",
-  "...opppoopppo...",
-];
-const LEGS_A = ["...oppo..oppo...", "...oppo..oppo...", "..obbbo..obbbo..", "..ooooo..ooooo.."];
-const LEGS_B = ["...oppo..oppo...", "..obbbo..oppo...", "..ooooo.obbbo...", "........ooooo..."];
-
-function applyHair(rows: string[], style: OfficeEmployee["hairStyle"]) {
-  const g = rows.map((r) => r.split(""));
-  const set = (r: number, c: number, v: string) => {
-    if (g[r] && c >= 0 && c < 16) g[r][c] = v;
-  };
-  if (style === "bun") {
-    set(0, 6, "o"); set(0, 7, "h"); set(0, 8, "h"); set(0, 9, "o");
-  }
-  if (style === "long") {
-    for (let r = 5; r <= 11; r++) { set(r, 3, "h"); set(r, 12, "h"); set(r, 2, "o"); set(r, 13, "o"); }
-    set(11, 4, "o"); set(11, 11, "o");
-  }
-  if (style === "spiky") {
-    set(0, 4, "o"); set(0, 7, "o"); set(0, 10, "o");
-    set(1, 4, "h"); set(1, 7, "h"); set(1, 10, "h");
-  }
-  if (style === "cap") {
-    for (let c = 3; c <= 12; c++) { set(2, c, "c"); set(3, c, "c"); }
-    for (let c = 3; c <= 14; c++) set(4, c, "C");
-    set(4, 15, "o"); set(3, 13, "o"); set(2, 12, "o");
-  }
-  return g.map((r) => r.join(""));
-}
-
-function PixelRows({ rows, y0, pal }: { rows: string[]; y0: number; pal: Record<string, string> }) {
-  const rects: ReactNode[] = [];
-  rows.forEach((row, ri) => {
-    let c = 0;
-    while (c < row.length) {
-      const ch = row[c];
-      if (ch === ".") { c++; continue; }
-      let end = c + 1;
-      while (end < row.length && row[end] === ch) end++;
-      rects.push(<rect key={`${ri}-${c}`} x={c} y={y0 + ri} width={end - c} height={1} fill={pal[ch]} />);
-      c = end;
-    }
-  });
-  return <>{rects}</>;
-}
-
-function AgentSprite({ emp, className }: { emp: OfficeEmployee; className?: string }) {
-  const skin = SKINS[emp.skin] ?? SKINS[0];
-  const pal: Record<string, string> = {
-    o: C.out, h: emp.hair, H: shade(emp.hair, 0.35), s: skin, S: shade(skin, 0.15), r: "#f3a6a0",
-    c: emp.accent, C: shade(emp.accent), w: C.white, p: "#3b4a6b", b: C.out,
-  };
-  const body = applyHair(BODY, emp.hairStyle);
-  return (
-    <svg viewBox="0 0 16 24" shapeRendering="crispEdges" className={cn("px-sprite block h-auto w-full overflow-visible", className)} aria-hidden="true">
-      <rect x="2" y="23" width="12" height="1" fill="#000" opacity="0.14" />
-      <g className="px-legs-a"><PixelRows rows={LEGS_A} y0={20} pal={pal} /></g>
-      <g className="px-legs-b"><PixelRows rows={LEGS_B} y0={20} pal={pal} /></g>
-      <g className="px-upper">
-        <PixelRows rows={body} y0={0} pal={pal} />
-        {/* Глаза: моргают */}
-        <g className="px-eyes" fill="#1d2230">
-          <rect x="5" y="7" width="1" height="2" />
-          <rect x="10" y="7" width="1" height="2" />
-        </g>
-        {emp.accessory === "glasses" && (
-          <g fill={C.out}>
-            <rect x="4" y="6" width="3" height="1" /><rect x="9" y="6" width="3" height="1" />
-            <rect x="4" y="9" width="3" height="1" /><rect x="9" y="9" width="3" height="1" />
-            <rect x="3" y="7" width="1" height="2" /><rect x="7" y="7" width="2" height="1" /><rect x="12" y="7" width="1" height="2" />
-          </g>
-        )}
-        {emp.accessory === "headset" && (
-          <g>
-            <rect x="1" y="6" width="2" height="4" fill={C.out} />
-            <rect x="13" y="6" width="2" height="4" fill={C.out} />
-            <rect x="3" y="10" width="1" height="1" fill={C.out} />
-            <rect x="4" y="11" width="2" height="1" fill={emp.accent} />
-          </g>
-        )}
-        {emp.accessory === "coffee" && (
-          <g>
-            <rect x="13" y="13" width="4" height="4" fill={C.out} />
-            <rect x="14" y="14" width="2" height="2" fill={C.white} />
-            <rect x="17" y="14" width="1" height="2" fill={C.out} />
-            <g className="px-steam" fill="#cfd7e3">
-              <rect x="14" y="11" width="1" height="1" /><rect x="15" y="10" width="1" height="1" />
-            </g>
-          </g>
-        )}
-        {emp.accessory === "laptop" && (
-          <g>
-            <rect x="3" y="14" width="10" height="5" fill={C.out} />
-            <rect x="4" y="15" width="8" height="3" fill="#cfd7e3" />
-            <rect x="7" y="16" width="2" height="1" fill={emp.accent} />
-          </g>
-        )}
-      </g>
-    </svg>
-  );
-}
-
 /* ---------- Мебель и декор (SVG-юниты этажа) ---------- */
 function Plant({ x, y = 70, big = false }: { x: number; y?: number; big?: boolean }) {
   const h = big ? 22 : 14;
@@ -341,6 +212,48 @@ function FloorShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Пролом, через который сбежал Хакер: дыра до кирпича, трещины, обломки. Безопасник уже прибил доски и натянул ленту. */
+function WallBreach() {
+  const hole: [number, number, number][] = [ // y, x, ширина
+    [20, 288, 10], [23, 284, 18], [26, 281, 24], [30, 279, 28], [36, 278, 30], [42, 280, 29], [48, 278, 31], [54, 280, 28], [58, 279, 30],
+  ];
+  const brick = "#b5654a";
+  return (
+    <g>
+      {/* Кирпичная кромка и темнота за стеной */}
+      {hole.map(([y, x, w]) => <rect key={`b${y}`} x={x - 2} y={y - 1} width={w + 4} height="7" fill={brick} />)}
+      {hole.map(([y, x, w]) => <rect key={`m${y}`} x={x - 2} y={y + 2} width={w + 4} height="1" fill="#8f4a36" />)}
+      {hole.map(([y, x, w]) => <rect key={`d${y}`} x={x} y={y} width={w} height={y === 58 ? 4 : 6} fill="#1b2030" />)}
+      <rect x="292" y="34" width="2" height="1" fill="#4ade80" opacity="0.7" className="px-led" />
+      <rect x="297" y="34" width="2" height="1" fill="#4ade80" opacity="0.7" className="px-led" />
+      {/* Трещины */}
+      <g fill={C.sideDark}>
+        <rect x="291" y="10" width="1" height="5" /><rect x="292" y="14" width="1" height="5" /><rect x="289" y="8" width="1" height="3" />
+        <rect x="300" y="13" width="1" height="4" /><rect x="301" y="16" width="1" height="4" /><rect x="302" y="11" width="1" height="3" />
+        <rect x="274" y="30" width="4" height="1" /><rect x="271" y="28" width="3" height="1" /><rect x="273" y="44" width="5" height="1" /><rect x="272" y="45" width="1" height="4" />
+        <rect x="309" y="26" width="3" height="1" /><rect x="311" y="23" width="1" height="3" />
+      </g>
+      {/* Доски Безопасника */}
+      <g transform="rotate(-9 293 32)">
+        <rect x="273" y="29" width="40" height="6" fill={C.woodDark} /><rect x="273" y="29" width="40" height="5" fill={C.wood} />
+        <rect x="275" y="31" width="1" height="1" fill={C.out} /><rect x="310" y="31" width="1" height="1" fill={C.out} />
+      </g>
+      <g transform="rotate(6 293 47)">
+        <rect x="273" y="44" width="40" height="6" fill={C.woodDark} /><rect x="273" y="44" width="40" height="5" fill={C.wood} />
+        <rect x="275" y="46" width="1" height="1" fill={C.out} /><rect x="310" y="46" width="1" height="1" fill={C.out} />
+      </g>
+      {/* Сигнальная лента */}
+      <rect x="272" y="55" width="42" height="4" fill={C.yellow} />
+      {[274, 282, 290, 298, 306].map((x) => <rect key={x} x={x} y="55" width="4" height="4" fill={C.out} />)}
+      {/* Обломки на полу */}
+      <g>
+        <rect x="280" y="66" width="5" height="3" fill={brick} /><rect x="287" y="68" width="4" height="2" fill="#8f4a36" />
+        <rect x="300" y="66" width="6" height="3" fill={brick} /><rect x="296" y="69" width="3" height="2" fill={C.side} /><rect x="308" y="69" width="4" height="2" fill="#8f4a36" />
+      </g>
+    </g>
+  );
+}
+
 function FloorArt({ floor }: { floor: OfficeFloor }) {
   const a = floor.accentHex;
   let art: ReactNode = null;
@@ -475,14 +388,14 @@ function FloorArt({ floor }: { floor: OfficeFloor }) {
         <Desk x={204} accent={a} monitors={1} />
         <g>
           {/* Кофемашина и кулер */}
-          <rect x={258} y={48} width="22" height="22" fill="#d7dde7" />
-          <rect x={258} y={48} width="22" height="1" fill={C.sideDark} />
-          <rect x={261} y={38} width="10" height="10" fill={C.metal} />
-          <rect x={263} y={40} width="3" height="2" fill="#4ade80" />
-          <rect x={264} y={44} width="3" height="3" fill={C.white} />
-          <rect x={274} y={34} width="5" height="14" fill="#bfe0ff" />
+          <rect x={250} y={48} width="22" height="22" fill="#d7dde7" />
+          <rect x={250} y={48} width="22" height="1" fill={C.sideDark} />
+          <rect x={253} y={38} width="10" height="10" fill={C.metal} />
+          <rect x={255} y={40} width="3" height="2" fill="#4ade80" />
+          <rect x={256} y={44} width="3" height="3" fill={C.white} />
+          <rect x={266} y={34} width="5" height="14" fill="#bfe0ff" />
         </g>
-        <Plant x={298} big />
+        <WallBreach />
       </>
     );
   }
@@ -602,25 +515,6 @@ function LobbyArt() {
 }
 
 /* ---------- Диалоговый бабл ---------- */
-function useTypewriter(text: string, run: boolean) {
-  const [n, setN] = useState(text.length);
-  useEffect(() => {
-    if (!run) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { setN(text.length); return; }
-    setN(0);
-    let i = 0;
-    const t = window.setInterval(() => {
-      i += 2;
-      // Клик по баблу уже дописал текст — таймер его не откатывает
-      setN((p) => (p >= text.length ? p : Math.min(i, text.length)));
-      if (i >= text.length) window.clearInterval(t);
-    }, 24);
-    return () => window.clearInterval(t);
-  }, [text, run]);
-  return [n, () => setN(text.length)] as const;
-}
-
 function SpeechBubble({
   emp,
   floor,
@@ -680,6 +574,9 @@ function SpeechBubble({
           <span className="invisible">{emp.speech.slice(typed)}</span>
         </span>
       </p>
+      {emp.cta && (
+        <a href={emp.cta.href} className="hq-btn mt-2.5">{emp.cta.label}</a>
+      )}
       <div className="mt-2.5 flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] px-faint">
           {index + 1} / {CAST.length}
@@ -983,7 +880,7 @@ export function OfficeBuilding() {
 
       <p className="relative border-t border-border bg-card px-4 py-3 text-center text-sm text-muted-foreground sm:rounded-b-2xl">
         Нажмите на любого сотрудника — он расскажет о себе.{" "}
-        <Link href="/agents/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Все 13 агентов</Link>
+        <Link href="/agents/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Все 14 агентов</Link>
         {" · "}
         <Link href="/plugins/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Плагины и MCP</Link>
       </p>

@@ -6,7 +6,7 @@ const SKINS = ["#f6d2b0", "#e8b48a", "#c98b5e"];
 const OUT = "#2a2f3d";
 const WHITE = "#fbfcfe";
 
-function shade(hex: string, k = 0.28) {
+export function shade(hex: string, k = 0.28) {
   const n = parseInt(hex.slice(1), 16);
   const ch = (v: number) => Math.min(255, Math.round(v * (1 - k))).toString(16).padStart(2, "0");
   return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
@@ -59,6 +59,13 @@ function applyHair(rows: string[], style: OfficeEmployee["hairStyle"]) {
     for (let c = 3; c <= 14; c++) set(4, c, "C");
     set(4, 15, "o"); set(3, 13, "o"); set(2, 12, "o");
   }
+  // Капюшон Хакера: волос не видно, лицо в тени ткани
+  if (style === "hood") {
+    for (let r = 1; r <= 4; r++) for (let c = 3; c <= 12; c++) if (g[r][c] === "h" || g[r][c] === "H") set(r, c, "c");
+    for (let c = 4; c <= 11; c++) set(4, c, "C");
+    for (let r = 5; r <= 10; r++) { set(r, 2, "o"); set(r, 13, "o"); set(r, 3, "c"); set(r, 12, "c"); }
+    set(11, 3, "o"); set(11, 12, "o"); set(0, 7, "o"); set(0, 8, "o"); set(1, 7, "c"); set(1, 8, "c");
+  }
   return g.map((r) => r.join(""));
 }
 
@@ -98,29 +105,51 @@ export function AgentSprite({ emp, className, staticOnly = false }: { emp: Offic
           <rect x="10" y="7" width="1" height="2" />
         </g>
         {emp.accessory === "glasses" && (
-          <g>
-            <rect x="4" y="6" width="3" height="3" fill="none" stroke={OUT} strokeWidth="0.7" />
-            <rect x="9" y="6" width="3" height="3" fill="none" stroke={OUT} strokeWidth="0.7" />
-            <rect x="7" y="7" width="2" height="1" fill={OUT} />
+          <g fill={OUT}>
+            <rect x="4" y="6" width="3" height="1" /><rect x="9" y="6" width="3" height="1" />
+            <rect x="4" y="9" width="3" height="1" /><rect x="9" y="9" width="3" height="1" />
+            <rect x="3" y="7" width="1" height="2" /><rect x="7" y="7" width="2" height="1" /><rect x="12" y="7" width="1" height="2" />
           </g>
         )}
         {emp.accessory === "headset" && (
-          <g fill={OUT}>
-            <rect x="2" y="5" width="1" height="4" />
-            <rect x="13" y="5" width="1" height="4" />
-            <rect x="3" y="9" width="3" height="1" />
+          <g>
+            <rect x="1" y="6" width="2" height="4" fill={OUT} />
+            <rect x="13" y="6" width="2" height="4" fill={OUT} />
+            <rect x="3" y="10" width="1" height="1" fill={OUT} />
+            <rect x="4" y="11" width="2" height="1" fill={emp.accent} />
           </g>
         )}
         {emp.accessory === "coffee" && (
           <g>
-            <rect x="13" y="13" width="3" height="3" fill={WHITE} stroke={OUT} strokeWidth="0.5" />
-            <rect x="14" y="14" width="1" height="1" fill="#8b5a2b" />
+            <rect x="13" y="13" width="4" height="4" fill={OUT} />
+            <rect x="14" y="14" width="2" height="2" fill={WHITE} />
+            <rect x="17" y="14" width="1" height="2" fill={OUT} />
+            <g className={staticOnly ? undefined : "px-steam"} fill="#cfd7e3">
+              <rect x="14" y="11" width="1" height="1" /><rect x="15" y="10" width="1" height="1" />
+            </g>
           </g>
         )}
         {emp.accessory === "laptop" && (
           <g>
-            <rect x="11" y="13" width="5" height="3" fill="#4a5368" />
-            <rect x="12" y="14" width="3" height="1" fill="#64b5f6" />
+            <rect x="3" y="14" width="10" height="5" fill={OUT} />
+            <rect x="4" y="15" width="8" height="3" fill="#cfd7e3" />
+            <rect x="7" y="16" width="2" height="1" fill={emp.accent} />
+          </g>
+        )}
+        {/* Щит на груди Безопасника */}
+        {emp.accessory === "shield" && (
+          <g>
+            <rect x="5" y="13" width="6" height="4" fill={OUT} /><rect x="6" y="17" width="4" height="1" fill={OUT} />
+            <rect x="6" y="14" width="4" height="3" fill="#ffe36e" />
+            <rect x="7" y="15" width="1" height="1" fill={OUT} /><rect x="8" y="14" width="1" height="1" fill={OUT} />
+          </g>
+        )}
+        {/* Визор Хакера: зелёные «пиксели-глаза» */}
+        {emp.accessory === "visor" && (
+          <g>
+            <rect x="4" y="6" width="8" height="3" fill={OUT} />
+            <rect x="5" y="7" width="2" height="1" fill="#4ade80" /><rect x="9" y="7" width="2" height="1" fill="#4ade80" />
+            <rect x="11" y="6" width="1" height="1" fill="#566179" />
           </g>
         )}
       </g>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <Section>
-      <Container className="max-w-xl text-center">
+      <Container className="max-w-xl text-center" data-not-found="">
         <p className="font-mono text-sm text-muted-foreground">404</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Страница не найдена</h1>
         <Button asChild className="mt-6"><Link href="/">На главную</Link></Button>

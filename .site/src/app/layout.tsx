@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ScrollToTop } from "@/components/scroll-to-top";
+import { HackerQuest } from "@/components/hacker-quest";
 import { JsonLd } from "@/components/json-ld";
 import { graph, orgSchema, personSchema } from "@/lib/schema";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <HackerQuest />
         <script dangerouslySetInnerHTML={{ __html: spotlightScript }} />
         <script dangerouslySetInnerHTML={{ __html: contactGoalsScript }} />
       </body>
