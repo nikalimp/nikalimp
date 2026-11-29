@@ -9,17 +9,18 @@ import { Container, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
 import { AgentSprite } from "@/components/agent-sprite";
+import { HackerEncounter } from "@/components/hacker-encounter";
 import { faqSchema, graph } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "ИИ-агенты NikAlimp: 13 ролей от брифа до заявок",
+  title: "ИИ-агенты NikAlimp: 14 ролей от брифа до заявок",
   description: "Как устроена команда ИИ-агентов для разработки, SEO, GEO и контент-завода: описание работы каждого агента, этапы и список плагинов.",
   alternates: { canonical: "/agents/" },
 };
 
 const faq = [
   { q: "Чем ИИ-агент отличается от обычного чата с нейросетью", a: "Обычный чат отвечает на разовый запрос и не помнит правил проекта. ИИ-агент работает по фиксированной роли, читает спецификацию, использует подключённые плагины и MCP-серверы, а результат проверяет автоматическими скриптами." },
-  { q: "Сколько агентов участвует в создании и поддержке сайта", a: "В архитектуре NikAlimp работают 13 агентов на четырёх этажах: производство сайта, поиск и нейросети (GEO), контент-завод с заявками и операционное управление 24/7." },
+  { q: "Сколько агентов участвует в создании и поддержке сайта", a: "В архитектуре NikAlimp работают 14 агентов на четырёх этажах: производство сайта, поиск и нейросети (GEO), контент-завод с заявками и операционное управление 24/7." },
   { q: "Какие плагины нужны для запуска таких агентов", a: "Каждый агент опирается на 2⁠–⁠4 инструмента: MCP-серверы (shadcn/ui, Playwright, Google Search Console, Яндекс Метрика, Todoist), CLI-проверки (Главред, Типограф, geo-check) и пайплайны GitHub Actions. Все плагины с инструкциями по установке собраны в коллекции /plugins/." },
   { q: "Можно ли собрать похожую систему агентов под свой бизнес", a: "Да. Мы настраиваем сайты, контент-завод, мониторинг позиций и агентов под задачи компании. Оставьте заявку внизу страницы — разберём процессы и предложим архитектуру." },
 ];
@@ -65,6 +66,8 @@ export default function AgentsPage() {
             </Link>
           </div>
 
+          <HackerEncounter />
+
           <div className="mt-12 space-y-14">
             {officeFloors.map((floor) => {
               const items = agents.filter((a) => a.floor.number === floor.number);
@@ -92,14 +95,15 @@ export default function AgentsPage() {
                               <span className="mt-1 inline-block rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{a.emp.role}</span>
                             </div>
                           </div>
-                          <p className="mt-4 flex-1 text-sm text-muted-foreground">{a.emp.speech}</p>
+                          <p className="mt-4 flex-1 text-sm text-muted-foreground">{a.emp.about ?? a.emp.speech}</p>
                           {a.plugins.length > 0 && (
                             <div className="mt-4 flex flex-wrap gap-1.5 border-t pt-3">
                               {a.plugins.map((ps) => {
                                 const p = pluginBySlug.get(ps);
+                                if (!p) return null; // плагин ещё не в коллекции
                                 return (
                                   <span key={ps} className="rounded-full border bg-background px-2.5 py-0.5 text-xs text-muted-foreground">
-                                    {p?.name ?? ps}
+                                    {p.name}
                                   </span>
                                 );
                               })}

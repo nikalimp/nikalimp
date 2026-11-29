@@ -79,7 +79,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ sl
               <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{a.emp.name}</h1>
               <p className="mt-1 font-mono text-sm text-muted-foreground">{a.emp.tool} · {a.emp.role}</p>
               <p className="mt-4 rounded-xl border bg-background px-4 py-3 text-sm text-foreground">
-                «{a.emp.speech}»
+                «{a.emp.about ?? a.emp.speech}»
               </p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ sl
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-center text-sm"><Link href="/agents/" className="text-brand hover:underline">Все 13 ИИ-агентов →</Link></p>
+              <p className="mt-6 text-center text-sm"><Link href="/agents/" className="text-brand hover:underline">Все 14 ИИ-агентов →</Link></p>
             </div>
           )}
         </Container>

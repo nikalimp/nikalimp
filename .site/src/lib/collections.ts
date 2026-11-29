@@ -9,7 +9,7 @@ const systems: CollectionLink = { href: "/design-systems/", title: "Дизайн
 const libraries: CollectionLink = { href: "/ui-libraries/", title: "UI-библиотеки", text: "блоки, компоненты и анимации для сайтов" };
 const styles: CollectionLink = { href: "/art-direction/", title: "Художественные направления", text: "стили искусства и дизайна с примерами" };
 const fonts: CollectionLink = { href: "/fonts/", title: "Шрифты с кириллицей", text: "бесплатный каталог с превью" };
-const agents: CollectionLink = { href: "/agents/", title: "ИИ-агенты NikAlimp", text: "13 ролей от брифа до заявок" };
+const agents: CollectionLink = { href: "/agents/", title: "ИИ-агенты NikAlimp", text: "14 ролей от брифа до заявок" };
 const plugins: CollectionLink = { href: "/plugins/", title: "Плагины и MCP", text: "инструкции по установке для ИИ-агентов" };
 
 const bySubcategory: Record<string, CollectionLink[]> = {

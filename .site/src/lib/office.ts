@@ -7,13 +7,17 @@ export interface OfficeEmployee {
   speech: string;
   accent: string;
   hair: string;
-  accessory: "glasses" | "headset" | "coffee" | "laptop" | "none";
-  hairStyle: "short" | "bun" | "long" | "cap" | "spiky";
+  accessory: "glasses" | "headset" | "coffee" | "laptop" | "shield" | "visor" | "none";
+  hairStyle: "short" | "bun" | "long" | "cap" | "spiky" | "hood";
   /** Индекс тона кожи в палитре спрайта (0–2). */
   skin: number;
   baseX: number; // % по ширине этажа
   minX: number;
   maxX: number;
+  /** Описание для карточки на /agents/, если реплика в здании сюжетная. */
+  about?: string;
+  /** Кнопка в бабле здания. */
+  cta?: { label: string; href: string };
 }
 
 export interface OfficeFloor {
@@ -299,11 +303,31 @@ export const officeFloors: OfficeFloor[] = [
         accessory: "headset",
         hairStyle: "bun",
         skin: 1,
-        baseX: 77,
-        minX: 69,
-        maxX: 85,
+        baseX: 68,
+        minX: 63,
+        maxX: 72,
         speech:
           "Я каждую неделю снимаю метрики и подаю сигнал, если просел трафик, сорвалась публикация или сайту нужно внимание.",
+      },
+      {
+        id: "security-guard",
+        name: "Безопасник",
+        tool: "Заголовки · Формы · Секреты",
+        role: "Защита сайтов",
+        actionPill: "Заделал пролом",
+        accent: "#b45309",
+        hair: "#1f2937",
+        accessory: "shield",
+        hairStyle: "cap",
+        skin: 1,
+        baseX: 84,
+        minX: 83,
+        maxX: 86,
+        speech:
+          "Я Безопасник: проверяю заголовки, формы и секреты сайтов. Стену починил, дыру закрыл. Но через неё с нижнего этажа сбежал агент-Хакер! Найдите его на странице всех агентов.",
+        about:
+          "Я проверяю заголовки безопасности, формы, зависимости и утечки секретов до выкладки, а найденные дыры закрываю по списку.",
+        cta: { label: "Искать Хакера", href: "/agents/#hacker" },
       },
     ],
   },

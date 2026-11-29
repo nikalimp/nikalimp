@@ -12,7 +12,7 @@ import { leadOffers, type LeadOfferId } from "@/lib/lead-offers";
 type Ym = (...a: unknown[]) => void;
 const goal = (name: string, params?: Record<string, string>) => { try { (window as unknown as { ym?: Ym }).ym?.(site.metrikaId, "reachGoal", name, params); } catch {} };
 
-export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = false, dark = false, center = false, className = "" }: { offer: LeadOfferId; siteUrl?: string; defaultTask?: string; compact?: boolean; dark?: boolean; center?: boolean; className?: string }) {
+export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = false, dark = false, center = false, className = "", onSent }: { offer: LeadOfferId; siteUrl?: string; defaultTask?: string; compact?: boolean; dark?: boolean; center?: boolean; className?: string; onSent?: () => void }) {
   const o = leadOffers[offer];
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
@@ -28,6 +28,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
       const d = await r.json().catch(() => ({ error: "Сервер не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не получилось отправить");
       setState("sent");
+      onSent?.();
       goal("lead", { offer: o.id, page: data.page });
     } catch (err) { setError((err as Error).message); setState("error"); }
   };

@@ -314,7 +314,8 @@ main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: au
 
 /* Пиксельное здание NikAlimp (в духе app.teamly.to): спрайты, игровые баблы, микроанимации */
 .px-font { font-family: "Pixelify Sans", ui-monospace, monospace; }
-.px-scene { --px-out: #2a2f3d; --px-muted: #6b7487; --px-faint: #9aa3b3; isolation: isolate; }
+.px-scene, .hq { --px-out: #2a2f3d; --px-muted: #6b7487; --px-faint: #9aa3b3; }
+.px-scene { isolation: isolate; }
 /* Цвета текста в баблах: бабл всегда светлый (как в игре), поэтому свои токены, а не тема сайта */
 .px-ink { color: var(--px-out); }
 .px-muted { color: var(--px-muted); }
@@ -428,3 +429,42 @@ main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: au
   .px-upper, .px-eyes, .px-steam, .px-led, .px-fan, .px-cloud, .px-marker, .px-blink, .px-bubble,
   .px-agent[data-walk] .px-legs-a, .px-agent[data-walk] .px-legs-b { animation: none; }
 }
+
+/* Квест «Побег Хакера»: встреча на /agents/, трекер в углу, терминал с таймером. Движение — только transform и opacity */
+.hq-bubble {
+  position: relative; padding: 10px 12px; color: var(--px-out); background: #fffdf8;
+  box-shadow: 0 -3px 0 0 var(--px-out), 0 3px 0 0 var(--px-out), -3px 0 0 0 var(--px-out), 3px 0 0 0 var(--px-out);
+}
+.hq-bubble::after {
+  content: ""; position: absolute; bottom: 14px; width: 9px; height: 12px; background: #fffdf8;
+  box-shadow: 0 -3px 0 0 var(--px-out), 0 3px 0 0 var(--px-out);
+}
+.hq-bubble[data-tail="left"]::after { left: -9px; border-left: 3px solid var(--px-out); }
+.hq-bubble[data-tail="right"]::after { right: -9px; border-right: 3px solid var(--px-out); }
+.hq-btn {
+  display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; color: #fffdf8; background: #2a2f3d; cursor: pointer;
+}
+.hq-btn:hover { background: #2f6fe4; }
+.hq-btn:focus-visible, .hq-x:focus-visible { outline: 2px solid #2f6fe4; outline-offset: 2px; }
+.hq-x { position: absolute; top: 4px; right: 4px; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; color: var(--px-muted); cursor: pointer; }
+/* Люк: спрайт поднимается из-под нижнего края, низ обрезан */
+.hq-hatch { overflow: hidden; border-bottom: 4px solid #2a2f3d; }
+.hq-dock {
+  position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40;
+  width: min(320px, calc(100vw - 24px)); pointer-events: none;
+}
+.hq-dock > * { pointer-events: auto; }
+.hq-dock .px-sprite { pointer-events: none; }
+.hq-term { min-height: 172px; padding: 12px 14px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: #d7f5df; background: #11151f; overflow-wrap: anywhere; }
+.hq-prompt { color: #4ade80; }
+.hq-dim { color: #9aa6b9; }
+.hq-bar { transform-origin: left; }
+@keyframes hq-rise { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes hq-peek { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hq-rise { animation: hq-rise .9s .3s steps(9) both; }
+  .hq-peek { animation: hq-peek .35s steps(6) both; }
+  .hq-bar { transition: transform 1s linear; }
+}
+@media print { .hq-dock { display: none; } }
