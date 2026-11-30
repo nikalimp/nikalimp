@@ -143,6 +143,10 @@
   "telega-in-telegram-ads": {
    "tg": "off",
    "max": "off"
+  },
+  "website-support-cost": {
+   "tg": "off",
+   "max": "off"
   }
  }
 }
