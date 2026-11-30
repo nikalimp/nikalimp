@@ -1,5 +1,6 @@
 "use client";
 
+import { site } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -51,7 +52,7 @@ export function SearchResults() {
 
       {q && !loading && !hits.length && !error && (
         <p className="mt-2 text-sm text-muted-foreground">
-          Попробуйте другое слово, загляните в <Link href="/glossary/" className="text-brand underline underline-offset-2">глоссарий</Link> и <Link href="/tools/" className="text-brand underline underline-offset-2">каталог инструментов</Link> или <a href="https://t.me/nikalimp" target="_blank" rel="noopener" className="text-brand underline underline-offset-2">спросите меня в Telegram</a>.
+          Попробуйте другое слово, загляните в <Link href="/glossary/" className="text-brand underline underline-offset-2">глоссарий</Link> и <Link href="/tools/" className="text-brand underline underline-offset-2">каталог инструментов</Link> или <a href={site.telegram} target="_blank" rel="noopener" className="text-brand underline underline-offset-2">спросите меня в Telegram</a>.
         </p>
       )}
 
