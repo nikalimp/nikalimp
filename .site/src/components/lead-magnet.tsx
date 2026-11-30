@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { site } from "@/lib/site";
 import { ArrowRight, Blocks, Bot, FileSearch, Layers, FileSignature, Gauge, Link2, Palette, Send, ShieldCheck, Sparkles, Type } from "lucide-react";
 
 // Лид-магнит на второстепенных страницах библиотек: бесплатный следующий шаг по теме страницы.
 // Аудиты принимают адрес прямо в карточке и открывают отчёт; остальные ведут в генератор или в Telegram.
 export type MagnetKind = "geo-audit" | "seo-audit" | "site-audit" | "privacy" | "utm" | "contract" | "styles" | "style-concept" | "font-pair" | "founder" | "design-system" | "ui-library";
 
-const TG = "https://t.me/nikalimp";
+const TG = site.telegram;
 type Def = { icon: typeof Gauge; title: string; text: string; href: string; label: string; form?: "seo-audit" | "site-audit" | "geo-audit" };
 
 function def(kind: MagnetKind, name?: string, host?: string): Def {
@@ -21,7 +22,7 @@ function def(kind: MagnetKind, name?: string, host?: string): Def {
     case "styles": return { icon: Palette, title: "Художественные направления с примерами и промптами", text: "От импрессионизма и античной скульптуры до швейцарской вёрстки и глассморфизма: палитра, шрифты, приёмы вёрстки и промпт для нейросети.", href: "/art-direction/", label: "Смотреть направления" };
     case "style-concept": return { icon: Sparkles, title: `Закажите сайт в стиле «${name}»`, text: `Мы делаем сайты под ключ в направлении «${name}»: эксклюзивный дизайн, адаптивная вёрстка и SEO-основа. Оставьте заявку — бесплатно соберу 3 референса и набросок первого экрана.`, href: "#lead", label: "Заказать сайт в этом стиле" };
     case "font-pair": return { icon: Type, title: `Подберу пару к шрифту ${name}`, text: "Пришлите ссылку на сайт или макет — бесплатно предложу 2⁠–⁠3 сочетания для заголовков и текста с кириллицей.", href: TG, label: "Написать в Telegram" };
-    case "design-system": return { icon: Layers, title: `Подберу библиотеки к ${name} под ваш проект`, text: "Расскажите, какой сайт или сервис нужен. Бесплатно соберу набор блоков, анимаций и шаблонов к этой системе и предложу структуру первого экрана.", href: TG, label: "Написать в Telegram" };
+    case "design-system": return { icon: Layers, title: `Подберу библиотеки к ${name} под ваш проект`, text: "Напишите, какой сайт или сервис нужен. Бесплатно соберу блоки, анимации и шаблоны к этой системе и предложу, как построить первый экран.", href: TG, label: "Написать в Telegram" };
     case "ui-library": return { icon: Blocks, title: `Нужен сайт с ${name}?`, text: "Пришлите ссылку на свой сайт или опишите идею. Бесплатно подскажу, какие секции и анимации из библиотеки подойдут, и пришлю набросок первого экрана.", href: TG, label: "Написать в Telegram" };
     case "founder": return { icon: Sparkles, title: `Это ваш проект?`, text: `Проверьте, как ${host ?? "ваш сайт"} видят Яндекс, Google и нейросети: бесплатный SEO-аудит с советами. А если хотите обновить описание ${name ?? "проекта"} здесь — напишите мне.`, href: "/seo-audit/", label: "Проверить сайт", form: "seo-audit" };
   }

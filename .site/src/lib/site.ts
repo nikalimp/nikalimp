@@ -7,7 +7,7 @@ export const site = {
   tagline: "Создание персональных и корпоративных сайтов",
   description:
     "Создание персональных и корпоративных сайтов с продвижением в ответах ChatGPT, Perplexity, Claude, Алисы и GigaChat: индивидуальный дизайн, личный кабинет, админка, SEO, GEO и AEO.",
-  telegram: "https://t.me/nikalimp",
+  telegram: "https://t.me/nikitaaalimpiev",
   booking: "https://calendar.notion.so/meet/nikitaaalimpiev/30min", // запись на 30-минутную консультацию в Zoom
   email: "nikitaalimpiev@mail.ru",
   phone: "+7 (909) 019-97-80",

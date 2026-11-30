@@ -39,8 +39,8 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
   if (state === "sent") {
     return (
       <div className={`not-prose rounded-2xl border border-brand/40 bg-brand-bg p-6 text-foreground ${className}`} role="status">
-        <p className="flex items-center gap-2 text-lg font-semibold"><Check className="size-5 text-brand" />Заявка отправлена</p>
-        <p className="mt-2 text-muted-foreground">Я прочитаю её и отвечу в мессенджер или по телефону, который вы указали. Если срочно — напишите в <a href={site.telegram} target="_blank" rel="noopener" className="underline underline-offset-4">Telegram</a>.</p>
+        <p className="flex items-center gap-2 text-lg font-semibold"><Check className="size-5 text-brand" />Заявку получил, спасибо</p>
+        <p className="mt-2 text-muted-foreground">Прочитаю сам и отвечу в Telegram или по телефону, который вы указали. Если срочно, напишите мне в <a href={site.telegram} target="_blank" rel="noopener" className="underline underline-offset-4">Telegram</a>.</p>
       </div>
     );
   }
@@ -82,9 +82,9 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
           <button type="submit" disabled={state === "sending"} className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-6 font-medium hover:opacity-90 disabled:opacity-60 ${dark ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
             {state === "sending" ? <><Loader2 className="size-4 animate-spin" />Отправляю…</> : <>{o.button}<ArrowRight className="size-4" /></>}
           </button>
-          <a href={site.telegram} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-medium ${dark ? "border-background/30 hover:bg-background/10" : "bg-background hover:bg-accent"}`}><Send className="size-4" />Или написать в Telegram</a>
+          <a href={site.telegram} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-medium ${dark ? "border-background/30 hover:bg-background/10" : "bg-background hover:bg-accent"}`}><Send className="size-4" />Или напишите в Telegram</a>
         </div>
-        {state === "error" && <p role="alert" className="text-sm text-red-600 dark:text-red-400 sm:col-span-2">{error}. Напишите мне в <a href={site.telegram} target="_blank" rel="noopener" className="underline">Telegram</a> — заявка не потеряется.</p>}
+        {state === "error" && <p role="alert" className="text-sm text-red-600 dark:text-red-400 sm:col-span-2">{error}. Напишите мне в <a href={site.telegram} target="_blank" rel="noopener" className="underline">Telegram</a> — так точно не потеряется.</p>}
       </form>
     </div>
   );

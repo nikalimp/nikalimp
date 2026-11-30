@@ -16,6 +16,8 @@
 - 2026-11-26: сравнения `/tools/compare/` — только белый список из 207 пар с показами в Search Console (от 3 за 90 дней или клик) и визитами в Метрике; было 11 851. Список — `src/lib/compare-keep.json`, обновлять `npm run compare:keep` после свежей выгрузки (только растёт). Остальные адреса — 301 на карточку первого инструмента (`public/.htaccess`).
 - 2026-11-29: квест «Побег Хакера» — пролом и Безопасник в здании на главной, Хакер на /agents/, трекер 10 страниц (`src/lib/quest.ts`, `hacker-tracker.tsx`, localStorage), таймер 60 с и форма `offer: hacker-quest-1m`. Цели Метрики: quest_start, quest_caught, lead. Трекер грузится только участникам.
 
+- 2026-11-30: контакт сайта — @nikitaaalimpiev (`site.telegram`, канал остаётся @nikitaalimpiev); тексты формы и офферов — по новому Tone of Voice; заявки из Telegram — плагин bb «Telegram CRM» (vault, `.bb-telegram/`).
+
 ## Долги
 - Заявки в Telegram: положить на сервер `/var/www/u3672757/data/leads/config.php` с bot_token и chat_id (до этого заявки идут на почту и в `data/leads/leads.jsonl`). В Метрике завести цели-события lead, click_telegram, click_booking (Ник).
 - FTP-секреты для запасного пути заведены Ником 23.10.2026.
