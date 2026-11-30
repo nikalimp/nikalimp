@@ -11,13 +11,13 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, graph, orgId, personId } from "@/lib/schema";
 
 const path = "/contacts/";
-const answer = `${site.person} — AI-native сайты и продукты с продвижением в нейросетях. Быстрее всего ответ приходит в Telegram. Также можно написать на почту, позвонить или записаться на 30-минутную консультацию в Zoom. Работаю удалённо с бизнесом из России и СНГ.`;
+const answer = `${site.person} — AI-native сайты и продукты с продвижением в нейросетях. Быстрее всего я отвечаю в Telegram. Можно написать на почту, позвонить или сразу выбрать время для созвона в Zoom на 30 минут. Работаю удалённо с бизнесом из России и СНГ.`;
 
 const channels = [
-  { icon: Send, title: "Telegram", value: "@nikalimp", href: site.telegram, note: "Самый быстрый способ связаться" },
+  { icon: Send, title: "Telegram", value: `@${site.telegram.split("/").pop()}`, href: site.telegram, note: "Отвечаю сам, здесь быстрее всего" },
   { icon: Mail, title: "Почта", value: site.email, href: `mailto:${site.email}`, note: "Для писем, брифов и документов" },
   { icon: Phone, title: "Телефон", value: site.phone, href: `tel:${site.phoneHref}`, note: "Звонки и мессенджеры" },
-  { icon: CalendarDays, title: "Консультация", value: "30 минут в Zoom", href: site.booking, note: "Выберите удобное время в календаре" },
+  { icon: CalendarDays, title: "Консультация", value: "30 минут в Zoom", href: site.booking, note: "Выберите время, как вам удобно" },
 ];
 
 export const metadata: Metadata = {
@@ -103,8 +103,8 @@ export default function ContactsPage() {
             {cv.education.map((e) => <li key={e}>{e}</li>)}
           </ul>
           {/* Сертификаты и награды — перенесены с главной 18.11.2026 */}
-          <h3 className="mt-10 text-lg font-semibold">Сертификаты и награды</h3>
-          <p className="mt-2 mb-5 text-sm text-muted-foreground">Нажмите, чтобы посмотреть документы</p>
+          <h3 className="mt-10 text-lg font-semibold">Сертификаты и награды</h3>
+          <p className="mt-2 mb-5 text-sm text-muted-foreground">Нажмите, чтобы посмотреть документы</p>
           <AchievementStories groups={achievements} />
         </Container>
       </Section>

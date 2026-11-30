@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { site } from "@/lib/site";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { ArrowRight, BookOpen, CornerDownLeft, FileText, Loader2, Package, Rocket, Search, Sparkles, Type, Wrench, X } from "lucide-react";
@@ -161,7 +162,7 @@ export function SiteSearch() {
             {q && !loading && !error && !hits.length && (
               <div className="px-3 py-8 text-center text-sm text-muted-foreground">
                 <p>По запросу «{q}» ничего не нашлось.</p>
-                <p className="mt-1">Попробуйте другое слово или <a href="https://t.me/nikalimp" target="_blank" rel="noopener" className="text-brand underline underline-offset-2">спросите меня в Telegram</a>.</p>
+                <p className="mt-1">Попробуйте другое слово или <a href={site.telegram} target="_blank" rel="noopener" className="text-brand underline underline-offset-2">спросите меня в Telegram</a>.</p>
               </div>
             )}
 
