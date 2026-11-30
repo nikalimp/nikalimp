@@ -10,6 +10,7 @@ import { getComparePairs, getSubcategories, getTool, getTools, headingId, RUSSIA
 import { getPosts } from "@/lib/posts";
 import { getTerms, linkTerms } from "@/lib/glossary";
 import { LeadMagnet } from "@/components/lead-magnet";
+import { RegruBanner } from "@/components/regru-banner";
 import { magnetFor } from "@/lib/lead-magnets";
 import { toolCta, toolFreebies } from "@/lib/tool-context";
 import { toolCollections } from "@/lib/collections";
@@ -126,6 +127,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
       <Section className="border-t pt-10">
         <Container className="max-w-3xl">
+          {(t.slug === "reg-ru" || t.slug === "reg-ru-khosting") && (
+            <RegruBanner variant={t.slug === "reg-ru-khosting" ? "hosting" : "domain"} />
+          )}
           {/* 2. Вердикт */}
           {(t.verdict.forWhom || t.verdict.notFor || t.verdict.summary) && (
             <div className="mb-10 grid gap-3 sm:grid-cols-3">
