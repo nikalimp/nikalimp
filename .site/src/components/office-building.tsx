@@ -5,6 +5,8 @@ import Link from "next/link";
 import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/pixelify-sans/700.css";
 import { officeFloors, officeHost, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
+import { hackerCaught } from "@/lib/quest";
+import { useQuest } from "@/lib/use-quest";
 import { cn } from "@/lib/utils";
 import { useTypewriter } from "@/lib/use-typewriter";
 import { AgentSprite, shade } from "./agent-sprite";
@@ -213,13 +215,28 @@ function FloorShell({ children }: { children: ReactNode }) {
 }
 
 /** Пролом, через который сбежал Хакер: дыра до кирпича, трещины, обломки. Безопасник уже прибил доски и натянул ленту. */
-function WallBreach() {
+function WallBreach({ patched = false }: { patched?: boolean }) {
+  if (patched) {
+    return (
+      <g>
+        {/* Залатанная кирпичная кладка после поимки Хакера */}
+        <rect x="276" y="20" width="34" height="42" fill="#d9e0ec" stroke={C.sideDark} strokeWidth="1" />
+        {[26, 33, 40, 47, 54].map((y) => (
+          <line key={y} x1="276" y1={y} x2="310" y2={y} stroke={C.sideDark} strokeWidth="1" opacity="0.55" />
+        ))}
+        <rect x="288" y="34" width="10" height="8" fill={C.greenDark} />
+        <rect x="290" y="36" width="6" height="4" fill="#4ade80" />
+      </g>
+    );
+  }
   const hole: [number, number, number][] = [ // y, x, ширина
     [20, 288, 10], [23, 284, 18], [26, 281, 24], [30, 279, 28], [36, 278, 30], [42, 280, 29], [48, 278, 31], [54, 280, 28], [58, 279, 30],
   ];
   const brick = "#b5654a";
   return (
     <g>
+      {/* Лёгкий пульсирующий акцент на проломе, чтобы квест замечали чаще */}
+      <rect x="271" y="17" width="44" height="49" rx="3" fill="#f59e0b" className="hq-breach-pulse" opacity="0.25" />
       {/* Кирпичная кромка и темнота за стеной */}
       {hole.map(([y, x, w]) => <rect key={`b${y}`} x={x - 2} y={y - 1} width={w + 4} height="7" fill={brick} />)}
       {hole.map(([y, x, w]) => <rect key={`m${y}`} x={x - 2} y={y + 2} width={w + 4} height="1" fill="#8f4a36" />)}
@@ -254,7 +271,7 @@ function WallBreach() {
   );
 }
 
-function FloorArt({ floor }: { floor: OfficeFloor }) {
+function FloorArt({ floor, patched = false }: { floor: OfficeFloor; patched?: boolean }) {
   const a = floor.accentHex;
   let art: ReactNode = null;
 
@@ -395,7 +412,7 @@ function FloorArt({ floor }: { floor: OfficeFloor }) {
           <rect x={256} y={44} width="3" height="3" fill={C.white} />
           <rect x={266} y={34} width="5" height="14" fill="#bfe0ff" />
         </g>
-        <WallBreach />
+        <WallBreach patched={patched} />
       </>
     );
   }
@@ -814,6 +831,9 @@ export function OfficeBuilding() {
       />
     ) : null;
 
+  const quest = useQuest();
+  const caught = quest?.status === "caught" || quest?.status === "done";
+
   return (
     <div ref={rootRef} className="px-scene relative mt-10 rounded-2xl border border-border">
       <div className="px-sky pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
@@ -844,7 +864,7 @@ export function OfficeBuilding() {
         {/* Этажи в разрезе */}
         {officeFloors.map((floor, fi) => (
           <div key={floor.number} className="relative aspect-[320/80]">
-            <FloorArt floor={floor} />
+            <FloorArt floor={floor} patched={caught} />
             <p className="px-plate">
               <span style={{ color: floor.accentHex }}>{floor.number}</span> {floor.title}
             </p>
@@ -868,6 +888,21 @@ export function OfficeBuilding() {
                 </Agent>
               );
             })}
+            {floor.theme === "ops" && caught && (
+              <Agent
+                emp={hackerCaught}
+                x={hackerCaught.baseX}
+                walk={null}
+                open={selectedId === hackerCaught.id}
+                says={selectedId !== hackerCaught.id}
+                bottom="12.5%"
+                order={99}
+                onToggle={() => toggle(hackerCaught.id)}
+                wrapRef={wrapRef}
+              >
+                {bubbleFor(hackerCaught, hackerCaught.baseX)}
+              </Agent>
+            )}
           </div>
         ))}
 
@@ -880,6 +915,18 @@ export function OfficeBuilding() {
 
       <p className="relative border-t border-border bg-card px-4 py-3 text-center text-sm text-muted-foreground sm:rounded-b-2xl">
         Нажмите на любого сотрудника — он расскажет о себе.{" "}
+        {caught ? (
+          <span className="font-medium text-emerald-600 dark:text-emerald-400">Хакер пойман вами и возвращён на 1 этаж</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setSelectedId("security-guard")}
+            className="cursor-pointer font-medium text-brand underline underline-offset-4 hover:opacity-80"
+          >
+            Кто-то сбежал с 1 этажа…
+          </button>
+        )}
+        {" · "}
         <Link href="/agents/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Все 14 агентов</Link>
         {" · "}
         <Link href="/plugins/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Плагины и MCP</Link>

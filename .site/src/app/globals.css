@@ -462,9 +462,11 @@ main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: au
 .hq-bar { transform-origin: left; }
 @keyframes hq-rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes hq-peek { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes hq-breach-pulse { 0%, 100% { opacity: .22; } 50% { opacity: .62; } }
 @media (prefers-reduced-motion: no-preference) {
   .hq-rise { animation: hq-rise .9s .3s steps(9) both; }
   .hq-peek { animation: hq-peek .35s steps(6) both; }
   .hq-bar { transition: transform 1s linear; }
+  .hq-breach-pulse { animation: hq-breach-pulse 2s ease-in-out infinite; }
 }
 @media print { .hq-dock { display: none; } }

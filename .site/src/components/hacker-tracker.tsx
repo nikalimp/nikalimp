@@ -4,21 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Pause, X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { hacker, nextTrail, QUEST_GOAL, QUEST_PEEKS, QUEST_WAIT, stopQuest, updateQuest, visitPage } from "@/lib/quest";
+import { hacker, nextTrail, QUEST_GOAL, QUEST_PEEKS, QUEST_PRIZE, QUEST_WAIT, stopQuest, updateQuest, visitPage } from "@/lib/quest";
 import { useQuest } from "@/lib/use-quest";
 import { useTypewriter } from "@/lib/use-typewriter";
 import { AgentSprite } from "./agent-sprite";
 import { LeadForm } from "./lead-form";
 
-const PRIZE = "1 месяц бесплатного администрирования сайта при заказе услуг";
-
-// Что входит в администрирование — по lib/offers.ts и lib/services.ts. at — на какой секунде печатается строка.
+// Короткие строки в терминале Хакера за 15 секунд ожидания.
 const FACTS = [
-  { at: 1, text: "Отчёт за месяц: посещаемость, заявки, позиции." },
-  { at: 13, text: "Замер упоминаний: что о вас отвечают нейросети." },
-  { at: 25, text: "Сигнал, если просел трафик или сломалась выкладка." },
-  { at: 37, text: "Новые инструменты сайта — без отдельной сметы." },
-  { at: 49, text: "Правки: 2 итерации в год." },
+  { at: 1, text: "Проверка маршрута: 10 уникальных страниц подтверждены." },
+  { at: 4, text: "Генерирую скидку 12 345 ₽ на разработку и услуги…" },
+  { at: 8, text: "Бонус: первый год администрирования уже входит в цену сайта." },
+  { at: 12, text: "Открываю форму заявки…" },
 ];
 
 function TermLine({ text, fresh }: { text: string; fresh: boolean }) {
@@ -51,22 +48,30 @@ function Countdown({ left }: { left: number }) {
   }, []);
 
   const passed = QUEST_WAIT - left;
+  const clock = `00:${String(left).padStart(2, "0")}`;
   return (
     <div>
-      <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-        {!visible && <Pause className="size-4" aria-hidden="true" />}
-        <span>Готовлю форму на приз. Осталось <span role="timer" aria-live="off" className="font-mono font-semibold tabular-nums text-foreground">{left} с</span></span>
-      </p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <div className="hq-bar h-full w-full bg-brand" style={{ transform: `scaleX(${passed / QUEST_WAIT})` }} />
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          {!visible && <Pause className="size-4 shrink-0" aria-hidden="true" />}
+          <span>{visible ? "Расшифровываю скидку…" : "Таймер на паузе"}</span>
+        </div>
+        <div
+          role="timer"
+          aria-live="off"
+          aria-label={`Осталось ${left} секунд`}
+          className="rounded-lg border bg-background px-3 py-1 font-mono text-2xl font-bold tracking-wider tabular-nums text-foreground"
+        >
+          {clock}
+        </div>
       </div>
-      <div className="hq-term mt-4" role="log" aria-label="Терминал Хакера: что входит в администрирование">
-        <p className="hq-dim" aria-hidden="true">hacker@nikalimp: cat support.txt</p>
+      <div className="hq-term mt-4" role="log" aria-label="Терминал Хакера">
+        <p className="hq-dim" aria-hidden="true">hacker@nikalimp: ./unlock-12345.sh</p>
         {FACTS.filter((f) => passed >= f.at).map((f) => <TermLine key={f.at} text={f.text} fresh={passed - f.at < 2} />)}
         <p aria-hidden="true"><span className="hq-prompt">$ </span><span className="px-blink">▮</span></p>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Таймер идёт, пока вкладка открыта перед вами.</p>
-      <p className="sr-only" role="status">{left === 30 ? "Осталось 30 секунд" : left === 10 ? "Осталось 10 секунд" : ""}</p>
+      <p className="sr-only" role="status">{left === 10 ? "Осталось 10 секунд" : left === 5 ? "Осталось 5 секунд" : ""}</p>
     </div>
   );
 }
@@ -128,7 +133,7 @@ export default function HackerTracker() {
           <div className="hq-peek flex items-end justify-end gap-3">
             <div className="hq-bubble mb-3 min-w-0 flex-1" data-tail="right">
               <p className="pr-6 text-sm font-bold">Сдаюсь! Вы меня поймали</p>
-              <p className="mt-1 text-sm leading-snug">Держите приз: {PRIZE}.</p>
+              <p className="mt-1 text-sm leading-snug">Держите приз: {QUEST_PRIZE}.</p>
               <button type="button" onClick={() => setOpen(true)} className="hq-btn mt-3">Забрать приз</button>
               <button type="button" onClick={() => fold(true)} aria-label="Свернуть" className="hq-x"><X className="size-4" /></button>
             </div>
@@ -173,13 +178,13 @@ export default function HackerTracker() {
               <span className="w-10 shrink-0"><AgentSprite emp={hacker} /></span>
               <div className="min-w-0 flex-1">
                 <Dialog.Title className="text-lg font-semibold leading-snug text-balance">{ready ? "Приз ваш — заполните форму" : "Хакер открывает приз"}</Dialog.Title>
-                <p className="mt-1 text-sm text-muted-foreground">{PRIZE}.</p>
+                <p className="mt-1 text-sm text-muted-foreground">{QUEST_PRIZE}.</p>
               </div>
               <Dialog.Close aria-label="Закрыть" className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"><X className="size-4" /></Dialog.Close>
             </div>
             {ready ? (
               <div ref={formRef} tabIndex={-1} className="mt-5 outline-none">
-                <LeadForm offer="hacker-quest-1m" compact defaultTask={`Квест «Побег Хакера»: ${PRIZE}`} onSent={() => updateQuest((q) => ({ ...q, status: "done" }))} />
+                <LeadForm offer="hacker-quest-1m" compact defaultTask={`Квест «Побег Хакера»: ${QUEST_PRIZE}`} onSent={() => updateQuest((q) => ({ ...q, status: "done" }))} />
               </div>
             ) : (
               <Countdown left={quest.left} />
