@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, Factory, LayoutDashboard, LineChart, UserRound } from "lucide-react";
+import { ArrowRight, Bot, Building2, Factory, LayoutDashboard, LineChart, Send, UserRound } from "lucide-react";
 import type { Service } from "@/lib/services";
 
 export const serviceIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -7,6 +7,8 @@ export const serviceIcons: Record<string, React.ComponentType<{ className?: stri
   "corporate-website": Building2,
   "content-factory": Factory,
   "web-service-development": LayoutDashboard,
+  "ai-agents": Bot,
+  "telegram-bots": Send,
 };
 
 export function ServiceCard({ s }: { s: Service }) {
