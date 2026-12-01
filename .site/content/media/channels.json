@@ -147,6 +147,10 @@
   "website-support-cost": {
    "tg": "off",
    "max": "off"
+  },
+  "brand-mentions-alice-ai": {
+   "tg": "off",
+   "max": "off"
   }
  }
 }
