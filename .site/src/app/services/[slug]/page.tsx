@@ -236,7 +236,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Section>
       )}
 
-      <Cta offer={({ "personal-website": "personal", "corporate-website": "corporate", "content-factory": "content", "web-service-development": "service" } as const)[s.slug as "personal-website"] ?? "site"} />
+      <Cta offer={({ "personal-website": "personal", "corporate-website": "corporate", "content-factory": "content", "web-service-development": "service", "ai-agents": "agents", "telegram-bots": "telegram" } as const)[s.slug as "personal-website"] ?? "site"} />
     </>
   );
 }
