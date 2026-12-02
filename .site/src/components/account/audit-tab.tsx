@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, Globe, History, Loader2, Plus, RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, Globe, Loader2, Plus, RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
 import { audit, priorities, score, type Status } from "@/lib/audit";
@@ -210,8 +210,7 @@ export function AuditTab({
       )}
 
       {active && (
-        <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-          <div className="space-y-4 rounded-xl border bg-card p-5">
+        <div className="space-y-4 rounded-xl border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
               <div>
                 <p className="text-sm font-semibold">{active.url}</p>
@@ -301,36 +300,6 @@ export function AuditTab({
               <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
               <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`Аудит #${active.id} (${active.url}, ${active.score}/100)`} />
             </div>
-          </div>
-
-          <div className="rounded-xl border bg-card p-4">
-            <div className="mb-3 flex items-center gap-2 text-sm font-medium">
-              <History className="size-4 text-muted-foreground" />
-              История проверок ({audits.length})
-            </div>
-            <ul className="space-y-1.5">
-              {audits.map((a) => (
-                <li key={a.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(a.id)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors",
-                      a.id === active.id ? "border-brand bg-brand-bg/40" : "border-transparent hover:bg-muted/60",
-                    )}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{a.url}</p>
-                      <p className="text-[11px] text-muted-foreground">{fmtDate(a.created_at)}</p>
-                    </div>
-                    <span className={cn("shrink-0 font-mono text-sm font-semibold tabular-nums", tone(a.score))}>
-                      {a.score}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       )}
     </div>

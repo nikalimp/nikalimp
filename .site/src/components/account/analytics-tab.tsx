@@ -296,18 +296,6 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-5">
-      {!hasData && (
-        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
-            <p className="text-sm font-medium">Аналитика сайта ещё не подключена</p>
-            <p className="text-xs text-muted-foreground">
-              Выдайте доступ к Яндекс Вебмастеру и Google Search Console по инструкции ниже — данные будут обновляться раз в сутки.
-            </p>
-          </div>
-          <OrderButton kind="analytics" label="Подключить аналитику" className="shrink-0" />
-        </div>
-      )}
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border bg-muted/50 p-1">
           {tabs.map((t) => (
