@@ -86,7 +86,6 @@ switch ($a) {
 
   case 'login_verify':
     need_post($method);
-    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Нужно согласие на обработку персональных данных'));
     $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
     $code = preg_replace('/\D/', '', (string)acc_v($in['code'], ''));
     $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
@@ -99,11 +98,14 @@ switch ($a) {
       usleep(300000);
       out(400, array('error' => 'Код не подходит'));
     }
-    $db->prepare('UPDATE logins SET used = 1 WHERE token = ?')->execute(array($token));
 
     $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
+    if (!$u && acc_v($in['consent']) !== true) {
+      out(400, array('error' => 'Аккаунт ещё не создан — перейдите на вкладку «Регистрация» и отметьте согласие'));
+    }
+    $db->prepare('UPDATE logins SET used = 1 WHERE token = ?')->execute(array($token));
     $now = date('c');
     if ($u) {
       $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($row['tg_username'], $row['tg_name'], $now, $u['id']));
@@ -232,7 +234,7 @@ switch ($a) {
     need_post($method);
     $u = need_user();
     $url = acc_clean(acc_v($in['url'], ''), 300);
-    $mode = in_array(acc_v($in['mode']), array('site', 'seo', 'geo')) ? $in['mode'] : 'seo';
+    $mode = in_array(acc_v($in['mode']), array('full', 'site', 'seo', 'geo')) ? $in['mode'] : 'full';
     $report = json_encode(acc_v($in['report'], array()), JSON_UNESCAPED_UNICODE);
     if ($url === '' || strlen($report) > 60000) out(400, array('error' => 'Пустой или слишком большой отчёт'));
     $st = $db->prepare('SELECT COUNT(*) FROM audits WHERE user_id = ? AND created_at > ?');

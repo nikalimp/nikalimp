@@ -3,17 +3,10 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, History, Loader2, RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { OrderButton } from "./order-banner";
-import { audit, priorities, score, type Mode, type Status } from "@/lib/audit";
+import { audit, priorities, score, type Status } from "@/lib/audit";
 import { accGet, accPost, type AuditRecord } from "@/lib/account";
 import { cn } from "@/lib/utils";
-
-const MODES: { id: Mode; label: string }[] = [
-  { id: "seo", label: "SEO-аудит" },
-  { id: "geo", label: "GEO (нейросети)" },
-  { id: "site", label: "Общий аудит сайта" },
-];
 
 const tone = (n: number) =>
   n >= 80 ? "text-emerald-600 dark:text-emerald-400" : n >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400";
@@ -26,15 +19,8 @@ function fmtDate(iso: string): string {
   }
 }
 
-export function AuditTab({
-  defaultUrl = "",
-  initialMode = "seo",
-}: {
-  defaultUrl?: string;
-  initialMode?: Mode;
-}) {
+export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
   const [url, setUrl] = useState(defaultUrl);
-  const [mode, setMode] = useState<Mode>(initialMode);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [audits, setAudits] = useState<AuditRecord[]>([]);
@@ -51,7 +37,7 @@ export function AuditTab({
         setSelectedId(res.audits[0].id);
       }
     } catch {
-      // Игнорируем на первом рендере, если сервер недоступен
+      // Игнорируем, если сервер недоступен
     }
   }
 
@@ -66,10 +52,10 @@ export function AuditTab({
 
   const active = audits.find((a) => a.id === selectedId) ?? audits[0] ?? null;
 
-  async function runAudit(targetUrl: string, targetMode: Mode) {
+  async function runAudit(targetUrl: string) {
     const clean = targetUrl.trim();
     if (!clean) {
-      setError("Укажите адрес сайта для проверки.");
+      setError("Укажите адрес сайта для проверки.");
       return;
     }
     setRunning(true);
@@ -80,16 +66,38 @@ export function AuditTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: clean }),
       });
-      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
+      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
 
-      const groups = audit(d.facts, targetMode);
-      const total = score(groups);
-      const top = priorities(groups).map((c) => ({ title: c.title, detail: c.fix || c.why, status: c.status }));
-      const counts = groups
+      // Единый аудит: техника (site) + поиск (seo) + нейросети (geo) за один запрос
+      const siteGroups = audit(d.facts, "site");
+      const seoGroups = audit(d.facts, "seo");
+      const geoGroups = audit(d.facts, "geo");
+      const allGroups = [...siteGroups, ...seoGroups, ...geoGroups];
+
+      const sections = [
+        { label: "Техника", score: score(siteGroups) },
+        { label: "SEO", score: score(seoGroups) },
+        { label: "GEO (нейросети)", score: score(geoGroups) },
+      ];
+      const total = Math.round(sections.reduce((s, x) => s + x.score, 0) / sections.length);
+
+      const seen = new Set<string>();
+      const top = priorities(allGroups, 12)
+        .filter((c) => {
+          const k = c.title.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .slice(0, 8)
+        .map((c) => ({ title: c.title, detail: c.fix || c.why, status: c.status }));
+
+      const counts = allGroups
         .flatMap((g) => g.checks)
         .reduce((acc, c) => ({ ...acc, [c.status]: (acc[c.status] ?? 0) + 1 }), {} as Record<Status, number>);
-      const compactGroups = groups.map((g) => {
+
+      const compactGroups = allGroups.map((g) => {
         const pass = g.checks.filter((c) => c.status === "pass").length;
         const warn = g.checks.filter((c) => c.status === "warn").length;
         const fail = g.checks.filter((c) => c.status === "fail").length;
@@ -98,9 +106,9 @@ export function AuditTab({
 
       const saved = await accPost<{ id: number }>("audit_save", {
         url: clean,
-        mode: targetMode,
+        mode: "full",
         score: total,
-        report: { counts, top, groups: compactGroups },
+        report: { counts, sections, top, groups: compactGroups },
       });
 
       await loadHistory();
@@ -128,34 +136,17 @@ export function AuditTab({
   return (
     <div className="space-y-5">
       <div className="rounded-xl border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold">Быстрый аудит сайта</h2>
-            <p className="text-xs text-muted-foreground">
-              Технические проверки и правила работают бесплатно за 10 секунд. Все замеры сохраняются в историю.
-            </p>
-          </div>
-          <div className="inline-flex rounded-lg border bg-muted/50 p-1">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setMode(m.id)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                  mode === m.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+        <div>
+          <h2 className="text-base font-semibold">Единый аудит сайта (Техника + SEO + GEO)</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            За 10 секунд проверим доступность, скорость, SEO-индексацию и готовность к ответам нейросетей. Все замеры сохраняются в историю.
+          </p>
         </div>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            runAudit(url, mode);
+            runAudit(url);
           }}
           className="mt-4 flex flex-col gap-2 sm:flex-row"
         >
@@ -168,7 +159,7 @@ export function AuditTab({
           />
           <Button type="submit" disabled={running} className="h-10">
             {running ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-            {running ? "Проверяем…" : "Запустить аудит"}
+            {running ? "Проверяем…" : "Проверить сайт"}
           </Button>
         </form>
 
@@ -184,10 +175,7 @@ export function AuditTab({
           <div className="space-y-4 rounded-xl border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="uppercase">{active.mode}</Badge>
-                  <span className="text-sm font-semibold">{active.url}</span>
-                </div>
+                <p className="text-sm font-semibold">{active.url}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Проверено: {fmtDate(active.created_at)}</p>
               </div>
               <div className="flex items-center gap-3">
@@ -200,13 +188,24 @@ export function AuditTab({
                   variant="outline"
                   size="sm"
                   disabled={running}
-                  onClick={() => runAudit(active.url, active.mode)}
+                  onClick={() => runAudit(active.url)}
                 >
                   <RefreshCw className="size-3.5" />
                   Повторить
                 </Button>
               </div>
             </div>
+
+            {active.report?.sections && active.report.sections.length > 0 && (
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {active.report.sections.map((s) => (
+                  <div key={s.label} className="rounded-lg border bg-background px-3.5 py-2.5">
+                    <p className="text-[11px] text-muted-foreground">{s.label}</p>
+                    <p className={cn("mt-0.5 text-lg font-semibold tabular-nums", tone(s.score))}>{s.score} / 100</p>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {active.summary ? (
               <div className="rounded-lg border border-brand/30 bg-brand-bg/40 p-4 text-sm leading-relaxed">
@@ -217,7 +216,7 @@ export function AuditTab({
               </div>
             ) : summaryEnabled ? (
               <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">
-                <span className="text-xs text-muted-foreground">Получите короткое резюме и 3 приоритетных шага под вашу цель.</span>
+                <span className="text-xs text-muted-foreground">Получите короткое резюме и 3 приоритетных шага под вашу цель.</span>
                 <Button type="button" size="sm" variant="outline" disabled={summaryBusy} onClick={() => requestSummary(active.id)}>
                   {summaryBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
                   Краткий вывод ИИ
@@ -228,10 +227,10 @@ export function AuditTab({
             {active.report?.top && active.report.top.length > 0 && (
               <div className="space-y-2.5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Исправьте в первую очередь
+                  Исправьте в первую очередь
                 </h3>
                 <ul className="space-y-2">
-                  {active.report.top.slice(0, 6).map((item, idx) => (
+                  {active.report.top.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 rounded-lg border bg-background p-3 text-xs">
                       {item.status === "fail" ? (
                         <X className="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" />
@@ -266,8 +265,8 @@ export function AuditTab({
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-              <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
-              <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`Аудит #${active.id} (${active.url}, ${active.score}/100)`} />
+              <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
+              <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`Аудит #${active.id} (${active.url}, ${active.score}/100)`} />
             </div>
           </div>
 
@@ -289,9 +288,7 @@ export function AuditTab({
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground">{a.url}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {a.mode.toUpperCase()} · {fmtDate(a.created_at)}
-                      </p>
+                      <p className="text-[11px] text-muted-foreground">{fmtDate(a.created_at)}</p>
                     </div>
                     <span className={cn("shrink-0 font-mono text-sm font-semibold tabular-nums", tone(a.score))}>
                       {a.score}

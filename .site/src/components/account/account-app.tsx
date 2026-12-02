@@ -76,7 +76,6 @@ export function AccountApp() {
   const [access, setAccess] = useState<AccessInfo>({});
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [tab, setTab] = useState<AccountTab>("analytics");
-  const [auditMode, setAuditMode] = useState<"seo" | "geo" | "site">("seo");
   const [mobileNav, setMobileNav] = useState(false);
 
   async function loadSnapshot() {
@@ -278,21 +277,13 @@ export function AccountApp() {
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
           <div className="mx-auto max-w-5xl">
-            {tab === "analytics" && <AnalyticsTab report={snapshot?.analytics} access={access} isDemo={!snapshot?.analytics} />}
-            {tab === "audit" && <AuditTab defaultUrl={userSite} initialMode={auditMode} />}
-            {tab === "geo" && (
-              <GeoTab
-                site={userSite}
-                onRunGeoAudit={() => {
-                  setAuditMode("geo");
-                  selectTab("audit");
-                }}
-              />
-            )}
+            {tab === "analytics" && <AnalyticsTab report={snapshot?.analytics} access={access} site={userSite} />}
+            {tab === "audit" && <AuditTab defaultUrl={userSite} />}
+            {tab === "geo" && <GeoTab site={userSite} onRunGeoAudit={() => selectTab("audit")} />}
             {tab === "semantics" && <SemanticsTab />}
-            {tab === "collections" && <CollectionsTab items={snapshot?.collections} isDemo={!snapshot?.collections?.length} />}
-            {tab === "news" && <NewsTab items={snapshot?.news} isDemo={!snapshot?.news?.length} />}
-            {tab === "blog" && <BlogTab items={snapshot?.blog} isDemo={!snapshot?.blog?.length} />}
+            {tab === "collections" && <CollectionsTab items={snapshot?.collections} />}
+            {tab === "news" && <NewsTab items={snapshot?.news} />}
+            {tab === "blog" && <BlogTab items={snapshot?.blog} />}
             {tab === "profile" && (
               <ProfileTab
                 user={user}
