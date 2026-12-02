@@ -1,14 +1,16 @@
 "use client";
 
-import { Calendar, ExternalLink, FolderKanban, Newspaper } from "lucide-react";
+import { useState } from "react";
+import { Calendar, Check, ExternalLink, FolderKanban, Loader2, MessageSquare, Newspaper } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
-import { numFmt, type BlogItem, type CollectionGroup, type NewsItem } from "@/lib/account";
+import { accPost, numFmt, type BlogItem, type CollectionGroup, type NewsItem } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   published: { label: "Опубликовано", cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
-  writing: { label: "В работе", cls: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+  writing: { label: "На согласовании", cls: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
   scheduled: { label: "Запланировано", cls: "border-brand/30 bg-brand-bg text-brand" },
   draft: { label: "Черновик", cls: "border-border bg-muted text-muted-foreground" },
 };
@@ -147,13 +149,65 @@ export function NewsTab({ items }: { items?: NewsItem[] }) {
   );
 }
 
-export function BlogTab({ items }: { items?: BlogItem[] }) {
+function BlogReviewBar({ title, site }: { title: string; site?: string }) {
+  const [state, setState] = useState<"idle" | "comment" | "busy" | "approved" | "sent">("idle");
+  const [note, setNote] = useState("");
+
+  async function send(action: "approve" | "comment") {
+    setState("busy");
+    try {
+      await accPost("blog_review", { title, action, note: note.trim(), site: site || "" });
+      setState(action === "approve" ? "approved" : "sent");
+    } catch {
+      setState("idle");
+    }
+  }
+
+  if (state === "approved") {
+    return <p className="border-t pt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">Утверждено к публикации</p>;
+  }
+  if (state === "sent") {
+    return <p className="border-t pt-3 text-xs font-medium text-brand">Комментарий отправлен редактору</p>;
+  }
+
+  return (
+    <div className="border-t pt-3 space-y-2">
+      {state === "comment" ? (
+        <div className="flex gap-1.5">
+          <input
+            type="text"
+            placeholder="Что поправить в статье?"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs outline-none"
+          />
+          <Button type="button" size="sm" className="h-8 text-xs" disabled={!note.trim()} onClick={() => send("comment")}>
+            Отправить
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <Button type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={state === "busy"} onClick={() => send("approve")}>
+            {state === "busy" ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3" />}
+            Утвердить
+          </Button>
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setState("comment")}>
+            <MessageSquare className="size-3" />
+            Правка
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BlogTab({ items, site }: { items?: BlogItem[]; site?: string }) {
   if (!items || items.length === 0) {
     return (
       <EmptyState
         icon={Calendar}
         title="Контент-план блога пока пуст"
-        description="Здесь отображается календарь публикаций, статусы статей и их эффективность по показам, кликам и заявкам."
+        description="Здесь отображается календарь публикаций, согласование черновиков в 1 клик и эффективность статей по показам, кликам и заявкам."
         kind="blog"
       />
     );
@@ -163,7 +217,7 @@ export function BlogTab({ items }: { items?: BlogItem[] }) {
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Calendar className="size-3.5" />
-        Календарь публикаций и эффективность
+        Календарь публикаций и согласование
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {items.map((post, i) => {
@@ -191,7 +245,7 @@ export function BlogTab({ items }: { items?: BlogItem[] }) {
                 </div>
               </div>
 
-              {post.status === "published" && (
+              {post.status === "published" ? (
                 <div className="grid grid-cols-3 gap-2 border-t pt-3 text-center text-xs tabular-nums">
                   <div>
                     <p className="text-[11px] text-muted-foreground">Показы</p>
@@ -206,6 +260,8 @@ export function BlogTab({ items }: { items?: BlogItem[] }) {
                     <p className="font-medium text-brand">{numFmt.format(post.leads ?? 0)}</p>
                   </div>
                 </div>
+              ) : (
+                <BlogReviewBar title={post.title} site={site} />
               )}
             </div>
           );

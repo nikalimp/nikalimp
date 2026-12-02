@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Globe, LayoutGrid, Loader2, SearchCheck, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { accPost, type AccountUser, type OnboardingData } from "@/lib/account";
+import { accPost, type AccountProject, type AccountUser, type OnboardingData } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 const AUDIT_TARGETS = [
@@ -33,7 +33,7 @@ export function OnboardingView({
   onDone,
 }: {
   user: AccountUser;
-  onDone: (data: OnboardingData) => void;
+  onDone: (data: OnboardingData, projects?: AccountProject[]) => void;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [goal, setGoal] = useState<"audit" | "site">("audit");
@@ -41,6 +41,17 @@ export function OnboardingView({
   // Поля ветки «Получить аудит»
   const [siteUrl, setSiteUrl] = useState("");
   const [target, setTarget] = useState(AUDIT_TARGETS[0]);
+
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("nk_pending_site");
+      if (pending) {
+        setSiteUrl(pending);
+        setGoal("audit");
+        setStep(2);
+      }
+    } catch {}
+  }, []);
 
   // Поля ветки «Создать сайт»
   const [sphere, setSphere] = useState("");
@@ -76,7 +87,10 @@ export function OnboardingView({
               features: [feature],
               other: feature === "Другое" ? otherFeature.trim() : "",
             };
-      await accPost("onboarding", payload);
+      const res = await accPost<{ ok: boolean; projects?: AccountProject[] }>("onboarding", payload);
+      try {
+        sessionStorage.removeItem("nk_pending_site");
+      } catch {}
       const data: OnboardingData =
         goal === "audit"
           ? { goal: "audit", site: siteUrl.trim(), target }
@@ -88,7 +102,7 @@ export function OnboardingView({
               other: feature === "Другое" ? otherFeature.trim() : "",
               site: "",
             };
-      onDone(data);
+      onDone(data, res.projects);
     } catch (err) {
       setError((err as Error).message);
     } finally {
