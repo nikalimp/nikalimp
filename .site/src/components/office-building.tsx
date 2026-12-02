@@ -20,10 +20,10 @@ import { AgentSprite, shade } from "./agent-sprite";
 type WalkDir = "left" | "right" | null;
 type AgentMotion = Record<string, { x: number; walk: WalkDir; dur?: number }>;
 
-/** Порядок диалогов: хозяин на крыше, дальше этажи сверху вниз. */
+/** Порядок диалогов: хозяин на крыше, дальше этажи снизу вверх (01 Стратегия → 02 Разработка → 03 Продвижение). */
 const CAST: { emp: OfficeEmployee; floor: OfficeFloor | null }[] = [
   { emp: officeHost, floor: null },
-  ...officeFloors.flatMap((floor) => floor.employees.map((emp) => ({ emp, floor }))),
+  ...[...officeFloors].reverse().flatMap((floor) => floor.employees.map((emp) => ({ emp, floor }))),
 ];
 const WALKERS = officeFloors.flatMap((f) => f.employees);
 
@@ -675,8 +675,26 @@ function Agent({
   );
 }
 
-export function OfficeBuilding() {
-  const [selectedId, setSelectedId] = useState<string>("");
+export function OfficeBuilding({
+  activeId,
+  onSelect,
+  compact = false,
+}: {
+  activeId?: string;
+  onSelect?: (id: string) => void;
+  compact?: boolean;
+} = {}) {
+  const [internalId, setInternalId] = useState<string>("");
+  const controlled = activeId !== undefined;
+  const selectedId = controlled ? activeId : internalId;
+  const setSelectedId = useCallback(
+    (nextVal: string | ((cur: string) => string)) => {
+      const resolved = typeof nextVal === "function" ? nextVal(selectedId) : nextVal;
+      if (!controlled) setInternalId(resolved);
+      onSelect?.(resolved);
+    },
+    [controlled, onSelect, selectedId],
+  );
   const [pillIndex, setPillIndex] = useState(0);
   const [below, setBelow] = useState(false);
   const [motion, setMotion] = useState<AgentMotion>(() =>
@@ -835,14 +853,14 @@ export function OfficeBuilding() {
   const caught = quest?.status === "caught" || quest?.status === "done";
 
   return (
-    <div ref={rootRef} className="px-scene relative mt-10 rounded-2xl border border-border">
+    <div ref={rootRef} className={cn("px-scene relative rounded-2xl border border-border", !compact && "mt-10")}>
       <div className="px-sky pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
         <span className="px-cloud" style={{ top: "6%", animationDelay: "-12s" }} />
         <span className="px-cloud px-cloud-sm" style={{ top: "14%", animationDelay: "-40s" }} />
         <span className="px-cloud" style={{ top: "3%", animationDelay: "-70s" }} />
       </div>
 
-      <div className="relative mx-auto max-w-3xl px-3 pt-16 sm:px-6 sm:pt-44">
+      <div className={cn("relative mx-auto max-w-3xl px-3 sm:px-6", compact ? "pt-12 sm:pt-24" : "pt-16 sm:pt-44")}>
         {/* Крыша: вывеска и хозяин здания */}
         <div className="relative aspect-[320/40]">
           <RoofArt />
