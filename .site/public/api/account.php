@@ -1,0 +1,277 @@
+<?php
+@ini_set('display_errors', '0');
+// API личного кабинета /account/ (02.12.2026). Устройство — .site/specs/account.md.
+// Вход — через бота @nikalimpbot: сайт выдаёт ссылку t.me/<бот>?start=login_<token>, воркер бота зовёт tg_confirm
+// с секретом, получает код и шлёт его человеку в Telegram. Человек вводит код на сайте — сессия в cookie на 90 дней.
+// Код защищает от подмены: чужой человек не может «войти» жертвой, отправив ей свою ссылку.
+//
+// Все действия — ?a=<действие>, тело — JSON (кроме загрузки аватарки). Ответ — JSON.
+require __DIR__ . '/account-lib.php';
+
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex');
+
+function out($code, $data) {
+  header('Content-Type: application/json; charset=utf-8');
+  http_response_code($code);
+  echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+
+if (!class_exists('PDO') || !in_array('sqlite', PDO::getAvailableDrivers())) out(503, array('error' => 'Кабинет временно недоступен'));
+
+$a = preg_replace('/[^a-z_]/', '', (string)acc_v($_GET['a'], ''));
+$method = acc_v($_SERVER['REQUEST_METHOD'], 'GET');
+$cfg = acc_cfg();
+$bot = acc_v($cfg['bot_username'], 'nikalimpbot');
+
+// Запросы из браузера — только со своего сайта. tg_confirm приходит от воркера бота без Origin.
+$origin = acc_v($_SERVER['HTTP_ORIGIN'], '');
+if ($origin && !preg_match('~^https?://(www\.)?nikalimp\.ru$|^http://localhost(:\d+)?$~', $origin)) out(403, array('error' => 'Запрещено'));
+
+$in = array();
+if ($method === 'POST' && stripos(acc_v($_SERVER['CONTENT_TYPE'], ''), 'application/json') !== false) {
+  $in = json_decode(file_get_contents('php://input'), true);
+  if (!is_array($in)) $in = array();
+}
+$db = acc_db();
+$ip = acc_v($_SERVER['HTTP_X_REAL_IP'], acc_v($_SERVER['REMOTE_ADDR'], ''));
+
+function public_user($u) {
+  return array(
+    'id' => (int)$u['id'], 'tgUsername' => $u['tg_username'], 'tgName' => $u['tg_name'],
+    'name' => $u['name'], 'email' => $u['email'], 'birthday' => $u['birthday'], 'avatar' => (int)$u['avatar'],
+    'onboarding' => $u['onboarding'] ? json_decode($u['onboarding'], true) : null, 'onboardedAt' => $u['onboarded_at'],
+    'createdAt' => $u['created_at'],
+  );
+}
+function need_user() {
+  $u = acc_user();
+  if (!$u) out(401, array('error' => 'Войдите в кабинет'));
+  return $u;
+}
+function need_post($method) { if ($method !== 'POST') out(405, array('error' => 'Метод не поддерживается')); }
+function rate($db, $ip, $max) {
+  // Не больше $max начатых входов в час с одного IP
+  $st = $db->prepare('SELECT COUNT(*) FROM logins WHERE ip = ? AND created_at > ?');
+  $st->execute(array($ip, time() - 3600));
+  if ((int)$st->fetchColumn() >= $max) out(429, array('error' => 'Слишком много попыток, подождите час'));
+}
+
+switch ($a) {
+
+  // --- Вход -------------------------------------------------------------------------------------------
+  case 'login_start':
+    need_post($method);
+    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Нужно согласие на обработку персональных данных'));
+    rate($db, $ip, 20);
+    $db->prepare('DELETE FROM logins WHERE created_at < ?')->execute(array(time() - 86400));
+    $token = bin2hex(random_bytes(12));
+    $db->prepare('INSERT INTO logins (token, created_at, ip) VALUES (?, ?, ?)')->execute(array($token, time(), $ip));
+    out(200, array('token' => $token, 'link' => 'https://t.me/' . $bot . '?start=login_' . $token));
+
+  case 'tg_confirm':
+    // Зовёт воркер бота: заголовок X-Bot-Secret, тело {token, tg_id, username, name}. Ответ — код для человека.
+    need_post($method);
+    $secret = (string)acc_v($cfg['bot_secret'], '');
+    if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
+    $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
+    $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['tg_id'], ''));
+    $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
+    $st->execute(array($token, time() - 900));
+    if (!$tgId || !$st->fetch()) out(404, array('error' => 'Ссылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.'));
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $db->prepare('UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ? WHERE token = ?')
+      ->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token));
+    out(200, array('code' => $code));
+
+  case 'login_verify':
+    need_post($method);
+    $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
+    $code = preg_replace('/\D/', '', (string)acc_v($in['code'], ''));
+    $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
+    $st->execute(array($token, time() - 600));
+    $row = $st->fetch();
+    if (!$row || !$row['code_hash']) out(400, array('error' => 'Сначала откройте бота и нажмите «Запустить» — он пришлёт код'));
+    if ($row['attempts'] >= 5) out(429, array('error' => 'Пять неверных попыток. Начните вход заново.'));
+    if (!hash_equals($row['code_hash'], hash('sha256', $token . $code))) {
+      $db->prepare('UPDATE logins SET attempts = attempts + 1 WHERE token = ?')->execute(array($token));
+      usleep(300000);
+      out(400, array('error' => 'Код не подходит'));
+    }
+    $db->prepare('UPDATE logins SET used = 1 WHERE token = ?')->execute(array($token));
+
+    $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
+    $st->execute(array($row['tg_id']));
+    $u = $st->fetch();
+    $now = date('c');
+    if ($u) {
+      $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($row['tg_username'], $row['tg_name'], $now, $u['id']));
+    } else {
+      $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, consent_at, created_at, seen_at) VALUES (?, ?, ?, ?, ?, ?)')
+        ->execute(array($row['tg_id'], $row['tg_username'], $row['tg_name'], $now, $now, $now));
+      $st->execute(array($row['tg_id']));
+      $u = $st->fetch();
+      acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
+    }
+    $sess = bin2hex(random_bytes(32));
+    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
+    $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
+    $secure = !preg_match('~^http://localhost~', $origin);
+    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
+    $st->execute(array($row['tg_id']));
+    out(200, array('user' => public_user($st->fetch())));
+
+  case 'logout':
+    need_post($method);
+    $tok = (string)acc_v($_COOKIE[ACC_COOKIE], '');
+    if ($tok) $db->prepare('DELETE FROM sessions WHERE hash = ?')->execute(array(hash('sha256', $tok)));
+    setcookie(ACC_COOKIE, '', array('expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax'));
+    out(200, array('ok' => true));
+
+  // --- Профиль ----------------------------------------------------------------------------------------
+  case 'me':
+    $u = acc_user();
+    if (!$u) out(200, array('user' => null, 'bot' => $bot));
+    $db->prepare('UPDATE users SET seen_at = ? WHERE id = ?')->execute(array(date('c'), $u['id']));
+    out(200, array('user' => public_user($u), 'bot' => $bot, 'access' => acc_v($cfg['access'], new stdClass())));
+
+  case 'onboarding':
+    need_post($method);
+    $u = need_user();
+    $goal = acc_v($in['goal'], '') === 'site' ? 'site' : 'audit';
+    $data = array('goal' => $goal);
+    if ($goal === 'audit') {
+      $data['site'] = acc_clean(acc_v($in['site'], ''), 200);
+      $data['target'] = acc_clean(acc_v($in['target'], ''), 200);
+      if ($data['site'] === '') out(400, array('error' => 'Укажите адрес сайта'));
+      $task = 'Хочет аудит. Цель продвижения: ' . $data['target'];
+    } else {
+      $data['sphere'] = acc_clean(acc_v($in['sphere'], ''), 200);
+      $data['type'] = acc_clean(acc_v($in['type'], ''), 100);
+      $data['features'] = array_slice(array_map(function ($f) { return acc_clean($f, 100); }, (array)acc_v($in['features'], array())), 0, 12);
+      $data['other'] = acc_clean(acc_v($in['other'], ''), 300);
+      $data['site'] = '';
+      $task = 'Хочет сайт. Сфера: ' . $data['sphere'] . '. Тип: ' . $data['type'] . '. Функции: ' . implode(', ', $data['features']) . ($data['other'] ? '. Другое: ' . $data['other'] : '');
+    }
+    $first = !$u['onboarded_at'];
+    $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(json_encode($data, JSON_UNESCAPED_UNICODE), date('c'), $u['id']));
+    if ($first) acc_lead($u, $goal === 'audit' ? 'account-audit' : 'account-site', $data['site'], $task);
+    out(200, array('ok' => true));
+
+  case 'profile':
+    need_post($method);
+    $u = need_user();
+    $email = acc_clean(acc_v($in['email'], ''), 120);
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) out(400, array('error' => 'Похоже, в почте ошибка'));
+    $bd = (string)acc_v($in['birthday'], '');
+    if ($bd !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bd) || $bd > date('Y-m-d') || $bd < '1900-01-01')) out(400, array('error' => 'Проверьте дату рождения'));
+    $db->prepare('UPDATE users SET name = ?, email = ?, birthday = ? WHERE id = ?')->execute(array(acc_clean(acc_v($in['name'], ''), 80), $email, $bd, $u['id']));
+    out(200, array('ok' => true));
+
+  case 'avatar':
+    $u = need_user();
+    $file = ACC_DIR . '/avatars/' . (int)$u['id'] . '.jpg';
+    if ($method === 'GET') {
+      if (!is_file($file)) { http_response_code(404); exit; }
+      header('Content-Type: image/jpeg');
+      readfile($file);
+      exit;
+    }
+    if (acc_v($in['remove']) === true) { @unlink($file); $db->prepare('UPDATE users SET avatar = 0 WHERE id = ?')->execute(array($u['id'])); out(200, array('ok' => true)); }
+    $f = acc_v($_FILES['file']);
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 5 * 1024 * 1024) out(400, array('error' => 'Картинка до 5 МБ'));
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP))) out(400, array('error' => 'Подойдёт JPG, PNG или WebP'));
+    $src = @imagecreatefromstring(file_get_contents($f['tmp_name']));
+    if (!$src) out(400, array('error' => 'Не получилось открыть картинку'));
+    $side = min(imagesx($src), imagesy($src));
+    $dst = imagecreatetruecolor(256, 256);
+    imagecopyresampled($dst, $src, 0, 0, (int)((imagesx($src) - $side) / 2), (int)((imagesy($src) - $side) / 2), 256, 256, $side, $side);
+    @mkdir(ACC_DIR . '/avatars', 0700, true);
+    imagejpeg($dst, $file, 85);
+    $db->prepare('UPDATE users SET avatar = ? WHERE id = ?')->execute(array(time(), $u['id']));
+    out(200, array('ok' => true, 'avatar' => time()));
+
+  // --- Данные кабинета: снимок от плагина NikitOS -----------------------------------------------------
+  case 'data':
+    $u = need_user();
+    $f = ACC_DIR . '/snapshots/' . (int)$u['id'] . '.json';
+    $snap = is_file($f) ? json_decode(file_get_contents($f), true) : null;
+    out(200, array('snapshot' => $snap));
+
+  // --- Заказ настройки — заявка во вкладку «Заявки» ---------------------------------------------------
+  case 'order':
+    need_post($method);
+    $u = need_user();
+    $kinds = array(
+      'analytics' => 'Подключить аналитику (Вебмастер и Search Console)', 'collections' => 'Настроить коллекции страниц',
+      'news' => 'Настроить новости', 'blog' => 'Настроить блог и контент-план', 'audit-review' => 'Разбор аудита с экспертом',
+      'geo' => 'Замер видимости в нейросетях', 'semantics' => 'Собрать семантику', 'site' => 'Создать сайт',
+    );
+    $kind = (string)acc_v($in['kind'], '');
+    if (!isset($kinds[$kind])) out(400, array('error' => 'Неизвестный заказ'));
+    $st = $db->prepare('SELECT COUNT(*) FROM orders WHERE user_id = ? AND kind = ? AND created_at > ?');
+    $st->execute(array($u['id'], $kind, date('c', time() - 86400)));
+    if ((int)$st->fetchColumn() > 0) out(200, array('ok' => true, 'repeat' => true));
+    $note = acc_clean(acc_v($in['note'], ''), 300);
+    $db->prepare('INSERT INTO orders (user_id, kind, note, created_at) VALUES (?, ?, ?, ?)')->execute(array($u['id'], $kind, $note, date('c')));
+    $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+    acc_lead($u, 'account-' . $kind, acc_v($ob['site'], ''), $kinds[$kind] . ($note ? '. ' . $note : ''));
+    out(200, array('ok' => true));
+
+  // --- Аудиты: факты собирает audit.php, правила считает браузер, здесь — история и краткий вывод ------
+  case 'audits':
+    $u = need_user();
+    $st = $db->prepare('SELECT id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 50');
+    $st->execute(array($u['id']));
+    $rows = array_map(function ($r) { $r['id'] = (int)$r['id']; $r['score'] = (int)$r['score']; $r['report'] = json_decode($r['report'], true); return $r; }, $st->fetchAll());
+    out(200, array('audits' => $rows, 'summaryEnabled' => !empty($cfg['llm']['key'])));
+
+  case 'audit_save':
+    need_post($method);
+    $u = need_user();
+    $url = acc_clean(acc_v($in['url'], ''), 300);
+    $mode = in_array(acc_v($in['mode']), array('site', 'seo', 'geo')) ? $in['mode'] : 'seo';
+    $report = json_encode(acc_v($in['report'], array()), JSON_UNESCAPED_UNICODE);
+    if ($url === '' || strlen($report) > 60000) out(400, array('error' => 'Пустой или слишком большой отчёт'));
+    $st = $db->prepare('SELECT COUNT(*) FROM audits WHERE user_id = ? AND created_at > ?');
+    $st->execute(array($u['id'], date('c', time() - 86400)));
+    if ((int)$st->fetchColumn() >= 20) out(429, array('error' => 'Не больше 20 аудитов в сутки'));
+    $db->prepare('INSERT INTO audits (user_id, url, mode, score, report, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      ->execute(array($u['id'], $url, $mode, max(0, min(100, (int)acc_v($in['score'], 0))), $report, date('c')));
+    out(200, array('id' => (int)$db->lastInsertId()));
+
+  case 'audit_summary':
+    // Краткий вывод нейросетью: один раз на аудит, не больше 5 в сутки на человека. Нет ключа — кабинет показывает
+    // «Исправьте в первую очередь» по правилам, без нейросети.
+    need_post($method);
+    $u = need_user();
+    $llm = acc_v($cfg['llm'], array());
+    if (empty($llm['key'])) out(503, array('error' => 'Краткий вывод пока не подключён'));
+    $st = $db->prepare('SELECT * FROM audits WHERE id = ? AND user_id = ?');
+    $st->execute(array((int)acc_v($in['id'], 0), $u['id']));
+    $row = $st->fetch();
+    if (!$row) out(404, array('error' => 'Аудит не найден'));
+    if ($row['summary']) out(200, array('summary' => $row['summary']));
+    if (acc_quota($u['id'], 'summary:' . date('Y-m-d'), 5) <= 0) out(429, array('error' => 'Лимит кратких выводов на сегодня исчерпан'));
+    $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+    $prompt = "Ты SEO- и GEO-консультант. Ниже результат автоматической проверки сайта {$row['url']} (оценка {$row['score']} из 100)."
+      . (!empty($ob['target']) ? " Цель продвижения владельца: {$ob['target']}." : '')
+      . " Напиши для владельца сайта вывод на русском: 1 предложение — общее состояние; затем 3 пункта «что сделать в первую очередь» с пользой для цели;"
+      . " без воды, без markdown-заголовков, до 90 слов. Не придумывай факты, которых нет в данных.\n\n" . $row['report'];
+    $ch = curl_init(rtrim($llm['url'], '/') . '/chat/completions');
+    curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40,
+      CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'Authorization: ' . acc_v($llm['auth'], 'Bearer') . ' ' . $llm['key']),
+      CURLOPT_POSTFIELDS => json_encode(array('model' => $llm['model'], 'temperature' => 0.3, 'max_tokens' => 400,
+        'messages' => array(array('role' => 'user', 'content' => $prompt))), JSON_UNESCAPED_UNICODE)));
+    $res = json_decode((string)curl_exec($ch), true);
+    $text = trim((string)acc_v($res['choices'][0]['message']['content'], ''));
+    if ($text === '') out(502, array('error' => 'Нейросеть не ответила, попробуйте позже'));
+    acc_quota($u['id'], 'summary:' . date('Y-m-d'), 5, true);
+    $db->prepare('UPDATE audits SET summary = ? WHERE id = ?')->execute(array($text, $row['id']));
+    out(200, array('summary' => $text));
+
+  default:
+    out(404, array('error' => 'Неизвестное действие'));
+}
