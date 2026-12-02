@@ -30,6 +30,13 @@ export type AccountUser = {
   createdAt: string;
 };
 
+export type AccountProject = {
+  id: number;
+  url: string;
+  host: string;
+  createdAt: string;
+};
+
 export type AccessInfo = {
   webmaster?: string;
   gsc?: string;
@@ -86,6 +93,13 @@ export type BlogItem = {
   leads?: number;
 };
 
+export type ActivityItem = {
+  date: string;
+  agent: string;
+  text: string;
+  url?: string;
+};
+
 export type AccountSnapshot = {
   site: string;
   updatedAt: string;
@@ -93,10 +107,12 @@ export type AccountSnapshot = {
   collections?: CollectionGroup[];
   news?: NewsItem[];
   blog?: BlogItem[];
+  activity?: ActivityItem[];
 };
 
 export type AuditRecord = {
   id: number;
+  project_id?: number;
   url: string;
   mode: "full" | "site" | "seo" | "geo";
   score: number;
@@ -110,15 +126,7 @@ export type AuditRecord = {
   created_at: string;
 };
 
-export type AccountTab =
-  | "analytics"
-  | "audit"
-  | "geo"
-  | "semantics"
-  | "collections"
-  | "news"
-  | "blog"
-  | "profile";
+export type AccountTab = "analytics" | "audit" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 
@@ -137,8 +145,12 @@ async function parseJson<T>(res: Response): Promise<T> {
   return data as T;
 }
 
-export async function accGet<T>(action: string): Promise<T> {
-  const res = await fetch(`${API}?a=${encodeURIComponent(action)}`, {
+export async function accGet<T>(action: string, params?: Record<string, string | number>): Promise<T> {
+  const q = new URLSearchParams({ a: action });
+  if (params) {
+    for (const [k, v] of Object.entries(params)) q.set(k, String(v));
+  }
+  const res = await fetch(`${API}?${q.toString()}`, {
     method: "GET",
     credentials: "same-origin",
     headers: { Accept: "application/json" },

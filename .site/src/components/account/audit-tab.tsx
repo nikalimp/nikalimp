@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, History, Loader2, RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, Globe, History, Loader2, Plus, RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
 import { audit, priorities, score, type Status } from "@/lib/audit";
-import { accGet, accPost, type AuditRecord } from "@/lib/account";
+import { accGet, accPost, type AccountProject, type AuditRecord } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 const tone = (n: number) =>
@@ -19,8 +19,15 @@ function fmtDate(iso: string): string {
   }
 }
 
-export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
-  const [url, setUrl] = useState(defaultUrl);
+export function AuditTab({
+  project,
+  onProjectAdded,
+}: {
+  project: AccountProject | null;
+  onProjectAdded: (projects: AccountProject[], selectId: number) => void;
+}) {
+  const [newUrl, setNewUrl] = useState("");
+  const [adding, setAdding] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [audits, setAudits] = useState<AuditRecord[]>([]);
@@ -28,48 +35,55 @@ export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
   const [summaryEnabled, setSummaryEnabled] = useState(false);
   const [summaryBusy, setSummaryBusy] = useState(false);
 
-  async function loadHistory() {
+  async function loadHistory(projectId?: number) {
     try {
-      const res = await accGet<{ audits: AuditRecord[]; summaryEnabled: boolean }>("audits");
+      const res = await accGet<{ audits: AuditRecord[]; summaryEnabled: boolean }>(
+        "audits",
+        projectId ? { project_id: projectId } : undefined,
+      );
       setAudits(res.audits);
       setSummaryEnabled(res.summaryEnabled);
-      if (res.audits.length > 0 && selectedId === null) {
-        setSelectedId(res.audits[0].id);
-      }
+      setSelectedId(res.audits[0]?.id ?? null);
     } catch {
-      // Игнорируем, если сервер недоступен
+      // ignore
     }
   }
 
   useEffect(() => {
-    loadHistory();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (defaultUrl && !url) setUrl(defaultUrl);
-  }, [defaultUrl, url]);
+    loadHistory(project?.id);
+  }, [project?.id]);
 
   const active = audits.find((a) => a.id === selectedId) ?? audits[0] ?? null;
 
-  async function runAudit(targetUrl: string) {
-    const clean = targetUrl.trim();
-    if (!clean) {
-      setError("Укажите адрес сайта для проверки.");
-      return;
+  async function addFirstProject(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newUrl.trim()) return;
+    setAdding(true);
+    setError("");
+    try {
+      const res = await accPost<{ ok: boolean; id: number; projects: AccountProject[] }>("project_add", { url: newUrl.trim() });
+      setNewUrl("");
+      onProjectAdded(res.projects, res.id);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setAdding(false);
     }
+  }
+
+  async function runAudit() {
+    if (!project) return;
     setRunning(true);
     setError("");
     try {
       const r = await fetch("/api/audit.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: clean }),
+        body: JSON.stringify({ url: project.url }),
       });
       const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
 
-      // Единый аудит: техника (site) + поиск (seo) + нейросети (geo) за один запрос
       const siteGroups = audit(d.facts, "site");
       const seoGroups = audit(d.facts, "seo");
       const geoGroups = audit(d.facts, "geo");
@@ -105,13 +119,13 @@ export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
       });
 
       const saved = await accPost<{ id: number }>("audit_save", {
-        url: clean,
+        project_id: project.id,
         mode: "full",
         score: total,
         report: { counts, sections, top, groups: compactGroups },
       });
 
-      await loadHistory();
+      await loadHistory(project.id);
       setSelectedId(saved.id);
     } catch (e) {
       setError((e as Error).message);
@@ -133,42 +147,67 @@ export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
     }
   }
 
-  return (
-    <div className="space-y-5">
-      <div className="rounded-xl border bg-card p-5">
-        <div>
-          <h2 className="text-base font-semibold">Единый аудит сайта (Техника + SEO + GEO)</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            За 10 секунд проверим доступность, скорость, SEO-индексацию и готовность к ответам нейросетей. Все замеры сохраняются в историю.
-          </p>
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            runAudit(url);
-          }}
-          className="mt-4 flex flex-col gap-2 sm:flex-row"
-        >
+  if (!project) {
+    return (
+      <div className="mx-auto max-w-lg rounded-xl border bg-card p-6 text-center">
+        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+          <Globe className="size-5" />
+        </span>
+        <h2 className="text-base font-semibold">Добавьте сайт в проекты</h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          Аудит запускается по добавленному проекту. Бесплатно можно добавить до 2 сайтов — потом их можно переключать в меню слева.
+        </p>
+        <form onSubmit={addFirstProject} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
-            placeholder="https://example.ru"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            placeholder="example.ru"
+            value={newUrl}
+            onChange={(e) => setNewUrl(e.target.value)}
             className="h-10 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
           />
-          <Button type="submit" disabled={running} className="h-10">
-            {running ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-            {running ? "Проверяем…" : "Проверить сайт"}
+          <Button type="submit" disabled={adding} className="h-10">
+            {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+            Добавить проект
           </Button>
         </form>
-
         {error && (
           <p className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
             {error}
           </p>
         )}
       </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <img
+              src={`https://favicon.yandex.net/favicon/${project.host}`}
+              alt=""
+              width={18}
+              height={18}
+              className="size-4.5 rounded-xs"
+            />
+            <h2 className="text-base font-semibold">{project.host}</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Единый аудит (Техника + SEO + GEO) за 10 секунд. Все замеры сохраняются в историю проекта.
+          </p>
+        </div>
+        <Button type="button" disabled={running} onClick={runAudit} className="h-10 shrink-0">
+          {running ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+          {running ? "Проверяем…" : "Запустить аудит"}
+        </Button>
+      </div>
+
+      {error && (
+        <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
+          {error}
+        </p>
+      )}
 
       {active && (
         <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -183,13 +222,7 @@ export function AuditTab({ defaultUrl = "" }: { defaultUrl?: string }) {
                   <span className={cn("text-3xl font-semibold tabular-nums", tone(active.score))}>{active.score}</span>
                   <span className="text-xs text-muted-foreground"> / 100</span>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={running}
-                  onClick={() => runAudit(active.url)}
-                >
+                <Button type="button" variant="outline" size="sm" disabled={running} onClick={runAudit}>
                   <RefreshCw className="size-3.5" />
                   Повторить
                 </Button>

@@ -42,10 +42,17 @@ function acc_db() {
     code_hash TEXT, attempts INTEGER DEFAULT 0, used INTEGER DEFAULT 0)');
   $db->exec('CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS audits (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, url TEXT NOT NULL, mode TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, project_id INTEGER DEFAULT 0, url TEXT NOT NULL, mode TEXT NOT NULL,
     score INTEGER NOT NULL, report TEXT, summary TEXT, created_at TEXT NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, created_at TEXT NOT NULL,
+    UNIQUE(user_id, host))');
+  $db->exec('CREATE TABLE IF NOT EXISTS roadmap (
+    user_id INTEGER NOT NULL, project_id INTEGER NOT NULL, step_id TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, project_id, step_id))');
   $db->exec('CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS usage (user_id INTEGER NOT NULL, kind TEXT NOT NULL, month TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind, month))');
+  try { $db->exec('ALTER TABLE audits ADD COLUMN project_id INTEGER DEFAULT 0'); } catch (Exception $e) {}
   return $db;
 }
 

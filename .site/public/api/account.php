@@ -37,6 +37,39 @@ if ($method === 'POST' && stripos(acc_v($_SERVER['CONTENT_TYPE'], ''), 'applicat
 $db = acc_db();
 $ip = acc_v($_SERVER['HTTP_X_REAL_IP'], acc_v($_SERVER['REMOTE_ADDR'], ''));
 
+function norm_project_url($raw) {
+  $s = trim((string)$raw);
+  if ($s === '') return null;
+  if (!preg_match('~^https?://~i', $s)) $s = 'https://' . $s;
+  $p = @parse_url($s);
+  $host = strtolower(preg_replace('/^www\./i', '', (string)acc_v($p['host'], '')));
+  if ($host === '' || strpos($host, '.') === false || !preg_match('/^[a-z0-9.-]+$/', $host)) return null;
+  return array('url' => 'https://' . $host . '/', 'host' => $host);
+}
+
+function user_projects($db, $u) {
+  $st = $db->prepare('SELECT id, url, host, created_at FROM projects WHERE user_id = ? ORDER BY id ASC');
+  $st->execute(array($u['id']));
+  $rows = $st->fetchAll();
+  if (empty($rows) && !empty($u['onboarding'])) {
+    $ob = json_decode($u['onboarding'], true);
+    if (is_array($ob) && !empty($ob['site'])) {
+      $norm = norm_project_url($ob['site']);
+      if ($norm) {
+        try {
+          $db->prepare('INSERT OR IGNORE INTO projects (user_id, url, host, created_at) VALUES (?, ?, ?, ?)')
+            ->execute(array($u['id'], $norm['url'], $norm['host'], date('c')));
+          $st->execute(array($u['id']));
+          $rows = $st->fetchAll();
+        } catch (Exception $e) {}
+      }
+    }
+  }
+  return array_map(function ($r) {
+    return array('id' => (int)$r['id'], 'url' => $r['url'], 'host' => $r['host'], 'createdAt' => $r['created_at']);
+  }, $rows);
+}
+
 function public_user($u) {
   return array(
     'id' => (int)$u['id'], 'tgUsername' => $u['tg_username'], 'tgName' => $u['tg_name'],
@@ -86,6 +119,7 @@ switch ($a) {
 
   case 'login_verify':
     need_post($method);
+    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Поставьте галочку согласия на обработку персональных данных'));
     $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
     $code = preg_replace('/\D/', '', (string)acc_v($in['code'], ''));
     $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
@@ -102,9 +136,6 @@ switch ($a) {
     $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
-    if (!$u && acc_v($in['consent']) !== true) {
-      out(400, array('error' => 'Аккаунт ещё не создан — перейдите на вкладку «Регистрация» и отметьте согласие'));
-    }
     $db->prepare('UPDATE logins SET used = 1 WHERE token = ?')->execute(array($token));
     $now = date('c');
     if ($u) {
@@ -136,7 +167,7 @@ switch ($a) {
     $u = acc_user();
     if (!$u) out(200, array('user' => null, 'bot' => $bot));
     $db->prepare('UPDATE users SET seen_at = ? WHERE id = ?')->execute(array(date('c'), $u['id']));
-    out(200, array('user' => public_user($u), 'bot' => $bot, 'access' => acc_v($cfg['access'], new stdClass())));
+    out(200, array('user' => public_user($u), 'bot' => $bot, 'access' => acc_v($cfg['access'], new stdClass()), 'projects' => user_projects($db, $u)));
 
   case 'onboarding':
     need_post($method);
@@ -158,8 +189,15 @@ switch ($a) {
     }
     $first = !$u['onboarded_at'];
     $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(json_encode($data, JSON_UNESCAPED_UNICODE), date('c'), $u['id']));
+    if (!empty($data['site'])) {
+      $norm = norm_project_url($data['site']);
+      if ($norm) {
+        $db->prepare('INSERT OR IGNORE INTO projects (user_id, url, host, created_at) VALUES (?, ?, ?, ?)')
+          ->execute(array($u['id'], $norm['url'], $norm['host'], date('c')));
+      }
+    }
     if ($first) acc_lead($u, $goal === 'audit' ? 'account-audit' : 'account-site', $data['site'], $task);
-    out(200, array('ok' => true));
+    out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
 
   case 'profile':
     need_post($method);
@@ -195,12 +233,76 @@ switch ($a) {
     $db->prepare('UPDATE users SET avatar = ? WHERE id = ?')->execute(array(time(), $u['id']));
     out(200, array('ok' => true, 'avatar' => time()));
 
-  // --- Данные кабинета: снимок от плагина NikitOS -----------------------------------------------------
+  // --- Проекты пользователя (до 2 бесплатно) ----------------------------------------------------------
+  case 'projects':
+    $u = need_user();
+    out(200, array('projects' => user_projects($db, $u), 'limit' => 2));
+
+  case 'project_add':
+    need_post($method);
+    $u = need_user();
+    $list = user_projects($db, $u);
+    if (count($list) >= 2) out(402, array('error' => 'На бесплатном тарифе можно добавить до 2 проектов'));
+    $norm = norm_project_url(acc_v($in['url'], ''));
+    if (!$norm) out(400, array('error' => 'Укажите корректный адрес сайта, например example.ru'));
+    try {
+      $db->prepare('INSERT INTO projects (user_id, url, host, created_at) VALUES (?, ?, ?, ?)')
+        ->execute(array($u['id'], $norm['url'], $norm['host'], date('c')));
+    } catch (Exception $e) {
+      out(409, array('error' => 'Этот сайт уже добавлен в проекты'));
+    }
+    $newId = (int)$db->lastInsertId();
+    acc_lead($u, 'account-project', $norm['url'], 'Добавлен проект в ЛК: ' . $norm['host']);
+    out(200, array('ok' => true, 'id' => $newId, 'projects' => user_projects($db, $u)));
+
+  case 'project_delete':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['id'], 0);
+    $db->prepare('DELETE FROM projects WHERE id = ? AND user_id = ?')->execute(array($pid, $u['id']));
+    out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
+
+  // --- Данные кабинета: снимок от плагина NikitOS + чеклист запуска -----------------------------------
   case 'data':
     $u = need_user();
-    $f = ACC_DIR . '/snapshots/' . (int)$u['id'] . '.json';
-    $snap = is_file($f) ? json_decode(file_get_contents($f), true) : null;
-    out(200, array('snapshot' => $snap));
+    $pid = (int)acc_v($_GET['project_id'], 0);
+    $snap = null;
+    if ($pid > 0) {
+      $fp = ACC_DIR . '/snapshots/' . (int)$u['id'] . '-' . $pid . '.json';
+      if (is_file($fp)) $snap = json_decode(file_get_contents($fp), true);
+    }
+    if (!$snap) {
+      $f = ACC_DIR . '/snapshots/' . (int)$u['id'] . '.json';
+      if (is_file($f)) $snap = json_decode(file_get_contents($f), true);
+    }
+    $st = $db->prepare('SELECT step_id, done FROM roadmap WHERE user_id = ? AND project_id = ?');
+    $st->execute(array($u['id'], $pid));
+    $roadmap = array();
+    foreach ($st->fetchAll() as $r) $roadmap[$r['step_id']] = (bool)$r['done'];
+    out(200, array('snapshot' => $snap, 'roadmap' => empty($roadmap) ? new stdClass() : $roadmap));
+
+  case 'roadmap_toggle':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['project_id'], 0);
+    $stepId = preg_replace('/[^a-z0-9_-]/', '', (string)acc_v($in['step_id'], ''));
+    $done = acc_v($in['done']) ? 1 : 0;
+    if ($stepId === '') out(400, array('error' => 'Неизвестный шаг'));
+    $db->prepare('INSERT INTO roadmap (user_id, project_id, step_id, done, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, project_id, step_id) DO UPDATE SET done = ?, updated_at = ?')
+      ->execute(array($u['id'], $pid, $stepId, $done, date('c'), $done, date('c')));
+    out(200, array('ok' => true));
+
+  case 'blog_review':
+    need_post($method);
+    $u = need_user();
+    $title = acc_clean(acc_v($in['title'], ''), 200);
+    $action = acc_v($in['action'], '') === 'comment' ? 'comment' : 'approve';
+    $note = acc_clean(acc_v($in['note'], ''), 300);
+    $site = acc_clean(acc_v($in['site'], ''), 200);
+    if ($title === '') out(400, array('error' => 'Не указана статья'));
+    $label = $action === 'approve' ? 'Статья утверждена к публикации' : 'Правка к статье';
+    acc_lead($u, 'account-blog-review', $site, $label . ': «' . $title . '»' . ($note ? '. Комментарий: ' . $note : ''));
+    out(200, array('ok' => true));
 
   // --- Заказ настройки — заявка во вкладку «Заявки» ---------------------------------------------------
   case 'order':
@@ -222,26 +324,37 @@ switch ($a) {
     acc_lead($u, 'account-' . $kind, acc_v($ob['site'], ''), $kinds[$kind] . ($note ? '. ' . $note : ''));
     out(200, array('ok' => true));
 
-  // --- Аудиты: факты собирает audit.php, правила считает браузер, здесь — история и краткий вывод ------
+  // --- Аудиты: только по добавленным проектам пользователя --------------------------------------------
   case 'audits':
     $u = need_user();
-    $st = $db->prepare('SELECT id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 50');
-    $st->execute(array($u['id']));
-    $rows = array_map(function ($r) { $r['id'] = (int)$r['id']; $r['score'] = (int)$r['score']; $r['report'] = json_decode($r['report'], true); return $r; }, $st->fetchAll());
+    $pid = (int)acc_v($_GET['project_id'], 0);
+    if ($pid > 0) {
+      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR project_id = 0) ORDER BY id DESC LIMIT 50');
+      $st->execute(array($u['id'], $pid));
+    } else {
+      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 50');
+      $st->execute(array($u['id']));
+    }
+    $rows = array_map(function ($r) { $r['id'] = (int)$r['id']; $r['project_id'] = (int)$r['project_id']; $r['score'] = (int)$r['score']; $r['report'] = json_decode($r['report'], true); return $r; }, $st->fetchAll());
     out(200, array('audits' => $rows, 'summaryEnabled' => !empty($cfg['llm']['key'])));
 
   case 'audit_save':
     need_post($method);
     $u = need_user();
-    $url = acc_clean(acc_v($in['url'], ''), 300);
+    $pid = (int)acc_v($in['project_id'], 0);
+    $projects = user_projects($db, $u);
+    $proj = null;
+    foreach ($projects as $pr) { if ($pr['id'] === $pid) { $proj = $pr; break; } }
+    if (!$proj) out(400, array('error' => 'Сначала добавьте сайт в проекты (до 2 сайтов бесплатно)'));
+    $url = $proj['url'];
     $mode = in_array(acc_v($in['mode']), array('full', 'site', 'seo', 'geo')) ? $in['mode'] : 'full';
     $report = json_encode(acc_v($in['report'], array()), JSON_UNESCAPED_UNICODE);
-    if ($url === '' || strlen($report) > 60000) out(400, array('error' => 'Пустой или слишком большой отчёт'));
+    if (strlen($report) > 60000) out(400, array('error' => 'Слишком большой отчёт'));
     $st = $db->prepare('SELECT COUNT(*) FROM audits WHERE user_id = ? AND created_at > ?');
     $st->execute(array($u['id'], date('c', time() - 86400)));
     if ((int)$st->fetchColumn() >= 20) out(429, array('error' => 'Не больше 20 аудитов в сутки'));
-    $db->prepare('INSERT INTO audits (user_id, url, mode, score, report, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      ->execute(array($u['id'], $url, $mode, max(0, min(100, (int)acc_v($in['score'], 0))), $report, date('c')));
+    $db->prepare('INSERT INTO audits (user_id, project_id, url, mode, score, report, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      ->execute(array($u['id'], $proj['id'], $url, $mode, max(0, min(100, (int)acc_v($in['score'], 0))), $report, date('c')));
     out(200, array('id' => (int)$db->lastInsertId()));
 
   case 'audit_summary':

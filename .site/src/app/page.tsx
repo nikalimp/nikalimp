@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
-  Check,
   Factory,
   Handshake,
   LayoutDashboard,
@@ -16,7 +15,6 @@ import {
   Sparkles,
   UserRound,
   UserRoundSearch,
-  X,
 } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
 import { formatDate, getPosts } from "@/lib/posts";
@@ -28,14 +26,14 @@ import { CaseStack } from "@/components/case-stack";
 import { ProjectList } from "@/components/project-list";
 import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
-import { OfficeShowcase } from "@/components/office-showcase";
 import { AccountPreview } from "@/components/account-preview";
+import { HeroSiteForm } from "@/components/hero-site-form";
+import { WorkflowSection } from "@/components/workflow-section";
 import { ConsultationBanner } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
-import { compare } from "@/components/geo-sections";
 
 const featureIcons = {
   design: Palette,
@@ -64,6 +62,19 @@ const eyebrowTips = [
   { label: "AEO", href: "/glossary/aeo/", tip: "Answer Engine Optimization: попадание в быстрые ответы поиска и голосовых помощников" },
 ];
 
+const HOW_IT_WORKS = [
+  { n: "01", title: "Регистрация за 15 секунд", text: "Вход по одноразовому коду в Telegram-боте без паролей и писем." },
+  { n: "02", title: "Единый аудит сайта", text: "За 10 секунд проверяем технику, SEO-индексацию и готовность к нейросетям." },
+  { n: "03", title: "План роста и внедрение", text: "Получаете чеклист приоритетных правок, аналитику и контент-завод в кабинете." },
+];
+
+const PROOF_STATS = [
+  { value: `${casesCount + 10}+`, label: "проектов запущено" },
+  { value: "8,7 / 10", label: "средний балл geo-check" },
+  { value: "3–14 дней", label: "от брифа до релиза" },
+  { value: "14", label: "ИИ-агентов в системе" },
+];
+
 const supportCards = [
   { icon: BarChart3, title: "Ежемесячные отчёты", text: "Посещаемость, заявки, позиции в поиске и упоминания в нейросетях. Видно, сколько сайт приносит." },
   { icon: Sparkles, title: "Внедрение новых инструментов", text: "Появился полезный сервис или формат — подключаю его к вашему сайту, пока конкуренты присматриваются." },
@@ -85,7 +96,7 @@ export default function Home() {
     <>
       <JsonLd data={graph(faqSchema([...faq, ...processFaq]))} />
 
-      {/* 1. Hero: SEO GEO AEO, центральное выравнивание, регистрация в ЛК, визуализация ЛК и логотипы */}
+      {/* 1. Hero: SEO GEO AEO, центральное выравнивание, поле ввода сайта, визуализация ЛК и логотипы */}
       <Section className="hero pt-16 sm:pt-24">
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-glow" />
@@ -118,32 +129,47 @@ export default function Home() {
             в ответах нейросетей
           </h1>
 
-          <p style={{ animationDelay: "280ms" }} className="hero-in mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+          <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
             Зарегистрируйся в личном кабинете и получи GEO-аудит бесплатно
           </p>
 
-          <div style={{ animationDelay: "380ms" }} className="hero-in mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="h-11 px-6">
-              <Link href="/account/">
-                Зарегистрироваться <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-
+          <HeroSiteForm />
           <AccountPreview />
         </Container>
 
         <LogoMarquee />
       </Section>
 
-      {/* 2. Архитектура со зданием: 2 колонки, слева sticky текст, справа 3 этажа (Стратегия → Разработка → Продвижение) */}
-      <Section id="office" className="scroll-mt-14 border-t bg-card">
+      {/* Как это работает за 3 шага */}
+      <Section className="border-t py-14 sm:py-16">
         <Container>
-          <OfficeShowcase />
+          <div className="grid gap-4 md:grid-cols-3">
+            {HOW_IT_WORKS.map((s) => (
+              <div key={s.n} className="rounded-xl border bg-card p-5">
+                <span className="font-mono text-xs font-semibold text-brand">{s.n}</span>
+                <p className="mt-2 text-base font-semibold">{s.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
+              </div>
+            ))}
+          </div>
         </Container>
       </Section>
 
-      {/* 3. Секция про сайты: выбор типа сайта + преимущества AI-native сайта и администрирования */}
+      {/* 2. Чистая SaaS-схема 3 этапов (Стратегия → Разработка → Продвижение), пиксельное здание на /agents/ */}
+      <Section id="office" className="scroll-mt-14 border-t bg-card">
+        <Container>
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <Eyebrow>Архитектура студии</Eyebrow>
+            <h2 className="text-3xl font-semibold tracking-tight">Как работает система из 14 ИИ-агентов</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Три последовательных этапа ведут сайт от стратегии и сборки до стабильного трафика из поиска и нейросетей.
+            </p>
+          </div>
+          <WorkflowSection />
+        </Container>
+      </Section>
+
+      {/* 3. Секция про сайты: выбор типа сайта + преимущества администрирования */}
       <Section id="sites" className="scroll-mt-14 border-t">
         <Container>
           <div className="mx-auto max-w-3xl text-center">
@@ -209,7 +235,6 @@ export default function Home() {
             </Button>
           </div>
 
-          {/* Подсекция: сравнение «Обычный → AI-native» + преимущества администрирования */}
           <div className="mt-16">
             <h3 className="mx-auto max-w-3xl text-center text-2xl font-semibold tracking-tight sm:text-3xl">
               Сайт с администрированием: каждый месяц видно, что он приносит
@@ -217,27 +242,6 @@ export default function Home() {
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-muted-foreground sm:text-base">
               Я администрирую все проекты, потому что сайт должен приводить заявки, а не просто существовать. Первый год входит в стоимость, дальше — {support.price}.
             </p>
-
-            <div className="mt-8 overflow-hidden rounded-xl border">
-              <div className="grid grid-cols-2 border-b font-mono text-xs uppercase tracking-wider">
-                <p className="bg-card p-4 text-muted-foreground">Обычный сайт</p>
-                <p className="border-l border-brand/30 bg-brand-bg p-4 text-brand">AI-native сайт</p>
-              </div>
-              <ul className="divide-y">
-                {compare.map(([was, now]) => (
-                  <li key={now} className="grid grid-cols-2 text-sm">
-                    <p className="flex gap-2.5 p-4 text-muted-foreground">
-                      <X className="mt-0.5 size-4 shrink-0" />
-                      {was}
-                    </p>
-                    <p className="flex gap-2.5 border-l border-brand/30 bg-brand-bg/50 p-4">
-                      <Check className="mt-0.5 size-4 shrink-0 text-brand" />
-                      {now}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               {[...supportCards, ...bonuses].map((c) => (
@@ -254,9 +258,18 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 4. Кейсы (включая новый проект ALYMP) */}
+      {/* 4. Кейсы (полоса цифр + ALYMP + список проектов + добавочный блок записи на консультацию) */}
       <Section id="cases" className="scroll-mt-14 border-t bg-card">
         <Container>
+          <div className="mb-12 grid grid-cols-2 gap-3 rounded-2xl border bg-background p-5 sm:grid-cols-4">
+            {PROOF_STATS.map((st) => (
+              <div key={st.label} className="text-center">
+                <p className="text-2xl font-semibold tracking-tight tabular-nums text-brand sm:text-3xl">{st.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{st.label}</p>
+              </div>
+            ))}
+          </div>
+
           <Eyebrow className="text-center">Кейсы</Eyebrow>
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Подробные разборы проектов за 2026</h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
@@ -273,18 +286,15 @@ export default function Home() {
               ))}
             </ShowAll>
           </div>
+
+          <div id="consultation" className="mt-16 scroll-mt-16">
+            <ConsultationBanner />
+          </div>
         </Container>
       </Section>
 
-      {/* 5. Лид-магнит с записью на онлайн-консультацию (pop-up календарь в стиле Notion) */}
-      <Section id="consultation" className="scroll-mt-14 border-t">
-        <Container>
-          <ConsultationBanner />
-        </Container>
-      </Section>
-
-      {/* 6. Последние статьи блога */}
-      <Section className="border-t bg-card">
+      {/* 5. Последние статьи блога */}
+      <Section className="border-t">
         <Container>
           <Eyebrow className="text-center">Блог</Eyebrow>
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Последние статьи</h2>
@@ -310,7 +320,7 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 7. Лид-магнит с формой заявки */}
+      {/* 6. Лид-магнит с формой заявки */}
       <Cta offer="site" center />
     </>
   );

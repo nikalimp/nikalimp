@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ExternalLink, KeyRound, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { accPost, type AccountUser } from "@/lib/account";
-import { cn } from "@/lib/utils";
 
 export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: AccountUser) => void }) {
-  const [mode, setMode] = useState<"login" | "register">("login");
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState("");
   const [link, setLink] = useState("");
@@ -16,6 +14,16 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
   const [codeBusy, setCodeBusy] = useState(false);
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const siteParam = new URLSearchParams(window.location.search).get("site");
+    if (siteParam && siteParam.trim()) {
+      try {
+        sessionStorage.setItem("nk_pending_site", siteParam.trim());
+      } catch {}
+    }
+  }, []);
 
   async function requestCode() {
     setCodeBusy(true);
@@ -43,7 +51,7 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
       setError("Введите 6 цифр из сообщения бота.");
       return;
     }
-    if (mode === "register" && !consent) {
+    if (!consent) {
       setError("Поставьте галочку согласия на обработку персональных данных.");
       return;
     }
@@ -53,7 +61,7 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
       const res = await accPost<{ user: AccountUser }>("login_verify", {
         token,
         code: digits,
-        consent: mode === "register" ? consent : false,
+        consent: true,
       });
       onLogin(res.user);
     } catch (err) {
@@ -70,48 +78,13 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
           <CheckCircle2 className="size-3.5 text-brand" />
           Личный кабинет nikalimp.ru
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {mode === "login" ? "Вход в кабинет" : "Регистрация"}
-        </h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Вход в кабинет</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           По одноразовому коду через Telegram-бота @{bot} — без паролей и писем.
         </p>
       </div>
 
       <form onSubmit={submit} className="space-y-4 rounded-xl border bg-card p-6 shadow-sm sm:p-7">
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Вход или регистрация">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "login"}
-            onClick={() => {
-              setMode("login");
-              setError("");
-            }}
-            className={cn(
-              "h-9 rounded-md text-sm font-medium transition-colors",
-              mode === "login" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Вход
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "register"}
-            onClick={() => {
-              setMode("register");
-              setError("");
-            }}
-            className={cn(
-              "h-9 rounded-md text-sm font-medium transition-colors",
-              mode === "register" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Регистрация
-          </button>
-        </div>
-
         <div className="space-y-2">
           <Button type="button" variant="outline" size="lg" className="w-full" disabled={codeBusy} onClick={requestCode}>
             {codeBusy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4 text-brand" />}
@@ -152,30 +125,28 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
           </div>
         </div>
 
-        {mode === "register" && (
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border bg-background p-3 text-xs leading-relaxed text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (error) setError("");
-              }}
-              className="mt-0.5 size-4 rounded border-border accent-brand"
-            />
-            <span>
-              Соглашаюсь с{" "}
-              <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                политикой конфиденциальности
-              </Link>{" "}
-              и даю{" "}
-              <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                согласие на обработку персональных данных
-              </Link>
-              .
-            </span>
-          </label>
-        )}
+        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked);
+              if (error) setError("");
+            }}
+            className="mt-0.5 size-4 rounded border-border accent-brand"
+          />
+          <span>
+            Соглашаюсь с{" "}
+            <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+              политикой конфиденциальности
+            </Link>{" "}
+            и даю{" "}
+            <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+              согласие на обработку персональных данных
+            </Link>
+            .
+          </span>
+        </label>
 
         {error && (
           <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
@@ -185,7 +156,7 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
 
         <Button type="submit" size="lg" className="w-full" disabled={verifyBusy}>
           {verifyBusy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
-          {mode === "login" ? "Войти" : "Зарегистрироваться"}
+          Войти в кабинет
         </Button>
       </form>
     </div>

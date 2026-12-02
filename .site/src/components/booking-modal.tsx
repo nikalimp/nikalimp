@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Calendar, Check, Clock, Download, Globe, Loader2, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -121,7 +122,7 @@ export function ConsultationModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const activeDay = days.find((d) => d.date === selectedDate) ?? days[0];
 
@@ -167,7 +168,7 @@ export function ConsultationModal({
     }
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" onClick={onClose}>
       <div
         role="dialog"
@@ -358,7 +359,8 @@ export function ConsultationModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

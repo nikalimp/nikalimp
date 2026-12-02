@@ -72,7 +72,7 @@ export function ProfileTab({
   }
 
   return (
-    <div className="max-w-xl space-y-5">
+    <div className="mx-auto max-w-xl space-y-5">
       <div className="rounded-xl border bg-card p-5">
         <h2 className="text-sm font-semibold">Фотография профиля</h2>
         <div className="mt-4 flex flex-wrap items-center gap-4">
