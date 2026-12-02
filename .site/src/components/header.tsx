@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, User, X } from "lucide-react";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 import { Container } from "./container";
@@ -98,6 +98,7 @@ function MobileMenu() {
           {nav.map((n) => <li key={n.href}><NavLink reload section href={n.href} className="block py-2 text-[15px]">{n.label}</NavLink></li>)}
         </ul>
         <div className="mt-5 flex flex-col gap-2">
+          <Button asChild size="lg" variant="secondary"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
           <Button asChild size="lg"><a href={site.booking} target="_blank" rel="noopener">Записаться на консультацию</a></Button>
           <Button asChild size="lg" variant="outline"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
         </div>
@@ -125,6 +126,14 @@ export function Header() {
         <div className="flex items-center justify-end gap-1">
           <SiteSearch />
           <ThemeToggle />
+          <Link
+            href="/account/"
+            aria-label="Личный кабинет"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            <User className="size-3.5 text-muted-foreground" />
+            <span className="hidden lg:inline">Кабинет</span>
+          </Link>
           <TelegramButton />
           <MobileMenu />
         </div>

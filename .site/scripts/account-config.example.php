@@ -1,0 +1,34 @@
+<?php
+// Образец конфига личного кабинета /account/ (02.12.2026).
+// На хостинге положить ВНЕ папки сайта: /var/www/u3672757/data/account/config.php (права 600).
+// Этот файл в git содержит только пустой шаблон, без секретов.
+return array(
+  // Имя Telegram-бота без @ (для ссылки t.me/<бот>?start=login_<token>)
+  'bot_username' => 'nikalimpbot',
+
+  // Общий секрет между воркером бота и account.php?a=tg_confirm (сгенерировать: openssl rand -hex 24)
+  'bot_secret' => '',
+
+  // Логины, которым клиент выдаёт доступ в инструкции на вкладке «Аналитика»
+  'access' => array(
+    'webmaster' => '', // логин Яндекс Вебмастера (например, nikalimp)
+    'gsc' => '',       // почта Google Search Console (например, hello@nikalimp.ru)
+  ),
+
+  // Нейросеть для краткого вывода по аудиту (OpenAI-совместимый /chat/completions).
+  // Если key пустой — кабинет показывает блок «Исправьте в первую очередь» по правилам, без ИИ.
+  // Для РФ без блокировок подходит YandexGPT Lite:
+  //   url:   https://llm.api.cloud.yandex.net/v1
+  //   auth:  Api-Key
+  //   model: gpt://<folder_id>/yandexgpt-lite/latest
+  // Через Cloudflare Worker / зарубежный прокси — Gemini 2.5 Flash:
+  //   url:   https://generativelanguage.googleapis.com/v1beta/openai
+  //   auth:  Bearer
+  //   model: gemini-2.5-flash
+  'llm' => array(
+    'url' => 'https://llm.api.cloud.yandex.net/v1',
+    'auth' => 'Api-Key',
+    'key' => '',
+    'model' => '',
+  ),
+);

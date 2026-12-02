@@ -37,11 +37,24 @@ if ($origin && !preg_match(v($cfg['origin'], '~^https://(www\.)?nikalimp\.ru$~')
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $code = strtoupper(trim((string)(v($in['code'], ''))));
 $codes = array_change_key_case($cfg['codes'], CASE_UPPER);
-if ($code === '' || !isset($codes[$code])) { usleep(400000); out(401, ['error' => 'Неверный код доступа']); }
+$limit = 0;
+$until = null;
 
-$limit = (int)(v($codes[$code]['requests'], 0));
-$until = v($codes[$code]['until'], null); // 'YYYY-MM-DD' — до какого дня действует код
-if ($until && date('Y-m-d') > $until) out(402, ['error' => 'Срок действия кода закончился']);
+if ($code === '' && is_file(__DIR__ . '/account-lib.php')) {
+  require_once __DIR__ . '/account-lib.php';
+  $accUser = (class_exists('PDO') && in_array('sqlite', PDO::getAvailableDrivers())) ? acc_user() : null;
+  if ($accUser) {
+    $code = 'ACCOUNT-' . (int)$accUser['id'] . '-' . date('Y-m');
+    $limit = (int)(v($cfg['account_requests'], 30));
+  }
+}
+
+if ($limit <= 0) {
+  if ($code === '' || !isset($codes[$code])) { usleep(400000); out(401, ['error' => 'Неверный код доступа']); }
+  $limit = (int)(v($codes[$code]['requests'], 0));
+  $until = v($codes[$code]['until'], null); // 'YYYY-MM-DD' — до какого дня действует код
+  if ($until && date('Y-m-d') > $until) out(402, ['error' => 'Срок действия кода закончился']);
+}
 
 @mkdir($DIR . '/cache', 0700, true);
 $usageFile = $DIR . '/usage.json';

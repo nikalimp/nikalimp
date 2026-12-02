@@ -3,7 +3,7 @@
 import { site } from "./site";
 import { DATA, GOALS, BASES, ACTIONS, buildConsent, buildPolicy, defaultConfig, type Doc, type PolicyConfig } from "./privacy-policy";
 
-export const legalEdition = "2026-10-14";
+export const legalEdition = "2026-12-02";
 
 const policyConfig: PolicyConfig = {
   ...defaultConfig(),
@@ -16,6 +16,7 @@ const policyConfig: PolicyConfig = {
   consentUrl: `${site.url}/consent/`,
   purposes: [
     { goal: GOALS[1], data: [DATA[0], DATA[1], DATA[2], DATA[3], DATA[4]], bases: [BASES[0], BASES[1]], actions: [ACTIONS[0], ACTIONS[2], ACTIONS[3]] },
+    { goal: GOALS[3], data: [DATA[0], DATA[1], DATA[3], DATA[5], DATA[7]], bases: [BASES[0], BASES[1]], actions: [ACTIONS[0], ACTIONS[2], ACTIONS[3]] },
     { goal: "сбор статистики посещений и улучшение работы сайта", data: [DATA[9]], bases: [BASES[0]], actions: [ACTIONS[0], ACTIONS[1]] },
   ],
   cookies: true,
