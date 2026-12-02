@@ -679,10 +679,12 @@ export function OfficeBuilding({
   activeId,
   onSelect,
   compact = false,
+  fullBleed = false,
 }: {
   activeId?: string;
   onSelect?: (id: string) => void;
   compact?: boolean;
+  fullBleed?: boolean;
 } = {}) {
   const [internalId, setInternalId] = useState<string>("");
   const controlled = activeId !== undefined;
@@ -853,14 +855,14 @@ export function OfficeBuilding({
   const caught = quest?.status === "caught" || quest?.status === "done";
 
   return (
-    <div ref={rootRef} className={cn("px-scene relative rounded-2xl border border-border", !compact && "mt-10")}>
-      <div className="px-sky pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
+    <div ref={rootRef} className={cn("px-scene relative", !fullBleed && "rounded-2xl border border-border", !compact && !fullBleed && "mt-10")}>
+      <div className={cn("pointer-events-none absolute inset-0 overflow-hidden", !fullBleed && "px-sky rounded-2xl")} aria-hidden="true">
         <span className="px-cloud" style={{ top: "6%", animationDelay: "-12s" }} />
         <span className="px-cloud px-cloud-sm" style={{ top: "14%", animationDelay: "-40s" }} />
         <span className="px-cloud" style={{ top: "3%", animationDelay: "-70s" }} />
       </div>
 
-      <div className={cn("relative mx-auto max-w-3xl px-3 sm:px-6", compact ? "pt-12 sm:pt-24" : "pt-16 sm:pt-44")}>
+      <div className={cn("relative mx-auto max-w-3xl px-3 sm:px-6", compact ? "pt-12 sm:pt-24" : "pt-16 sm:pt-36")}>
         {/* Крыша: вывеска и хозяин здания */}
         <div className="relative aspect-[320/40]">
           <RoofArt />
@@ -929,9 +931,9 @@ export function OfficeBuilding({
           <LobbyArt />
         </div>
       </div>
-      <div className="px-street h-4 rounded-b-2xl" aria-hidden="true" />
+      <div className={cn("px-street h-4", !fullBleed && "rounded-b-2xl")} aria-hidden="true" />
 
-      <p className="relative border-t border-border bg-card px-4 py-3 text-center text-sm text-muted-foreground sm:rounded-b-2xl">
+      <p className={cn("relative border-t border-border bg-card/90 px-4 py-3 text-center text-sm text-muted-foreground backdrop-blur-xs", !fullBleed && "sm:rounded-b-2xl")}>
         Нажмите на любого сотрудника — он расскажет о себе.{" "}
         {caught ? (
           <span className="font-medium text-emerald-600 dark:text-emerald-400">Хакер пойман вами и возвращён на 1 этаж</span>
