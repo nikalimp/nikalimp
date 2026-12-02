@@ -267,13 +267,18 @@ switch ($a) {
     $u = need_user();
     $pid = (int)acc_v($_GET['project_id'], 0);
     $snap = null;
+    $projHost = '';
     if ($pid > 0) {
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $projHost = $pr['host']; break; } }
       $fp = ACC_DIR . '/snapshots/' . (int)$u['id'] . '-' . $pid . '.json';
       if (is_file($fp)) $snap = json_decode(file_get_contents($fp), true);
     }
     if (!$snap) {
       $f = ACC_DIR . '/snapshots/' . (int)$u['id'] . '.json';
-      if (is_file($f)) $snap = json_decode(file_get_contents($f), true);
+      if (is_file($f)) {
+        $cand = json_decode(file_get_contents($f), true);
+        if ($projHost === '' || (is_array($cand) && strtolower((string)acc_v($cand['site'], '')) === $projHost)) $snap = $cand;
+      }
     }
     $st = $db->prepare('SELECT step_id, done FROM roadmap WHERE user_id = ? AND project_id = ?');
     $st->execute(array($u['id'], $pid));
@@ -324,15 +329,22 @@ switch ($a) {
     acc_lead($u, 'account-' . $kind, acc_v($ob['site'], ''), $kinds[$kind] . ($note ? '. ' . $note : ''));
     out(200, array('ok' => true));
 
-  // --- Аудиты: только по добавленным проектам пользователя --------------------------------------------
+  // --- Аудиты: строго по выбранному проекту пользователя ----------------------------------------------
   case 'audits':
     $u = need_user();
     $pid = (int)acc_v($_GET['project_id'], 0);
     if ($pid > 0) {
-      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR project_id = 0) ORDER BY id DESC LIMIT 50');
-      $st->execute(array($u['id'], $pid));
+      $projHost = '';
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $projHost = $pr['host']; break; } }
+      if ($projHost !== '') {
+        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?)) ORDER BY id DESC LIMIT 20');
+        $st->execute(array($u['id'], $pid, '%' . $projHost . '%'));
+      } else {
+        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND project_id = ? ORDER BY id DESC LIMIT 20');
+        $st->execute(array($u['id'], $pid));
+      }
     } else {
-      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 50');
+      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 20');
       $st->execute(array($u['id']));
     }
     $rows = array_map(function ($r) { $r['id'] = (int)$r['id']; $r['project_id'] = (int)$r['project_id']; $r['score'] = (int)$r['score']; $r['report'] = json_decode($r['report'], true); return $r; }, $st->fetchAll());

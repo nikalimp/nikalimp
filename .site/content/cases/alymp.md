@@ -11,7 +11,7 @@ site: https://alymp.ru
 role: продуктовая концепция, исследование, спецификация, дизайн-система, разработка, SEO/GEO, контент-завод
 duration: 2 недели от исследования до 148 страниц на домене
 stack: Next.js, Tailwind CSS, shadcn/ui, Schema.org, llms.txt, GitHub Actions, PHP-обработчик заявок
-cover: /cases/alymp/cover.png
+cover: /cases/alymp/cover.webp
 order: 1
 metric: 148 | страниц на домене alymp.ru, 121 в sitemap
 metric: 17 | флагманских моделей с отдельными Apple-лендингами
