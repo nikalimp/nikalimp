@@ -10,6 +10,7 @@ import { Cta } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
 import { AgentSprite } from "@/components/agent-sprite";
 import { HackerEncounter } from "@/components/hacker-encounter";
+import { OfficeBuilding } from "@/components/office-building";
 import { faqSchema, graph } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 const faq = [
   { q: "Чем ИИ-агент отличается от обычного чата с нейросетью", a: "Обычный чат отвечает на разовый запрос и не помнит правил проекта. ИИ-агент работает по фиксированной роли, читает спецификацию, использует подключённые плагины и MCP-серверы, а результат проверяет автоматическими скриптами." },
-  { q: "Сколько агентов участвует в создании и поддержке сайта", a: "В архитектуре NikAlimp работают 14 агентов на четырёх этажах: производство сайта, поиск и нейросети (GEO), контент-завод с заявками и операционное управление 24/7." },
+  { q: "Сколько агентов участвует в создании и поддержке сайта", a: "В архитектуре NikAlimp работают 14 агентов на трёх этажах: стратегия, разработка и продвижение в поиске и нейросетях." },
   { q: "Какие плагины нужны для запуска таких агентов", a: "Каждый агент опирается на 2⁠–⁠4 инструмента: MCP-серверы (shadcn/ui, Playwright, Google Search Console, Яндекс Метрика, Todoist), CLI-проверки (Главред, Типограф, geo-check) и пайплайны GitHub Actions. Все плагины с инструкциями по установке собраны в коллекции /plugins/." },
   { q: "Можно ли собрать похожую систему агентов под свой бизнес", a: "Да. Мы настраиваем сайты, контент-завод, мониторинг позиций и агентов под задачи компании. Оставьте заявку внизу страницы — разберём процессы и предложим архитектуру." },
 ];
@@ -65,7 +66,16 @@ export default function AgentsPage() {
               <Plug className="size-3.5" />Все плагины ({plugins.length})
             </Link>
           </div>
+        </Container>
+      </Section>
 
+      {/* Интерактивное здание NikAlimp — вся секция цвета неба, без фоновой подкладки, по центру */}
+      <section id="office" aria-label="Интерактивное здание NikAlimp" className="px-sky relative scroll-mt-14 overflow-hidden border-y">
+        <OfficeBuilding fullBleed />
+      </section>
+
+      <Section className="pt-12">
+        <Container>
           <HackerEncounter />
 
           <div className="mt-12 space-y-14">
