@@ -45,7 +45,7 @@ export function SiteTabs({ categories, total, active }: { categories: GalleryCat
       </div>
       {kids.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1 pb-2">
-          <Link href={`/sites/c/${top}/`} aria-current={active === top ? "page" : undefined} className={subTab(active === top)}>Все в разделе</Link>
+          <Link href={`/sites/c/${top}/`} aria-current={active === top ? "page" : undefined} className={subTab(active === top)}>Все в разделе</Link>
           {kids.map((c) => (
             <Link key={c.slug} href={`/sites/c/${c.slug}/`} aria-current={c.slug === active ? "page" : undefined} className={subTab(c.slug === active)}>
               {c.name} <span className="font-mono text-xs opacity-60">{c.count}</span>

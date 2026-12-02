@@ -59,7 +59,7 @@ function parse(entry: { emp: OfficeEmployee; floor: OfficeFloor; order: number }
     slug: entry.emp.id,
     emp: entry.emp,
     floor: entry.floor,
-    title: typograf(meta.title ?? `${entry.emp.name}: как работает ИИ-агент`),
+    title: typograf(meta.title ?? `${entry.emp.name}: как работает ИИ-агент`),
     description: typograf(meta.description ?? entry.emp.speech),
     plugins: list(meta.plugins),
     offer: (meta.offer as LeadOfferId) || FLOOR_OFFER[entry.floor.theme],

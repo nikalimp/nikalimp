@@ -88,7 +88,7 @@ export default function Home() {
             {["Создание", "персональных", "и корпоративных", "сайтов"].map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="hero-word" style={{ animationDelay: `${120 + i * 70}ms` }}>{w}</span></Fragment>)}
           </h1>
           <p style={{ animationDelay: "420ms" }} className="hero-in mt-5 max-w-2xl text-lg text-muted-foreground">
-            С продвижением в ChatGPT, Perplexity, Claude, Алиса и GigaChat
+            С продвижением в ChatGPT, Perplexity, Claude, Алиса и GigaChat
           </p>
         </Container>
 
@@ -133,12 +133,12 @@ export default function Home() {
       <Section id="cases" className="scroll-mt-14 border-t bg-card">
         <Container>
           <Eyebrow className="text-center">Кейсы</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Подробные разборы проектов за 2026</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Задача, решения, этапы и результат — на примерах сайтов и продуктов последних лет.</p>
+          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Подробные разборы проектов за 2026</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Задача, решения, этапы и результат — на примерах сайтов и продуктов последних лет.</p>
           <CaseStack cases={caseStudies} />
 
           {/* Список проектов: 2025 сразу, остальные годы — по кнопке «Показать все» */}
-          <h3 className="mt-20 text-center text-2xl font-semibold tracking-tight">Список проектов за {latest.year}</h3>
+          <h3 className="mt-20 text-center text-2xl font-semibold tracking-tight">Список проектов за {latest.year}</h3>
           <div className="mx-auto max-w-3xl">
             <ProjectList year={latest.year} items={latest.items} />
             <ShowAll count={casesCount}>
@@ -152,8 +152,8 @@ export default function Home() {
       <Section id="story" className="scroll-mt-14 overflow-hidden border-t">
         <Container>
           <Eyebrow className="text-center">Моя история</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Умение адаптироваться — главный навык</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Каждый год я меняю страну и совершенствую свои навыки: от преподавателя акробатики в Екатеринбурге до работы с лидерами мнений и стартапами в сфере MarTech.</p>
+          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Умение адаптироваться — главный навык</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Каждый год я меняю страну и совершенствую свои навыки: от преподавателя акробатики в Екатеринбурге до работы с лидерами мнений и стартапами в сфере MarTech.</p>
           <StoryCarousel steps={story} />
         </Container>
       </Section>
@@ -162,7 +162,7 @@ export default function Home() {
       <Section className="border-t">
         <Container>
           <Eyebrow className="text-center">Теперь чуть подушним</Eyebrow>
-          <h2 className="mx-auto text-center text-2xl font-semibold leading-tight tracking-tight sm:whitespace-nowrap sm:text-4xl">Сайт для людей <span className="text-brand">→</span> сайт для нейросетей</h2>
+          <h2 className="mx-auto text-center text-2xl font-semibold leading-tight tracking-tight sm:whitespace-nowrap sm:text-4xl">Сайт для людей <span className="text-brand">→</span> сайт для нейросетей</h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">Люди всё чаще не ищут сайты в Яндексе и Google, а спрашивают нейросеть и получают готовый ответ. Поэтому каждый мой сайт — AI-native: его понимают и люди, и ChatGPT с Алисой. SEO приводит из поиска, AEO — в быстрые ответы, GEO — в рекомендации нейросетей.</p>
           <div className="mt-10 overflow-hidden rounded-xl border">
             <div className="grid grid-cols-2 border-b font-mono text-xs uppercase tracking-wider">

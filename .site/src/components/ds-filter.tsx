@@ -43,7 +43,7 @@ export function DsFilter({ listId, tabs, placeholder, unit }: { listId: string; 
         <Search className="size-4 shrink-0 text-muted-foreground" />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} autoComplete="off" className="h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
       </div>
-      <p className="mt-5 text-sm text-muted-foreground" aria-live="polite">{shown === null ? "" : shown ? `${shown} ${word(shown)}` : "Ничего не нашлось — попробуйте другое слово или вкладку «Все»."}</p>
+      <p className="mt-5 text-sm text-muted-foreground" aria-live="polite">{shown === null ? "" : shown ? `${shown} ${word(shown)}` : "Ничего не нашлось — попробуйте другое слово или вкладку «Все»."}</p>
     </div>
   );
 }

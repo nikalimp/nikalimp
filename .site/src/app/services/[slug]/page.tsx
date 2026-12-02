@@ -155,7 +155,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Container>
       </Section>
 
-      <Section className="border-t">
+      <Section id="prices" className="border-t">
         <Container className="max-w-3xl">
           <Eyebrow>Стоимость</Eyebrow>
           <h2 className="mb-8 text-2xl font-semibold tracking-tight">Сколько стоит</h2>
