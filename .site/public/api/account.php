@@ -63,7 +63,6 @@ switch ($a) {
   // --- Вход -------------------------------------------------------------------------------------------
   case 'login_start':
     need_post($method);
-    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Нужно согласие на обработку персональных данных'));
     rate($db, $ip, 20);
     $db->prepare('DELETE FROM logins WHERE created_at < ?')->execute(array(time() - 86400));
     $token = bin2hex(random_bytes(12));
@@ -87,6 +86,7 @@ switch ($a) {
 
   case 'login_verify':
     need_post($method);
+    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Нужно согласие на обработку персональных данных'));
     $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
     $code = preg_replace('/\D/', '', (string)acc_v($in['code'], ''));
     $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');

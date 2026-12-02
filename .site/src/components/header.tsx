@@ -7,7 +7,6 @@ import { Button } from "./ui/button";
 import { ThemeToggle } from "./theme-toggle";
 import { SiteSearch } from "./site-search";
 import { NavLink } from "./nav-link";
-import { TelegramButton } from "./telegram-button";
 import { libraries, products, type Product } from "@/lib/products";
 
 
@@ -134,7 +133,6 @@ export function Header() {
             <User className="size-3.5 text-muted-foreground" />
             <span className="hidden lg:inline">Кабинет</span>
           </Link>
-          <TelegramButton />
           <MobileMenu />
         </div>
       </Container>
