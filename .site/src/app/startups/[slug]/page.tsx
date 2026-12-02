@@ -26,6 +26,7 @@ const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./,
 // Сниппет карточки: к названию добавляем «обзор и аналоги», если влезает в 65 знаков, к описанию — «ссылка на сайт и похожие сервисы».
 // По брендовым запросам карточки стоят на 6-й позиции с CTR около 1 % (Search Console 9.11): человек ищет обзор и сам сервис.
 function startupTitle(t: string) {
+  if (/обзор|аналог|тариф|цен/i.test(t)) return t;
   return [`${t}: обзор и аналоги`, `${t}: обзор`].find((v) => v.length <= 65) ?? t;
 }
 function startupDesc(d: string, hasSite: boolean) {

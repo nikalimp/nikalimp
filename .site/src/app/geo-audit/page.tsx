@@ -86,9 +86,9 @@ export default function AuditPage() {
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Нейросети отвечают вместо поиска</h2>
           <ul className="mt-10 grid divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {([
-              [MessageSquareText, "Ответ вместо ссылок", "Алиса AI, ChatGPT и Perplexity дают готовый ответ. До сайта доходят только те, кого назвали."],
-              [Braces, "Побеждает понятный", "Нейросети цитируют источники с чёткой структурой, фактами и разметкой, а не самые красивые сайты."],
-              [Hourglass, "Окно открыто", "Большинство компаний в рунете ещё не занимаются GEO. Кто начнёт сейчас, займёт место в ответах."],
+              [MessageSquareText, "Ответ вместо ссылок", "Алиса AI, ChatGPT и Perplexity дают готовый ответ. До сайта доходят только те, кого назвали."],
+              [Braces, "Побеждает понятный", "Нейросети цитируют источники с чёткой структурой, фактами и разметкой, а не самые красивые сайты."],
+              [Hourglass, "Окно открыто", "Большинство компаний в рунете ещё не занимаются GEO. Кто начнёт сейчас, займёт место в ответах."],
             ] as const).map(([Icon, t, d]) => (
               <li key={t} className="p-5">
                 <p className="flex items-center gap-2 font-medium"><Icon className="size-4 text-brand" />{t}</p>

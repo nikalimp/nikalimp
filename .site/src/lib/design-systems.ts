@@ -21,24 +21,24 @@ export type DsItem = {
 };
 
 export const TYPE_LABEL: Record<DsType, string> = {
-  components: "Компоненты", blocks: "Блоки и секции", animations: "Анимации", templates: "Шаблоны", themes: "Темы",
+  components: "Компоненты", blocks: "Блоки и секции", animations: "Анимации", templates: "Шаблоны", themes: "Темы",
   icons: "Иконки", charts: "Графики", figma: "Figma-киты", primitives: "Примитивы", tool: "Инструменты", directory: "Каталоги",
 };
 // Порядок вкладок и главный тип библиотеки (по нему рисуется обложка)
 export const TYPE_ORDER: DsType[] = ["blocks", "animations", "components", "templates", "charts", "icons", "themes", "figma", "primitives", "tool", "directory"];
 
 export const FAMILY: Record<Family, { label: string; text: string }> = {
-  shadcn: { label: "shadcn/ui и порты", text: "Код компонентов копируется в проект через CLI и дальше принадлежит вам: правите как свой, обновления пакета ничего не ломают. Вокруг shadcn/ui выросла самая большая экосистема блоков и анимаций, а порты переносят тот же подход на Vue, Svelte, Angular, Solid, React Native и Flutter." },
-  tailwind: { label: "Tailwind", text: "Системы на утилитарных классах Tailwind CSS: стили пишутся прямо в разметке, тема задаётся токенами. Хорошо подходят для маркетинговых сайтов и лендингов: у большинства есть готовые секции, шаблоны и Figma-киты." },
-  react: { label: "React", text: "Библиотеки компонентов для React, которые ставятся npm-пакетом. Одни дают готовый визуальный стиль (MUI, Ant Design, Mantine), другие — только доступное поведение без оформления (Base UI, React Aria): на них собирают собственную дизайн-систему." },
-  "vue-svelte": { label: "Vue, Svelte, Angular", text: "Системы для фреймворков помимо React. Nuxt UI и PrimeVue закрывают сайты и админки на Vue, Skeleton и Bits UI — проекты на Svelte, Prime — ещё и Angular. Выбирайте по стеку команды: переносить компоненты между фреймворками дорого." },
-  ru: { label: "Российские", text: "Открытые дизайн-системы российских компаний: Яндекса, Т-Банка, VK, Сбера, Альфа-Банка, Контура и Газпром нефти. Лицензии разрешают коммерческое использование, пакеты ставятся из npm без оплаты и ограничений, документация на русском." },
-  enterprise: { label: "Корпоративные", text: "Публичные дизайн-системы больших компаний и государств: Google, Microsoft, IBM, GitHub, Adobe, Salesforce, правительств Великобритании и США. Это эталоны документации, доступности и токенов; часть систем можно брать в работу, остальные — изучать как образец." },
-  css: { label: "CSS и no-code", text: "Классические CSS-фреймворки и библиотеки для конструкторов: подключаются одной строкой без сборки или клонируются в Webflow и Figma. Подходят для простых сайтов, прототипов и проектов без React." },
+  shadcn: { label: "shadcn/ui и порты", text: "Код компонентов копируется в проект через CLI и дальше принадлежит вам: правите как свой, обновления пакета ничего не ломают. Вокруг shadcn/ui выросла самая большая экосистема блоков и анимаций, а порты переносят тот же подход на Vue, Svelte, Angular, Solid, React Native и Flutter." },
+  tailwind: { label: "Tailwind", text: "Системы на утилитарных классах Tailwind CSS: стили пишутся прямо в разметке, тема задаётся токенами. Хорошо подходят для маркетинговых сайтов и лендингов: у большинства есть готовые секции, шаблоны и Figma-киты." },
+  react: { label: "React", text: "Библиотеки компонентов для React, которые ставятся npm-пакетом. Одни дают готовый визуальный стиль (MUI, Ant Design, Mantine), другие — только доступное поведение без оформления (Base UI, React Aria): на них собирают собственную дизайн-систему." },
+  "vue-svelte": { label: "Vue, Svelte, Angular", text: "Системы для фреймворков помимо React. Nuxt UI и PrimeVue закрывают сайты и админки на Vue, Skeleton и Bits UI — проекты на Svelte, Prime — ещё и Angular. Выбирайте по стеку команды: переносить компоненты между фреймворками дорого." },
+  ru: { label: "Российские", text: "Открытые дизайн-системы российских компаний: Яндекса, Т-Банка, VK, Сбера, Альфа-Банка, Контура и Газпром нефти. Лицензии разрешают коммерческое использование, пакеты ставятся из npm без оплаты и ограничений, документация на русском." },
+  enterprise: { label: "Корпоративные", text: "Публичные дизайн-системы больших компаний и государств: Google, Microsoft, IBM, GitHub, Adobe, Salesforce, правительств Великобритании и США. Это эталоны документации, доступности и токенов; часть систем можно брать в работу, остальные — изучать как образец." },
+  css: { label: "CSS и no-code", text: "Классические CSS-фреймворки и библиотеки для конструкторов: подключаются одной строкой без сборки или клонируются в Webflow и Figma. Подходят для простых сайтов, прототипов и проектов без React." },
 };
 
 export const PRICING_LABEL = { free: "Бесплатно", freemium: "Бесплатно + Pro", paid: "Платно" } as const;
-export const STATUS_LABEL = { active: "", slow: "Обновляется редко", moved: "Переехал", archived: "Закрыт для новых клиентов" } as const;
+export const STATUS_LABEL = { active: "", slow: "Обновляется редко", moved: "Переехал", archived: "Закрыт для новых клиентов" } as const;
 
 const dir = path.join(process.cwd(), "../Library/DesignSystems");
 const t = (s: string | null) => (s ? typograf(s) : s);
@@ -112,15 +112,15 @@ export function faqFor(x: DsItem, libs: DsItem[] = []): { q: string; a: string }
   const f: { q: string; a: string }[] = [];
   const free = x.pricing === "free" ? "Да, бесплатная." : x.pricing === "freemium" ? "Основная часть бесплатная, есть платная версия." : "Нет, платная.";
   f.push({ q: `${x.name} — бесплатная ${x.kind === "system" ? "система" : "библиотека"}?`, a: `${free}${x.price ? ` ${x.price[0].toUpperCase()}${x.price.slice(1)}.` : ""}${x.license ? ` Лицензия: ${x.license}.` : ""}`.replace(/\.\./g, ".") });
-  if (x.ru) f.push({ q: `Можно ли использовать ${x.name} в России?`, a: `${x.ru[0].toUpperCase()}${x.ru.slice(1)}.`.replace(/\.\./g, ".") });
+  if (x.ru) f.push({ q: `Можно ли использовать ${x.name} в России?`, a: `${x.ru[0].toUpperCase()}${x.ru.slice(1)}.`.replace(/\.\./g, ".") });
   if (x.kind === "system" && libs.length) {
-    f.push({ q: `Какие библиотеки блоков и анимаций подходят к ${x.name}?`, a: `В каталоге ${libs.length} ${plural(libs.length, "библиотека", "библиотеки", "библиотек")} для ${x.name}: ${libs.slice(0, 6).map((l) => l.name).join(", ")}${libs.length > 6 ? " и другие" : ""}. Анимации на Motion, GSAP и Lottie подходят к любой системе.` });
+    f.push({ q: `Какие библиотеки блоков и анимаций подходят к ${x.name}?`, a: `В каталоге ${libs.length} ${plural(libs.length, "библиотека", "библиотеки", "библиотек")} для ${x.name}: ${libs.slice(0, 6).map((l) => l.name).join(", ")}${libs.length > 6 ? " и другие" : ""}. Анимации на Motion, GSAP и Lottie подходят к любой системе.` });
   }
   if (x.kind === "library") {
     const sys = x.systems.filter((s) => s !== "any").map((s) => getSystem(s)?.name).filter(Boolean);
-    f.push({ q: `С какой дизайн-системой использовать ${x.name}?`, a: sys.length ? `${x.name} рассчитана на ${sys.join(", ")}${x.systems.includes("any") ? ", но подойдёт и к другим системам" : ""}. Перед установкой сверьте версии: стили и токены должны совпадать с проектом.` : `${x.name} не привязана к одной системе: её можно подключить к любому проекту на ${x.frameworks.join(", ") || "вашем стеке"}.` });
+    f.push({ q: `С какой дизайн-системой использовать ${x.name}?`, a: sys.length ? `${x.name} рассчитана на ${sys.join(", ")}${x.systems.includes("any") ? ", но подойдёт и к другим системам" : ""}. Перед установкой сверьте версии: стили и токены должны совпадать с проектом.` : `${x.name} не привязана к одной системе: её можно подключить к любому проекту на ${x.frameworks.join(", ") || "вашем стеке"}.` });
   }
-  if (x.install) f.push({ q: `Как установить ${x.name}?`, a: `Способ установки: ${x.install}. ${x.install.includes("shadcn") ? "Компонент копируется в проект исходным кодом, после этого его можно править как свой." : "Пакет обновляется вместе с зависимостями проекта."}` });
-  if (x.ai) f.push({ q: `Работает ли ${x.name} с нейросетями и ИИ-агентами?`, a: `${x.ai[0].toUpperCase()}${x.ai.slice(1)}.`.replace(/\.\./g, ".") });
+  if (x.install) f.push({ q: `Как установить ${x.name}?`, a: `Способ установки: ${x.install}. ${x.install.includes("shadcn") ? "Компонент копируется в проект исходным кодом, после этого его можно править как свой." : "Пакет обновляется вместе с зависимостями проекта."}` });
+  if (x.ai) f.push({ q: `Работает ли ${x.name} с нейросетями и ИИ-агентами?`, a: `${x.ai[0].toUpperCase()}${x.ai.slice(1)}.`.replace(/\.\./g, ".") });
   return f.map((q) => ({ q: typograf(q.q), a: typograf(q.a) }));
 }

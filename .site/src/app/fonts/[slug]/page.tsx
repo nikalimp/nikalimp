@@ -49,6 +49,7 @@ export default async function FontPage({ params }: { params: Promise<{ slug: str
     { q: `Можно ли использовать шрифт ${f.n} в коммерческих целях?`, a: f.c ? `Да, ${f.n} разрешён для коммерческих проектов: сайтов, рекламы, упаковки и продуктов. Перед использованием всё же прочитайте лицензию в архиве со шрифтом.` : `Нет, ${f.n} бесплатен только для личного использования: учёбы, портфолио, некоммерческих работ. Для рекламы и продуктов нужна коммерческая лицензия от автора.` },
     { q: `Есть ли у шрифта ${f.n} кириллица?`, a: `Да, в ${f.n} есть русские буквы. Проверьте на образце нужные знаки — ё, кавычки-ёлочки и тире, — прежде чем ставить шрифт в макет.` },
     { q: `Сколько начертаний у шрифта ${f.n}?`, a: `${f.st.length} ${word(f.st.length)}: ${f.st.map(styleName).join(", ")}.` },
+    { q: `Как подключить шрифт ${f.n} на сайт и в Figma?`, a: `Для сайта переведите файлы в WOFF2, положите их локально и подключите через @font-face с font-display: swap. В Tilda и Webflow шрифт загружается в настройках проекта, а для Figma достаточно установить его в систему и перезапустить редактор.` },
   ];
   const facts: [string, React.ReactNode][] = [
     ...(f.a.length ? [["Автор", <span key="a">{f.a.map((a, i) => <span key={a.n}>{i > 0 && ", "}{a.u ? <a href={a.u} target="_blank" rel="nofollow noopener" className="text-brand hover:underline">{a.n}</a> : a.n}</span>)}</span>] as [string, React.ReactNode]] : []),
@@ -107,6 +108,7 @@ export default async function FontPage({ params }: { params: Promise<{ slug: str
               <p>В Tilda шрифт загружается в настройках проекта, в разделе «Шрифты и цвета». В Webflow — в Site settings → Fonts → Custom fonts. В Figma достаточно установить шрифт в систему и перезапустить приложение.</p>
               <h2>Частые вопросы</h2>
               {faq.map((x) => <div key={x.q}><h3>{x.q}</h3><p>{x.a}</p></div>)}
+              <p>Подбираете визуал целиком? Посмотрите <Link href="/fonts/">весь каталог шрифтов с кириллицей</Link>, <Link href="/sites/">примеры сайтов</Link> и <Link href="/art-direction/">художественные направления</Link>.</p>
             </article>
           </div>
 

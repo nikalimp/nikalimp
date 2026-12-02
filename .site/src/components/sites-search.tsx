@@ -39,11 +39,11 @@ export function SitesSearch({ niches, scope, children, shown, total }: { niches:
     <>
       <div className="mt-6 flex items-center gap-2 rounded-lg border px-4 focus-within:ring-[3px] focus-within:ring-ring/50">
         <Search className="size-4 shrink-0 text-muted-foreground" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Название, ниша или домен: кофейня, ювелир, психолог…" aria-label="Поиск по примерам сайтов" autoComplete="off" className="h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Название, ниша или домен: кофейня, ювелир, психолог…" aria-label="Поиск по примерам сайтов" autoComplete="off" className="h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
       </div>
       {query ? (
         <div aria-live="polite">
-          <p className="mt-5 text-sm text-muted-foreground">{error ? "Не получилось загрузить поиск. Обновите страницу." : items ? (found.length ? `${found.length} ${word(found.length)}` : `По запросу «${query}» ничего не нашлось`) : "Ищу…"}</p>
+          <p className="mt-5 text-sm text-muted-foreground">{error ? "Не получилось загрузить поиск. Обновите страницу." : items ? (found.length ? `${found.length} ${word(found.length)}` : `По запросу «${query}» ничего не нашлось`) : "Ищу…"}</p>
           <ul className={`mt-4 ${grid}`}>{found.slice(0, 96).map((it) => <SiteCard key={it.s} it={it} niches={niches} />)}</ul>
         </div>
       ) : (
@@ -53,7 +53,7 @@ export function SitesSearch({ niches, scope, children, shown, total }: { niches:
           {total > shown + more && (
             <p className="mt-8 text-center">
               <button type="button" onClick={() => setMore((m) => m + STEP)} className="rounded-lg border px-5 py-2.5 text-sm font-medium hover:bg-accent">
-                {more && !items ? "Загружаю…" : `Показать ещё — осталось ${total - shown - more}`}
+                {more && !items ? "Загружаю…" : `Показать ещё — осталось ${total - shown - more}`}
               </button>
             </p>
           )}

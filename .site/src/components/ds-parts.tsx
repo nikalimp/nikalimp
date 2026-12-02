@@ -35,14 +35,14 @@ export function DsCard({ x, tags, compact }: { x: DsItem; tags?: string; compact
 export function DsFacts({ x, systems }: { x: DsItem; systems?: DsItem[] }) {
   const rows: [string, React.ReactNode][] = [
     ["Тип", x.types.map((t) => TYPE_LABEL[t]).join(", ")],
-    ...(systems?.length ? [["Для систем", <span key="s">{systems.map((s, i) => <span key={s.slug}>{i ? ", " : ""}<Link href={dsHref(s)} className="text-brand hover:underline">{s.name}</Link></span>)}</span>] as [string, React.ReactNode]] : []),
+    ...(systems?.length ? [["Для систем", <span key="s">{systems.map((s, i) => <span key={s.slug}>{i ? ", " : ""}<Link href={dsHref(s)} className="text-brand hover:underline">{s.name}</Link></span>)}</span>] as [string, React.ReactNode]] : []),
     ["Стек", [x.frameworks.join(", "), x.styling].filter(Boolean).join(" · ")],
     ["Установка", x.install],
     ["Объём", x.size],
     ["Цена", x.price ?? PRICING_LABEL[x.pricing]],
     ["Лицензия", x.license],
-    ["Из России", x.ru],
-    ["ИИ и агенты", x.ai],
+    ["Из России", x.ru],
+    ["ИИ и агенты", x.ai],
     ["GitHub", x.github ? <a key="g" href={`https://github.com/${x.github}`} target="_blank" rel="noopener nofollow" className="text-brand hover:underline">{x.github}{x.stars ? ` · ${x.stars}` : ""}</a> : null],
     ["Сайт", <a key="u" href={x.url} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 text-brand hover:underline">{x.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}<ArrowUpRight className="size-3.5" /></a>],
     ["Проверено", x.checked.split("-").reverse().join(".")],
@@ -63,9 +63,9 @@ export function DsFacts({ x, systems }: { x: DsItem; systems?: DsItem[] }) {
 export function DsStatus({ x }: { x: DsItem }) {
   if (x.status === "active") return null;
   const text = {
-    slow: "Проект почти не обновляется: перед стартом проверьте последние релизы и совместимость с вашей версией фреймворка.",
-    moved: "Проект переехал или сменил название — подробности в описании. Ссылка «Сайт» ведёт на актуальный адрес.",
-    archived: "Продукт закрыт для новых клиентов: купить или скачать его сейчас нельзя. Запись оставлена для тех, у кого он уже есть, и для сравнения с альтернативами.",
+    slow: "Проект почти не обновляется: перед стартом проверьте последние релизы и совместимость с вашей версией фреймворка.",
+    moved: "Проект переехал или сменил название — подробности в описании. Ссылка «Сайт» ведёт на актуальный адрес.",
+    archived: "Продукт закрыт для новых клиентов: купить или скачать его сейчас нельзя. Запись оставлена для тех, у кого он уже есть, и для сравнения с альтернативами.",
   }[x.status];
   return <p role="note" className="mx-auto mt-6 max-w-3xl rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm"><b>{STATUS_LABEL[x.status]}.</b> {text}</p>;
 }
