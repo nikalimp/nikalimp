@@ -44,8 +44,19 @@ export function StoryCarousel({ steps }: { steps: StoryStep[] }) {
           <li key={s.years} className="flex w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-background sm:w-[62%] lg:w-[44%]">
             <img src={s.img} alt={s.imgAlt} width={800} height={533} loading="lazy" decoding="async" className="aspect-[3/2] w-full border-b object-cover" />
             <div className="flex flex-1 flex-col p-6">
-              <p className="font-mono text-sm text-brand">{s.years}</p>
-              <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-sm text-brand">{s.years}</p>
+                {s.countries && s.countries.length > 0 && (
+                  <div className="flex flex-wrap gap-1" aria-label="Страны">
+                    {s.countries.map((c) => (
+                      <span key={c} className="inline-flex items-center rounded-md border bg-card px-2 py-0.5 text-xs">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <h3 className="mt-2 text-lg font-semibold">{s.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
               {(s.tags || s.people) && (
                 <ul className="mt-auto flex flex-wrap gap-1.5 pt-4" aria-label="Теги">
