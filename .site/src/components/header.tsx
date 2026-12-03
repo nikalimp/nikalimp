@@ -11,9 +11,9 @@ import { libraries, products, type Product } from "@/lib/products";
 
 
 const nav = [
+  { href: "/about/", label: "О нас" },
   { href: "/cases/", label: "Кейсы" },
   { href: "/blog/", label: "Блог" },
-  { href: "/about/", label: "О нас" },
   { href: "/contacts/", label: "Контакты", wide: true }, // на планшетах не влезает — только в мобильном меню и подвале
 ]
 
