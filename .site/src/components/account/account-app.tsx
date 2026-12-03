@@ -69,6 +69,25 @@ function readTgInitData(): string {
   }
 }
 
+function notifyTgReady() {
+  if (typeof window === "undefined") return;
+  try {
+    const w = window as unknown as {
+      TelegramWebviewProxy?: { postEvent?: (e: string, d: string) => void };
+      external?: { notify?: (s: string) => void };
+    };
+    for (const ev of ["web_app_ready", "web_app_expand"]) {
+      if (w.TelegramWebviewProxy?.postEvent) w.TelegramWebviewProxy.postEvent(ev, "");
+      else if (w.external?.notify) w.external.notify(JSON.stringify({ eventType: ev, eventData: "" }));
+      else if (window.parent && window.parent !== window) {
+        window.parent.postMessage(JSON.stringify({ eventType: ev, eventData: "" }), "*");
+      }
+    }
+  } catch {
+    // ignore outside Telegram
+  }
+}
+
 export function AccountApp() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
@@ -97,6 +116,7 @@ export function AccountApp() {
 
   useEffect(() => {
     setTab(readHashTab());
+    if (readTgInitData()) notifyTgReady();
     const onHash = () => setTab(readHashTab());
     window.addEventListener("hashchange", onHash);
 
