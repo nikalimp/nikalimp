@@ -55,6 +55,20 @@ function readHashTab(): AccountTab {
   return VALID_TABS.has(h) ? (h as AccountTab) : "analytics";
 }
 
+function readTgInitData(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const hash = window.location.hash.replace(/^#/, "");
+    const params = new URLSearchParams(hash);
+    const fromHash = params.get("tgWebAppData");
+    if (fromHash) return fromHash;
+    const w = window as unknown as { Telegram?: { WebApp?: { initData?: string } } };
+    return w.Telegram?.WebApp?.initData || "";
+  } catch {
+    return "";
+  }
+}
+
 export function AccountApp() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
@@ -87,15 +101,36 @@ export function AccountApp() {
     window.addEventListener("hashchange", onHash);
 
     accGet<{ user: AccountUser | null; bot?: string; access?: AccessInfo; projects?: AccountProject[] }>("me")
-      .then((res) => {
+      .then(async (res) => {
         if (res.bot) setBot(res.bot);
         if (res.access) setAccess(res.access);
-        setUser(res.user);
-        const list = res.projects ?? [];
-        setProjects(list);
-        const firstId = list[0]?.id ?? null;
-        setActiveProjectId(firstId);
-        if (res.user) loadProjectData(firstId);
+        if (res.user) {
+          setUser(res.user);
+          const list = res.projects ?? [];
+          setProjects(list);
+          const firstId = list[0]?.id ?? null;
+          setActiveProjectId(firstId);
+          loadProjectData(firstId);
+          return;
+        }
+        // Автовход в Telegram Mini App по initData из URL-хэша (без внешних скриптов telegram.org)
+        const initData = readTgInitData();
+        if (initData) {
+          try {
+            const tma = await accPost<{ user: AccountUser; projects?: AccountProject[]; access?: AccessInfo }>("tg_webapp_login", { initData });
+            if (tma.access) setAccess(tma.access);
+            setUser(tma.user);
+            const list = tma.projects ?? [];
+            setProjects(list);
+            const firstId = list[0]?.id ?? null;
+            setActiveProjectId(firstId);
+            loadProjectData(firstId);
+            return;
+          } catch {
+            // fallback на обычный вход
+          }
+        }
+        setUser(null);
       })
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
@@ -190,6 +225,7 @@ export function AccountApp() {
         <ProjectSwitcher
           projects={projects}
           activeId={activeProject?.id ?? null}
+          limit={user.projectLimit ?? 2}
           onSelect={handleSelectProject}
           onProjectsChange={handleProjectsChange}
         />

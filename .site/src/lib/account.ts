@@ -25,6 +25,7 @@ export type AccountUser = {
   email: string | null;
   birthday: string | null;
   avatar: number;
+  projectLimit?: number;
   onboarding: OnboardingData | null;
   onboardedAt: string | null;
   createdAt: string;

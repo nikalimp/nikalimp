@@ -74,6 +74,7 @@ function public_user($u) {
   return array(
     'id' => (int)$u['id'], 'tgUsername' => $u['tg_username'], 'tgName' => $u['tg_name'],
     'name' => $u['name'], 'email' => $u['email'], 'birthday' => $u['birthday'], 'avatar' => (int)$u['avatar'],
+    'projectLimit' => isset($u['project_limit']) ? (int)$u['project_limit'] : 2,
     'onboarding' => $u['onboarding'] ? json_decode($u['onboarding'], true) : null, 'onboardedAt' => $u['onboarded_at'],
     'createdAt' => $u['created_at'],
   );
@@ -155,6 +156,92 @@ switch ($a) {
     $st->execute(array($row['tg_id']));
     out(200, array('user' => public_user($st->fetch())));
 
+  case 'tg_webapp_login':
+    // Автовход из Telegram Mini App: проверяем подпись initData (HMAC-SHA256) токеном бота
+    need_post($method);
+    $initData = (string)acc_v($in['initData'], '');
+    $botToken = (string)acc_v($cfg['bot_token'], '');
+    if ($botToken === '' && is_file(LEADS_DIR . '/config.php')) {
+      $lcfg = include LEADS_DIR . '/config.php';
+      if (is_array($lcfg)) $botToken = (string)acc_v($lcfg['bot_token'], '');
+    }
+    if ($initData === '' || $botToken === '') out(400, array('error' => 'Mini App не настроен'));
+    parse_str($initData, $params);
+    $hash = (string)acc_v($params['hash'], '');
+    unset($params['hash']);
+    ksort($params);
+    $lines = array();
+    foreach ($params as $k => $v) $lines[] = $k . '=' . $v;
+    $secretKey = hash_hmac('sha256', $botToken, 'WebAppData', true);
+    $calcHash = hash_hmac('sha256', implode("\n", $lines), $secretKey);
+    if ($hash === '' || !hash_equals($calcHash, $hash)) out(403, array('error' => 'Неверная подпись Telegram'));
+    $authDate = (int)acc_v($params['auth_date'], 0);
+    if ($authDate <= 0 || abs(time() - $authDate) > 86400) out(403, array('error' => 'Сессия Telegram устарела'));
+    $tgUser = json_decode((string)acc_v($params['user'], ''), true);
+    $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($tgUser['id'], ''));
+    if ($tgId === '') out(400, array('error' => 'Нет данных пользователя Telegram'));
+    $tgUsername = acc_clean(acc_v($tgUser['username'], ''), 64);
+    $tgName = acc_clean(trim((string)acc_v($tgUser['first_name'], '') . ' ' . (string)acc_v($tgUser['last_name'], '')), 80);
+
+    $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
+    $st->execute(array($tgId));
+    $u = $st->fetch();
+    $now = date('c');
+    if ($u) {
+      $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($tgUsername, $tgName, $now, $u['id']));
+    } else {
+      $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, consent_at, created_at, seen_at) VALUES (?, ?, ?, ?, ?, ?)')
+        ->execute(array($tgId, $tgUsername, $tgName, $now, $now, $now));
+      $st->execute(array($tgId));
+      $u = $st->fetch();
+      acc_lead($u, 'account-signup-tma', '', 'Регистрация через Telegram Mini App');
+    }
+    $sess = bin2hex(random_bytes(32));
+    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
+    $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
+    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'None'));
+    $st->execute(array($tgId));
+    $u = $st->fetch();
+    out(200, array('user' => public_user($u), 'projects' => user_projects($db, $u), 'access' => acc_v($cfg['access'], new stdClass())));
+
+  case 'tg_summary':
+    // Компактный JSON (до 1024 байт) для HTML-виджета клиента в Telegram-боте
+    need_post($method);
+    $secret = (string)acc_v($cfg['bot_secret'], '');
+    if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
+    $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['tg_id'], ''));
+    $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
+    $st->execute(array($tgId));
+    $u = $st->fetch();
+    if (!$u) out(200, array('found' => false));
+    $projs = user_projects($db, $u);
+    $items = array();
+    foreach (array_slice($projs, 0, 5) as $pr) {
+      $score = null;
+      $sa = $db->prepare('SELECT score FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?)) ORDER BY id DESC LIMIT 1');
+      $sa->execute(array($u['id'], $pr['id'], '%' . $pr['host'] . '%'));
+      $sc = $sa->fetchColumn();
+      if ($sc !== false) $score = (int)$sc;
+      $clicks = 0; $imp = 0; $pos = 0;
+      $fp = ACC_DIR . '/snapshots/' . (int)$u['id'] . '-' . (int)$pr['id'] . '.json';
+      if (is_file($fp)) {
+        $snap = json_decode(file_get_contents($fp), true);
+        $sources = is_array(acc_v($snap['analytics']['sources'])) ? $snap['analytics']['sources'] : array();
+        $wPos = 0; $wImp = 0;
+        foreach ($sources as $s) {
+          $clicks += (int)acc_v($s['clicks'], 0);
+          $si = (int)acc_v($s['impressions'], 0);
+          $imp += $si;
+          $sp = (float)acc_v($s['position'], 0);
+          if ($sp > 0 && $si > 0) { $wPos += $sp * $si; $wImp += $si; }
+        }
+        if ($wImp > 0) $pos = round($wPos / $wImp, 1);
+      }
+      // [host, score, clicks, impressions, avgPosition]
+      $items[] = array($pr['host'], $score, $clicks, $imp, $pos);
+    }
+    out(200, array('found' => true, 'data' => array('u' => date('d.m H:i'), 'p' => $items)));
+
   case 'logout':
     need_post($method);
     $tok = (string)acc_v($_COOKIE[ACC_COOKIE], '');
@@ -233,16 +320,18 @@ switch ($a) {
     $db->prepare('UPDATE users SET avatar = ? WHERE id = ?')->execute(array(time(), $u['id']));
     out(200, array('ok' => true, 'avatar' => time()));
 
-  // --- Проекты пользователя (до 2 бесплатно) ----------------------------------------------------------
+  // --- Проекты пользователя (лимит задаётся в users.project_limit; 0 = безлимит) ----------------------
   case 'projects':
     $u = need_user();
-    out(200, array('projects' => user_projects($db, $u), 'limit' => 2));
+    $limit = isset($u['project_limit']) ? (int)$u['project_limit'] : 2;
+    out(200, array('projects' => user_projects($db, $u), 'limit' => $limit));
 
   case 'project_add':
     need_post($method);
     $u = need_user();
     $list = user_projects($db, $u);
-    if (count($list) >= 2) out(402, array('error' => 'На бесплатном тарифе можно добавить до 2 проектов'));
+    $limit = isset($u['project_limit']) ? (int)$u['project_limit'] : 2;
+    if ($limit > 0 && count($list) >= $limit) out(402, array('error' => 'Достигнут лимит проектов (' . $limit . '). Напишите в Telegram для расширения.'));
     $norm = norm_project_url(acc_v($in['url'], ''));
     if (!$norm) out(400, array('error' => 'Укажите корректный адрес сайта, например example.ru'));
     try {
