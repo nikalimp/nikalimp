@@ -35,7 +35,7 @@ function acc_db() {
   $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   $db->exec('CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT, tg_id TEXT UNIQUE NOT NULL, tg_username TEXT, tg_name TEXT,
-    name TEXT, email TEXT, birthday TEXT, avatar INTEGER DEFAULT 0,
+    name TEXT, email TEXT, birthday TEXT, avatar INTEGER DEFAULT 0, project_limit INTEGER DEFAULT 2,
     onboarding TEXT, onboarded_at TEXT, consent_at TEXT, created_at TEXT NOT NULL, seen_at TEXT)');
   $db->exec('CREATE TABLE IF NOT EXISTS logins (
     token TEXT PRIMARY KEY, created_at INTEGER NOT NULL, ip TEXT, tg_id TEXT, tg_username TEXT, tg_name TEXT,
@@ -53,6 +53,7 @@ function acc_db() {
   $db->exec('CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT, created_at TEXT NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS usage (user_id INTEGER NOT NULL, kind TEXT NOT NULL, month TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, kind, month))');
   try { $db->exec('ALTER TABLE audits ADD COLUMN project_id INTEGER DEFAULT 0'); } catch (Exception $e) {}
+  try { $db->exec('ALTER TABLE users ADD COLUMN project_limit INTEGER DEFAULT 2'); } catch (Exception $e) {}
   return $db;
 }
 

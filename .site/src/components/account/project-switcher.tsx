@@ -6,19 +6,20 @@ import { Button } from "@/components/ui/button";
 import { accPost, type AccountProject } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
-const FREE_LIMIT = 2;
-
 export function ProjectSwitcher({
   projects,
   activeId,
+  limit = 2,
   onSelect,
   onProjectsChange,
 }: {
   projects: AccountProject[];
   activeId: number | null;
+  limit?: number;
   onSelect: (id: number) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
 }) {
+  const unlimited = limit === 0;
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [url, setUrl] = useState("");
@@ -143,9 +144,9 @@ export function ProjectSwitcher({
           </div>
 
           <div className="mt-2 border-t pt-2">
-            {projects.length >= FREE_LIMIT ? (
+            {!unlimited && projects.length >= limit ? (
               <p className="px-2 py-1 text-[11px] text-muted-foreground">
-                Бесплатно доступно до {FREE_LIMIT} проектов. Удалите один или напишите в Telegram для расширения.
+                Лимит проектов ({limit}) исчерпан. Удалите один или напишите в Telegram для расширения.
               </p>
             ) : adding ? (
               <form onSubmit={addProject} className="space-y-2 p-1">
@@ -177,7 +178,7 @@ export function ProjectSwitcher({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-brand transition-colors hover:bg-brand-bg/60"
               >
                 <Plus className="size-3.5" />
-                Добавить проект ({projects.length}/{FREE_LIMIT})
+                {unlimited ? `Добавить проект (${projects.length} · ∞)` : `Добавить проект (${projects.length}/${limit})`}
               </button>
             )}
           </div>
