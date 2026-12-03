@@ -19,6 +19,11 @@
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Личный кабинет открывается в Telegram Mini App (iframe / WebView)
+  <If "%{REQUEST_URI} =~ m#^/account(/|$)#">
+    Header always unset X-Frame-Options
+    Header always set Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://t.me"
+  </If>
 </IfModule>
 
 # Сжатие и кэш (скорость, PageSpeed). _next/static — файлы с хэшем в имени, их можно кэшировать навсегда.
