@@ -1,6 +1,5 @@
 {
   "_": "Старые адреса → новые. Источник для 301 в public/.htaccess (на хостинге включён Apache). Добавил редирект — допиши правило и в .htaccess.",
-  "/about/": "/cases/",
   "/kejsy/": "/cases/",
   "/uslugi/": "/services/",
   "/uslugi/geo-prodvizhenie-sajta/": "/geo-audit/",
