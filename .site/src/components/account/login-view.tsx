@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
 
-export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: AccountUser) => void }) {
+export function LoginView({ bot, requestedSite, onLogin }: { bot: string; requestedSite: string; onLogin: (user: AccountUser) => void }) {
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState("");
   const [link, setLink] = useState("");
@@ -17,14 +17,12 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const siteParam = new URLSearchParams(window.location.search).get("site");
-    if (siteParam && siteParam.trim()) {
+    if (requestedSite) {
       try {
-        sessionStorage.setItem("nk_pending_site", siteParam.trim());
+        sessionStorage.setItem("nk_pending_site", requestedSite);
       } catch {}
     }
-  }, []);
+  }, [requestedSite]);
 
   async function requestCode() {
     setCodeBusy(true);
@@ -83,6 +81,15 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
         <p className="text-sm leading-relaxed text-muted-foreground">
           По одноразовому коду через Telegram-бота @{bot} — без паролей и писем.
         </p>
+        {requestedSite && (
+          <div className="space-y-1 rounded-lg border bg-card p-3 text-left text-sm">
+            <dl>
+              <dt className="font-medium">Сайт для проверки</dt>
+              <dd className="break-all">{requestedSite}</dd>
+            </dl>
+            <p className="text-muted-foreground">Введите код из Telegram. После входа откроется раздел «Аудит сайта» или настройка первого проекта.</p>
+          </div>
+        )}
       </div>
 
       <form onSubmit={submit} className="space-y-4 rounded-xl border bg-card p-6 shadow-sm sm:p-7">

@@ -57,6 +57,20 @@ function readHashTab(): AccountTab {
   return VALID_TABS.has(h) ? (h as AccountTab) : "analytics";
 }
 
+function siteHost(site: string) {
+  if (!site) return "";
+  try {
+    return new URL(site.includes("://") ? site : `https://${site}`).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function initialProjectId(projects: AccountProject[], requestedSite: string) {
+  const host = siteHost(requestedSite);
+  return (host ? projects.find((project) => project.host === host)?.id : undefined) ?? projects[0]?.id ?? null;
+}
+
 function readTgInitData(): string {
   if (typeof window === "undefined") return "";
   try {
@@ -147,6 +161,7 @@ function AccountAppInner() {
   const [roadmap, setRoadmap] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
+  const [requestedSite, setRequestedSite] = useState("");
 
   async function loadProjectData(projectId: number | null) {
     try {
@@ -163,7 +178,9 @@ function AccountAppInner() {
   }
 
   useEffect(() => {
-    setTab(readHashTab());
+    const site = new URLSearchParams(window.location.search).get("site")?.trim() ?? "";
+    setRequestedSite(site);
+    setTab(window.location.hash ? readHashTab() : site ? "audit" : "analytics");
     if (readTgInitData()) notifyTgReady();
     const onHash = () => setTab(readHashTab());
     window.addEventListener("hashchange", onHash);
@@ -176,7 +193,7 @@ function AccountAppInner() {
           setUser(res.user);
           const list = res.projects ?? [];
           setProjects(list);
-          const firstId = list[0]?.id ?? null;
+          const firstId = initialProjectId(list, site);
           setActiveProjectId(firstId);
           loadProjectData(firstId);
           return;
@@ -190,7 +207,7 @@ function AccountAppInner() {
             setUser(tma.user);
             const list = tma.projects ?? [];
             setProjects(list);
-            const firstId = list[0]?.id ?? null;
+            const firstId = initialProjectId(list, site);
             setActiveProjectId(firstId);
             loadProjectData(firstId);
             return;
@@ -219,11 +236,13 @@ function AccountAppInner() {
   }
 
   function handleSelectProject(id: number) {
+    setRequestedSite("");
     setActiveProjectId(id);
     loadProjectData(id);
   }
 
   function handleProjectsChange(list: AccountProject[], selectId?: number) {
+    setRequestedSite("");
     setProjects(list);
     const nextId = selectId ?? list[0]?.id ?? null;
     setActiveProjectId(nextId);
@@ -254,13 +273,14 @@ function AccountAppInner() {
     return (
       <LoginView
         bot={bot}
+        requestedSite={requestedSite}
         onLogin={(u) => {
           setUser(u);
           accGet<{ projects?: AccountProject[] }>("projects")
             .then((r) => {
               const list = Array.isArray(r.projects) ? r.projects : [];
               setProjects(list);
-              const firstId = list[0]?.id ?? null;
+              const firstId = initialProjectId(list, requestedSite);
               setActiveProjectId(firstId);
               loadProjectData(firstId);
             })
@@ -274,7 +294,9 @@ function AccountAppInner() {
     return (
       <OnboardingView
         user={user}
+        requestedSite={requestedSite}
         onDone={(data: OnboardingData, updatedProjects?: AccountProject[]) => {
+          setRequestedSite("");
           setUser({ ...user, onboarding: data, onboardedAt: new Date().toISOString() });
           if (updatedProjects) {
             setProjects(updatedProjects);
@@ -289,6 +311,7 @@ function AccountAppInner() {
   }
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
+  const siteToAdd = siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
   const pageTitle = tab === "profile" ? "Профиль" : (NAV.find((n) => n.id === tab)?.label ?? "Аналитика");
   const img = avatarUrl(user);
 
@@ -299,6 +322,7 @@ function AccountAppInner() {
           projects={projects}
           activeId={activeProject?.id ?? null}
           limit={user.projectLimit ?? 2}
+          suggestedUrl={siteToAdd}
           onSelect={handleSelectProject}
           onProjectsChange={handleProjectsChange}
         />
@@ -411,7 +435,13 @@ function AccountAppInner() {
                 onRoadmapChange={setRoadmap}
               />
             )}
-            {tab === "audit" && <AuditTab project={activeProject} onProjectAdded={handleProjectsChange} />}
+            {tab === "audit" && (
+              <AuditTab
+                project={activeProject}
+                requestedSite={siteToAdd}
+                onProjectAdded={handleProjectsChange}
+              />
+            )}
             {tab === "collections" && <CollectionsTab items={snapshot?.collections} />}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
             {tab === "blog" && <BlogTab items={snapshot?.blog} site={activeProject?.host} />}

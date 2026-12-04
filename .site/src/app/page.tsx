@@ -26,7 +26,7 @@ import { CaseStack } from "@/components/case-stack";
 import { ProjectList } from "@/components/project-list";
 import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
-import { AccountPreview } from "@/components/account-preview";
+import { AuditReportPreview } from "@/components/audit-report-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
 import { OfficeBuilding } from "@/components/office-building";
 import { PositioningSection } from "@/components/positioning-section";
@@ -98,7 +98,6 @@ export default function Home() {
     <>
       <JsonLd data={graph(faqSchema([...faq, ...processFaq]))} />
 
-      {/* 1. Hero: SEO GEO AEO, центральное выравнивание, поле ввода сайта, визуализация ЛК и логотипы */}
       <Section className="hero pt-16 sm:pt-24">
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-glow" />
@@ -126,17 +125,15 @@ export default function Home() {
           </Eyebrow>
 
           <h1 className="max-w-3xl text-[2.2rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Продвижение бизнеса
-            <br />
-            в ответах нейросетей
+            Проверьте, готов ли сайт к поиску и нейросетям
           </h1>
 
           <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Проверьте свой сайт на качество SEO-оптимизации и получите список приоритетных правок бесплатно
+            Узнайте, что мешает сайту открываться быстрее, попадать в поиск и быть доступным для нейросетей.
           </p>
 
-          <HeroSiteForm />
-          <AccountPreview />
+          <HeroSiteForm hint="Отчёт бесплатный. Для входа в кабинет понадобится одноразовый код из Telegram." />
+          <AuditReportPreview />
         </Container>
 
         <LogoMarquee />

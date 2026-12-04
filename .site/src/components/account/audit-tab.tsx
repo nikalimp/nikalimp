@@ -21,12 +21,14 @@ function fmtDate(iso: string): string {
 
 export function AuditTab({
   project,
+  requestedSite,
   onProjectAdded,
 }: {
   project: AccountProject | null;
+  requestedSite: string;
   onProjectAdded: (projects: AccountProject[], selectId: number) => void;
 }) {
-  const [newUrl, setNewUrl] = useState("");
+  const [newUrl, setNewUrl] = useState(requestedSite);
   const [adding, setAdding] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
@@ -161,6 +163,7 @@ export function AuditTab({
           <input
             type="text"
             placeholder="example.ru"
+            aria-label="Адрес сайта"
             value={newUrl}
             onChange={(e) => setNewUrl(e.target.value)}
             className="h-10 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
@@ -181,6 +184,11 @@ export function AuditTab({
 
   return (
     <div className="space-y-5">
+      {requestedSite && (
+        <p className="rounded-xl border bg-card p-4 text-sm">
+          <strong className="break-all">{requestedSite}</strong> нужно добавить через меню проектов, чтобы запустить проверку этого сайта.
+        </p>
+      )}
       <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
