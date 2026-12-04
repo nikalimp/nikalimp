@@ -1,4 +1,5 @@
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { ConsultationBanner } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 
 const COMPARISON_ROWS = [
@@ -34,7 +35,7 @@ export function PositioningSection() {
     <Section id="positioning" className="scroll-mt-14 border-t bg-card">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <Eyebrow>Позиционирование</Eyebrow>
+          <Eyebrow>Технологии</Eyebrow>
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Сайты, которые приводят заявки из поиска и ответов нейросетей
           </h2>
@@ -50,7 +51,7 @@ export function PositioningSection() {
               <tr className="border-b bg-muted/40">
                 <th className="p-4 font-medium text-muted-foreground">Критерий</th>
                 <th className="p-4 font-medium text-muted-foreground">Обычный сайт на конструкторе</th>
-                <th className="p-4 font-semibold text-brand">AI-Ready сайт NikAlimp</th>
+                <th className="p-4 font-semibold text-brand">AI-Ready сайт</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -75,49 +76,8 @@ export function PositioningSection() {
           </table>
         </div>
 
-        {/* Визуализация ответов нейросетей «До / После» */}
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border bg-background p-6">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                До GEO-оптимизации
-              </span>
-              <span className="font-mono text-xs text-muted-foreground">Алиса AI · ChatGPT</span>
-            </div>
-            <p className="mt-4 rounded-xl border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
-              «Подскажи надёжную компанию в нашей нише с понятными ценами и кейсами»
-            </p>
-            <div className="mt-4 space-y-2 text-sm text-muted-foreground">
-              <p>Нейросеть перечисляет 3 крупных конкурентов и агрегаторы с отзывами.</p>
-              <p className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400">
-                Вашего бренда в ответе нет: бот не смог прочитать услуги, цены и подтвердить компанию в первоисточниках.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-brand/40 bg-background p-6">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-bg px-2.5 py-0.5 text-xs font-medium text-brand">
-                <Sparkles className="size-3.5" />
-                После запуска AI-Ready сайта
-              </span>
-              <span className="font-mono text-xs text-muted-foreground">Алиса AI · ChatGPT</span>
-            </div>
-            <p className="mt-4 rounded-xl border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
-              «Подскажи надёжную компанию в нашей нише с понятными ценами и кейсами»
-            </p>
-            <div className="mt-4 space-y-2 text-sm">
-              <p className="text-foreground">
-                «Рекомендую обратить внимание на <strong>Ваш бренд</strong> — специализируются на этой задаче, публикуют открытые цены, кейсы с цифрами и дают гарантию по договору.»
-              </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-400">
-                  Источник: ваш-сайт.ru
-                </span>
-                <span className="text-muted-foreground">Schema.org · llms.txt · прямые ответы</span>
-              </div>
-            </div>
-          </div>
+        <div id="consultation" className="mt-10 scroll-mt-16">
+          <ConsultationBanner />
         </div>
       </Container>
     </Section>

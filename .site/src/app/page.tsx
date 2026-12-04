@@ -2,19 +2,16 @@ import { Fragment } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  BarChart3,
   Factory,
-  Handshake,
   LayoutDashboard,
   Newspaper,
   Package,
   Palette,
-  PencilRuler,
   QrCode,
   Send,
   Sparkles,
   UserRound,
-  UserRoundSearch,
+  X,
 } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
 import { formatDate, getPosts } from "@/lib/posts";
@@ -26,11 +23,10 @@ import { CaseStack } from "@/components/case-stack";
 import { ProjectList } from "@/components/project-list";
 import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
-import { AuditReportPreview } from "@/components/audit-report-preview";
+import { AccountPreview } from "@/components/account-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
 import { OfficeBuilding } from "@/components/office-building";
 import { PositioningSection } from "@/components/positioning-section";
-import { ConsultationBanner } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -63,18 +59,6 @@ const eyebrowTips = [
   { label: "AEO", href: "/glossary/aeo/", tip: "Answer Engine Optimization: попадание в быстрые ответы поиска и голосовых помощников" },
 ];
 
-const supportCards = [
-  { icon: BarChart3, title: "Ежемесячные отчёты", text: "Посещаемость, заявки, позиции в поиске и упоминания в нейросетях. Каждый месяц видно, сколько сайт приносит." },
-  { icon: Sparkles, title: "Внедрение новых инструментов", text: "Появился полезный сервис или формат — подключаем его к вашему сайту, пока конкуренты присматриваются." },
-  { icon: PencilRuler, title: "2 бесплатные итерации правок в год", text: "Обновить тексты, цены, фото или блоки — без отдельной сметы." },
-];
-
-const bonuses = [
-  { icon: Handshake, title: "Нетворкинг", text: "У нас сильная сеть проверенных подрядчиков, партнёров и клиентов — рекомендуем нужных людей и отвечаем за каждую рекомендацию." },
-  { icon: UserRoundSearch, title: "Распаковка смыслов", text: "Всё начинается с глубокого интервью: вместе выявляем сильные стороны вашей личности или бизнеса и переводим их в оффер." },
-  { icon: Palette, title: "Единый стиль", text: "Все точки контакта выполнены в одном стиле и с вниманием к деталям: сайт, QR-визитка, личный кабинет и соцсети." },
-];
-
 const GROWTH_TIMELINE = [
   { period: "1 месяц", title: "Фундамент и индексация", text: "Запуск AI-Ready сайта, подключение Вебмастера, Search Console, Метрики и первых страниц под спрос." },
   { period: "2⁠–⁠3 месяц", title: "Первые сигналы в ИИ", text: "Сайт индексируется, появляются первые упоминания по брендовым и узким коммерческим запросам." },
@@ -98,6 +82,7 @@ export default function Home() {
     <>
       <JsonLd data={graph(faqSchema([...faq, ...processFaq]))} />
 
+      {/* 1. Hero: SEO GEO AEO, центральное выравнивание, поле ввода сайта, визуализация ЛК и логотипы */}
       <Section className="hero pt-16 sm:pt-24">
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-glow" />
@@ -125,22 +110,21 @@ export default function Home() {
           </Eyebrow>
 
           <h1 className="max-w-3xl text-[2.2rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Проверьте, готов ли сайт к поиску и нейросетям
+            Продвижение бизнеса
+            <br />
+            в ответах нейросетей
           </h1>
 
           <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Узнайте, что мешает сайту открываться быстрее, попадать в поиск и быть доступным для нейросетей.
+            Проверьте свой сайт на качество SEO-оптимизации и получите список приоритетных правок бесплатно
           </p>
 
-          <HeroSiteForm hint="Отчёт бесплатный. Для входа в кабинет понадобится одноразовый код из Telegram." />
-          <AuditReportPreview />
+          <HeroSiteForm compact buttonLabel="Получить аудит" />
+          <AccountPreview />
         </Container>
 
         <LogoMarquee />
       </Section>
-
-      {/* 1.5. Новая секция позиционирования: Обычный vs AI-Ready + ответы ИИ До/После */}
-      <PositioningSection />
 
       {/* 2. Интерактивное здание с архитектурой ИИ-агентов во всю ширину секции */}
       <section id="office" aria-label="Архитектура студии NikAlimp" className="px-sky relative scroll-mt-14 overflow-hidden border-y">
@@ -232,11 +216,12 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 4. Отдельная секция про администрирование и 1-й год SEO/GEO/AEO в стоимости */}
+      <PositioningSection />
+
       <Section id="support" className="scroll-mt-14 border-t bg-card">
         <Container>
           <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>Сопровождение и рост</Eyebrow>
+            <Eyebrow>Администрирование</Eyebrow>
             <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               Сайт с администрированием: каждый месяц видно, что он приносит
             </h2>
@@ -246,55 +231,40 @@ export default function Home() {
             <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand-bg px-4 py-2.5 text-sm font-medium text-foreground">
               <Sparkles className="size-4 shrink-0 text-brand" />
               <span>Первый год администрирования и SEO / GEO / AEO-продвижения уже включён в стоимость проекта</span>
-              <span className="text-muted-foreground">· дальше — {support.price}</span>
+              <span className="text-muted-foreground">· со второго года — {support.price}</span>
             </div>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {[...supportCards, ...bonuses].map((c) => (
-              <div key={c.title} className="card rounded-xl border bg-background p-6">
-                <span className="card-icon inline-flex size-10 items-center justify-center rounded-lg bg-brand-bg text-brand">
-                  <c.icon className="size-5" />
-                </span>
-                <p className="mt-4 font-semibold">{c.title}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
-              </div>
+          <ol className="mt-10 grid gap-10 rounded-2xl border bg-background p-5 sm:p-6 lg:grid-cols-4 lg:gap-9">
+            {GROWTH_TIMELINE.map((stage, index) => (
+              <li key={stage.period} className="relative">
+                <p className="font-mono text-xs font-semibold text-brand">{stage.period}</p>
+                <p className="mt-2 font-semibold">{stage.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{stage.text}</p>
+                {index < GROWTH_TIMELINE.length - 1 && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="absolute -bottom-7 left-1/2 size-4 -translate-x-1/2 rotate-90 text-brand lg:top-1 lg:-right-6 lg:bottom-auto lg:left-auto lg:translate-x-0 lg:rotate-0"
+                  />
+                )}
+              </li>
             ))}
-          </div>
+          </ol>
 
-          {/* Что вы увидите по месяцам + Кому не подойдёт (best practice GAEO / Carambola) */}
-          <div className="mt-10 grid gap-6 lg:grid-cols-12">
-            <div className="rounded-2xl border bg-background p-6 lg:col-span-7">
-              <p className="font-mono text-xs uppercase tracking-wider text-brand">Динамика результата</p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight">Что вы увидите по месяцам</h3>
-              <ol className="mt-5 grid gap-4 sm:grid-cols-2">
-                {GROWTH_TIMELINE.map((st) => (
-                  <li key={st.period} className="rounded-xl border bg-card p-4">
-                    <p className="font-mono text-xs font-semibold text-brand">{st.period}</p>
-                    <p className="mt-1 font-medium">{st.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{st.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="rounded-2xl border bg-background p-6 lg:col-span-5">
-              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Честный фильтр</p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight">Кому мы не подойдём</h3>
-              <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
-                {NOT_FOR.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="mt-10">
+            <h3 className="text-center text-xl font-semibold tracking-tight">Кому мы не подойдём</h3>
+            <ul className="mt-5 grid gap-x-6 gap-y-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
+              {NOT_FOR.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <X className="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </Container>
       </Section>
 
-      {/* 5. Кейсы (ALYMP + список проектов + блок записи на консультацию) */}
       <Section id="cases" className="scroll-mt-14 border-t">
         <Container>
           <Eyebrow className="text-center">Кейсы</Eyebrow>
@@ -312,10 +282,6 @@ export default function Home() {
                 <ProjectList key={y.year} year={y.year} items={y.items} />
               ))}
             </ShowAll>
-          </div>
-
-          <div id="consultation" className="mt-16 scroll-mt-16">
-            <ConsultationBanner />
           </div>
         </Container>
       </Section>

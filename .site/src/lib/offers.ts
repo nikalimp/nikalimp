@@ -36,4 +36,4 @@ export const offers = {
 };
 
 // Администрирование: первый год — в стоимости проекта
-export const support = { price: "24 000 ₽ в год" };
+export const support = { price: "50 000 ₽ в год" };
