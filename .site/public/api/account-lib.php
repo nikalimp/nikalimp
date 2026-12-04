@@ -100,17 +100,4 @@ function acc_lead($user, $offer, $site, $task) {
   );
   @mkdir(LEADS_DIR, 0700, true);
   @file_put_contents(LEADS_DIR . '/leads.jsonl', json_encode($lead, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
-
-  $text = "Личный кабинет nikalimp.ru\nОффер: {$lead['offer']}\n\nИмя: {$lead['name']}\nКонтакт: {$lead['contact']}\n"
-    . ($lead['site'] !== '' ? "Сайт: {$lead['site']}\n" : '') . "Задача: {$lead['task']}\n";
-  $cfgFile = LEADS_DIR . '/config.php';
-  if (is_file($cfgFile) && function_exists('curl_init')) {
-    $cfg = include $cfgFile;
-    if (is_array($cfg) && !empty($cfg['bot_token']) && !empty($cfg['chat_id'])) {
-      $ch = curl_init('https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage');
-      curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
-        CURLOPT_POSTFIELDS => array('chat_id' => $cfg['chat_id'], 'text' => $text, 'disable_web_page_preview' => 'true')));
-      curl_exec($ch);
-    }
-  }
 }
