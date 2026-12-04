@@ -42,7 +42,15 @@ export function StoryCarousel({ steps }: { steps: StoryStep[] }) {
       <ol ref={ref} aria-label="Путь по годам" className="story-track -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6">
         {steps.map((s) => (
           <li key={s.years} className="flex w-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-background sm:w-[62%] lg:w-[44%]">
-            <img src={s.img} alt={s.imgAlt} width={800} height={533} loading="lazy" decoding="async" className="aspect-[3/2] w-full border-b object-cover" />
+            <img
+              src={s.img}
+              alt={s.imgAlt}
+              width={800}
+              height={533}
+              loading="lazy"
+              decoding="async"
+              className={s.imgFit === "contain" ? "aspect-[3/2] w-full border-b bg-muted/40 object-contain" : "aspect-[3/2] w-full border-b object-cover"}
+            />
             <div className="flex flex-1 flex-col p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-mono text-sm text-brand">{s.years}</p>

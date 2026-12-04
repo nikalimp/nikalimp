@@ -43,8 +43,8 @@ function downloadIcs(date: string, slot: string) {
     "BEGIN:VEVENT",
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    "SUMMARY:Онлайн-консультация — NikAlimp",
-    "DESCRIPTION:Разбор сайта, SEO/GEO и плана роста. Связь в Telegram: @nikitaaalimpiev",
+    "SUMMARY:Онлайн-консультация — NikAlimp",
+    "DESCRIPTION:Разбор сайта, SEO/GEO и плана роста. Связь в Telegram: @nikitaaalimpiev",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -130,15 +130,15 @@ export function ConsultationModal({
     e.preventDefault();
     setError("");
     if (!selectedDate || !selectedSlot) {
-      setError("Выберите дату и время созвона.");
+      setError("Выберите дату и время созвона.");
       return;
     }
     if (!name.trim() || !contact.trim()) {
-      setError("Укажите имя и Telegram или телефон.");
+      setError("Укажите имя и Telegram или телефон.");
       return;
     }
     if (!consent) {
-      setError("Отметьте согласие на обработку персональных данных.");
+      setError("Отметьте согласие на обработку персональных данных.");
       return;
     }
     setBusy(true);
@@ -155,7 +155,7 @@ export function ConsultationModal({
           consent: true,
         }),
       });
-      const d = await r.json().catch(() => ({ error: "Сервер бронирования не ответил" }));
+      const d = await r.json().catch(() => ({ error: "Сервер бронирования не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось забронировать время");
       setDone({ date: selectedDate, slot: selectedSlot });
       try {
@@ -173,7 +173,7 @@ export function ConsultationModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Запись на онлайн-консультацию"
+        aria-label="Запись на онлайн-консультацию"
         className="relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border bg-background shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -198,15 +198,15 @@ export function ConsultationModal({
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              Разберём ваш сайт или идею нового проекта, посмотрим точки роста в поиске и нейросетях и наметим план действий.
+              Разберём ваш сайт или идею нового проекта, посмотрим точки роста в поиске и нейросетях и наметим план действий.
             </p>
 
             <ul className="mt-5 space-y-2.5 text-xs text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Clock className="size-3.5 text-brand" /> 30 минут
+                <Clock className="size-3.5 text-brand" /> 30 минут
               </li>
               <li className="flex items-center gap-2">
-                <Video className="size-3.5 text-brand" /> Google Meet или Telegram
+                <Video className="size-3.5 text-brand" /> Google Meet или Telegram
               </li>
               <li className="flex items-center gap-2">
                 <Globe className="size-3.5 text-brand" /> Часовой пояс: МСК (UTC+3)
@@ -233,12 +233,12 @@ export function ConsultationModal({
                 <div>
                   <h3 className="text-lg font-semibold">Время забронировано</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Жду вас {fmtDayFull(done.date)} в {done.slot} МСК. Ссылку на встречу пришлю в Telegram.
+                    Жду вас {fmtDayFull(done.date)} в {done.slot} МСК. Ссылку на встречу пришлю в Telegram.
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">
                   <Button type="button" variant="outline" size="sm" onClick={() => downloadIcs(done.date, done.slot)}>
-                    <Download className="size-3.5" /> Добавить в календарь (.ics)
+                    <Download className="size-3.5" /> Добавить в календарь (.ics)
                   </Button>
                   <Button type="button" size="sm" onClick={onClose}>
                     Готово
@@ -309,7 +309,7 @@ export function ConsultationModal({
                   />
                   <input
                     type="text"
-                    placeholder="Telegram (@username) или телефон"
+                    placeholder="Telegram (@username) или телефон"
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
                     className="h-9 rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
@@ -318,7 +318,7 @@ export function ConsultationModal({
 
                 <input
                   type="text"
-                  placeholder="Ссылка на сайт или коротко о задаче (необязательно)"
+                  placeholder="Ссылка на сайт или коротко о задаче (необязательно)"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   className="h-9 w-full rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
@@ -372,17 +372,17 @@ export function ConsultationBanner() {
       <div className="rounded-2xl border border-brand/30 bg-brand-bg/50 p-6 sm:p-10">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-xl space-y-2">
-            <p className="font-mono text-xs uppercase tracking-wider text-brand">Онлайн-консультация · 30 минут</p>
+            <p className="font-mono text-xs uppercase tracking-wider text-brand">Онлайн-консультация · 30 минут</p>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Разберём ваш сайт и точки роста в нейросетях
+              Разберём ваш сайт и точки роста в нейросетях
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажу слабые места сайта и план работ.
+              Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажу слабые места сайта и план работ.
             </p>
           </div>
           <Button type="button" size="lg" className="shrink-0" onClick={() => setOpen(true)}>
             <Calendar className="size-4" />
-            Выбрать время в календаре
+            Выбрать время в календаре
           </Button>
         </div>
       </div>

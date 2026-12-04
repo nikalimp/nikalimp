@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   published: { label: "Опубликовано", cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
-  writing: { label: "На согласовании", cls: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+  writing: { label: "На согласовании", cls: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
   scheduled: { label: "Запланировано", cls: "border-brand/30 bg-brand-bg text-brand" },
   draft: { label: "Черновик", cls: "border-border bg-muted text-muted-foreground" },
 };
@@ -57,8 +57,8 @@ export function CollectionsTab({ items }: { items?: CollectionGroup[] }) {
     return (
       <EmptyState
         icon={FolderKanban}
-        title="Коллекции страниц пока не настроены"
-        description="Здесь появится список внедрённых страниц с разделением по коллекциям и статистикой по каждой странице: показы, клики и заявки."
+        title="Коллекции страниц пока не настроены"
+        description="Здесь появится список внедрённых страниц с разделением по коллекциям и статистикой по каждой странице: показы, клики и заявки."
         kind="collections"
       />
     );
@@ -117,8 +117,8 @@ export function NewsTab({ items }: { items?: NewsItem[] }) {
     return (
       <EmptyState
         icon={Newspaper}
-        title="Контент-план новостей пока пуст"
-        description="Здесь будут отображаться запланированные и опубликованные новости сайта и каналов со статусами."
+        title="Контент-план новостей пока пуст"
+        description="Здесь будут отображаться запланированные и опубликованные новости сайта и каналов со статусами."
         kind="news"
       />
     );
@@ -164,7 +164,7 @@ function BlogReviewBar({ title, site }: { title: string; site?: string }) {
   }
 
   if (state === "approved") {
-    return <p className="border-t pt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">Утверждено к публикации</p>;
+    return <p className="border-t pt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">Утверждено к публикации</p>;
   }
   if (state === "sent") {
     return <p className="border-t pt-3 text-xs font-medium text-brand">Комментарий отправлен редактору</p>;
@@ -176,7 +176,7 @@ function BlogReviewBar({ title, site }: { title: string; site?: string }) {
         <div className="flex gap-1.5">
           <input
             type="text"
-            placeholder="Что поправить в статье?"
+            placeholder="Что поправить в статье?"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs outline-none"
@@ -206,8 +206,8 @@ export function BlogTab({ items, site }: { items?: BlogItem[]; site?: string }) 
     return (
       <EmptyState
         icon={Calendar}
-        title="Контент-план блога пока пуст"
-        description="Здесь отображается календарь публикаций, согласование черновиков в 1 клик и эффективность статей по показам, кликам и заявкам."
+        title="Контент-план блога пока пуст"
+        description="Здесь отображается календарь публикаций, согласование черновиков в 1 клик и эффективность статей по показам, кликам и заявкам."
         kind="blog"
       />
     );
@@ -217,7 +217,7 @@ export function BlogTab({ items, site }: { items?: BlogItem[]; site?: string }) 
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Calendar className="size-3.5" />
-        Календарь публикаций и согласование
+        Календарь публикаций и согласование
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {items.map((post, i) => {

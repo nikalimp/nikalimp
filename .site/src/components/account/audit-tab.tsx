@@ -81,7 +81,7 @@ export function AuditTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: project.url }),
       });
-      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
+      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
 
       const siteGroups = audit(d.facts, "site");
@@ -153,9 +153,9 @@ export function AuditTab({
         <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg border bg-background text-muted-foreground">
           <Globe className="size-5" />
         </span>
-        <h2 className="text-base font-semibold">Добавьте сайт в проекты</h2>
+        <h2 className="text-base font-semibold">Добавьте сайт в проекты</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Аудит запускается по добавленному проекту. Бесплатно можно добавить до 2 сайтов — потом их можно переключать в меню слева.
+          Аудит запускается по добавленному проекту. Бесплатно можно добавить до 2 сайтов — потом их можно переключать в меню слева.
         </p>
         <form onSubmit={addFirstProject} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
@@ -194,7 +194,7 @@ export function AuditTab({
             <h2 className="text-base font-semibold">{project.host}</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Единый аудит (Техника + SEO + GEO) за 10 секунд. Все замеры сохраняются в историю проекта.
+            Единый аудит (Техника + SEO + GEO) за 10 секунд. Все замеры сохраняются в историю проекта.
           </p>
         </div>
         <Button type="button" disabled={running} onClick={runAudit} className="h-10 shrink-0">
@@ -248,7 +248,7 @@ export function AuditTab({
               </div>
             ) : summaryEnabled ? (
               <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">
-                <span className="text-xs text-muted-foreground">Получите короткое резюме и 3 приоритетных шага под вашу цель.</span>
+                <span className="text-xs text-muted-foreground">Получите короткое резюме и 3 приоритетных шага под вашу цель.</span>
                 <Button type="button" size="sm" variant="outline" disabled={summaryBusy} onClick={() => requestSummary(active.id)}>
                   {summaryBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
                   Краткий вывод ИИ
@@ -259,7 +259,7 @@ export function AuditTab({
             {active.report?.top && active.report.top.length > 0 && (
               <div className="space-y-2.5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Исправьте в первую очередь
+                  Исправьте в первую очередь
                 </h3>
                 <ul className="space-y-2">
                   {active.report.top.map((item, idx) => (
@@ -297,8 +297,8 @@ export function AuditTab({
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-              <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
-              <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`Аудит #${active.id} (${active.url}, ${active.score}/100)`} />
+              <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
+              <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`Аудит #${active.id} (${active.url}, ${active.score}/100)`} />
             </div>
         </div>
       )}

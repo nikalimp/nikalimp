@@ -10,12 +10,15 @@ import { NavLink } from "./nav-link";
 import { libraries, products, type Product } from "@/lib/products";
 
 
-const nav = [
+const navBefore = [
   { href: "/about/", label: "О нас" },
   { href: "/cases/", label: "Кейсы" },
+];
+
+const navAfter = [
   { href: "/blog/", label: "Блог" },
   { href: "/contacts/", label: "Контакты", wide: true }, // на планшетах не влезает — только в мобильном меню и подвале
-]
+];
 
 // Дропдаун на CSS (hover + focus-within): работает и без JavaScript.
 function ServicesMenu() {
@@ -25,11 +28,11 @@ function ServicesMenu() {
         Услуги <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
       </NavLink>
       <div className="invisible absolute left-1/2 top-full z-50 w-[min(340px,90vw)] -translate-x-1/2 pt-1 translate-y-1.5 opacity-0 transition-[opacity,translate,visibility] duration-200 ease-out group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none">
-        <ul className="grid gap-1 rounded-xl border bg-background p-2 shadow-lg">
+        <ul className="space-y-1 rounded-xl border bg-background p-3 shadow-lg">
           {services.map((s) => (
             <li key={s.slug}>
-              <NavLink href={`/services/${s.slug}/`} className="block rounded-md px-3 py-2 hover:bg-accent">
-                <span className="block font-medium text-foreground">{s.title}</span>
+              <NavLink href={`/services/${s.slug}/`} className="group/p block rounded-md px-3 py-2 hover:bg-accent">
+                <span className="block text-foreground group-[.nav-active]/p:text-brand">{s.title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{s.short}</span>
               </NavLink>
             </li>
@@ -71,12 +74,16 @@ function MobileMenu() {
         <X className="hidden size-5 group-open/m:block" />
       </summary>
       <div className="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pb-6 pt-2 shadow-lg">
+        <ul className="border-b py-3">
+          {navBefore.map((n) => <li key={n.href}><NavLink reload section href={n.href} className="block py-2 text-[15px]">{n.label}</NavLink></li>)}
+        </ul>
         <div className="border-b py-3">
           <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Услуги</p>
           <ul>
             {services.map((s) => (
               <li key={s.slug}><NavLink reload href={`/services/${s.slug}/`} className="block py-2 text-[15px]">{s.title}</NavLink></li>
             ))}
+            <li><NavLink reload href="/services/" className="block py-2 text-[15px]">Все услуги</NavLink></li>
           </ul>
         </div>
         <div className="border-b py-3">
@@ -94,8 +101,7 @@ function MobileMenu() {
           </ul>
         </div>
         <ul className="border-b py-3">
-          <li><NavLink reload href="/services/" className="block py-2 text-[15px]">Все услуги</NavLink></li>
-          {nav.map((n) => <li key={n.href}><NavLink reload section href={n.href} className="block py-2 text-[15px]">{n.label}</NavLink></li>)}
+          {navAfter.map((n) => <li key={n.href}><NavLink reload section href={n.href} className="block py-2 text-[15px]">{n.label}</NavLink></li>)}
         </ul>
         <div className="mt-5 flex flex-col gap-2">
           <Button asChild size="lg" variant="secondary"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
@@ -116,10 +122,13 @@ export function Header() {
           {site.name}
         </Link>
         <nav className="hidden items-center justify-center gap-4 text-sm text-muted-foreground md:flex lg:gap-6">
+          {navBefore.map((n) => (
+            <NavLink key={n.href} href={n.href} section className="hover:text-foreground">{n.label}</NavLink>
+          ))}
           <ServicesMenu />
           <ListMenu label="Продукты" href="/products/" items={products} />
           <ListMenu label="Библиотеки" href="/libraries/" items={libraries} />
-          {nav.map((n) => (
+          {navAfter.map((n) => (
             <NavLink key={n.href} href={n.href} section className={"wide" in n ? "hidden hover:text-foreground lg:inline" : "hover:text-foreground"}>{n.label}</NavLink>
           ))}
         </nav>

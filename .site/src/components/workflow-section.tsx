@@ -56,7 +56,7 @@ export function WorkflowSection() {
             <p className="mt-0.5 text-sm text-muted-foreground">{floor.zone}</p>
           </div>
           <Link href="/agents/" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
-            Интерактивный офис и все 14 агентов <ArrowRight className="size-3.5" />
+            Интерактивный офис и все 14 агентов <ArrowRight className="size-3.5" />
           </Link>
         </div>
 

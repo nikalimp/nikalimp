@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ExternalLink, KeyRound, Loader2, Send } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
 
 export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: AccountUser) => void }) {
@@ -43,16 +44,16 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!token) {
-      setError("Сначала нажмите «Получить код в Telegram» и запустите бота.");
+      setError("Сначала нажмите «Получить код в Telegram» и запустите бота.");
       return;
     }
     const digits = code.replace(/\D/g, "");
     if (digits.length !== 6) {
-      setError("Введите 6 цифр из сообщения бота.");
+      setError("Введите 6 цифр из сообщения бота.");
       return;
     }
     if (!consent) {
-      setError("Поставьте галочку согласия на обработку персональных данных.");
+      setError("Поставьте галочку согласия на обработку персональных данных.");
       return;
     }
     setVerifyBusy(true);
@@ -78,9 +79,9 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
           <CheckCircle2 className="size-3.5 text-brand" />
           Личный кабинет nikalimp.ru
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">Вход в кабинет</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Вход в кабинет</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          По одноразовому коду через Telegram-бота @{bot} — без паролей и писем.
+          По одноразовому коду через Telegram-бота @{bot} — без паролей и писем.
         </p>
       </div>
 
@@ -88,7 +89,7 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
         <div className="space-y-2">
           <Button type="button" variant="outline" size="lg" className="w-full" disabled={codeBusy} onClick={requestCode}>
             {codeBusy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4 text-brand" />}
-            Получить код в Telegram
+            Получить код в Telegram
           </Button>
           {link && (
             <a
@@ -97,32 +98,25 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-1.5 text-xs text-brand hover:underline"
             >
-              Бот не открылся? Перейти в @{bot} <ExternalLink className="size-3" />
+              Бот не открылся? Перейти в @{bot} <ExternalLink className="size-3" />
             </a>
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="acc-code" className="text-xs font-medium text-muted-foreground">
-            Код из Telegram (6 цифр)
+        <div className="space-y-2">
+          <label htmlFor="acc-code" className="block text-center text-xs font-medium text-muted-foreground">
+            Код из Telegram (6 цифр)
           </label>
-          <div className="relative">
-            <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              id="acc-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="123456"
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                if (error) setError("");
-              }}
-              className="h-11 w-full rounded-md border bg-background pl-9 pr-3 font-mono text-lg tracking-[0.28em] outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
-            />
-          </div>
+          <OtpField
+            id="acc-code"
+            value={code}
+            invalid={Boolean(error && code.length === 6)}
+            disabled={verifyBusy}
+            onValueChange={(next) => {
+              setCode(next);
+              if (error) setError("");
+            }}
+          />
         </div>
 
         <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
@@ -140,9 +134,9 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
             <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
               политикой конфиденциальности
             </Link>{" "}
-            и даю{" "}
+            и даю{" "}
             <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-              согласие на обработку персональных данных
+              согласие на обработку персональных данных
             </Link>
             .
           </span>
@@ -156,7 +150,7 @@ export function LoginView({ bot, onLogin }: { bot: string; onLogin: (user: Accou
 
         <Button type="submit" size="lg" className="w-full" disabled={verifyBusy}>
           {verifyBusy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
-          Войти в кабинет
+          Войти в кабинет
         </Button>
       </form>
     </div>

@@ -7,11 +7,11 @@ import { accPost, numFmt, type AccessInfo, type ActivityItem, type SeoReport, ty
 import { cn } from "@/lib/utils";
 
 const ROADMAP_STEPS = [
-  { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics" },
+  { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics" },
   { id: "audit", label: "Провести единый аудит (Техника + SEO + GEO)", order: "audit-review" },
-  { id: "llms", label: "Внедрить llms.txt и Schema.org разметку", order: "geo" },
+  { id: "llms", label: "Внедрить llms.txt и Schema.org разметку", order: "geo" },
   { id: "collections", label: "Запустить программные коллекции страниц", order: "collections" },
-  { id: "blog", label: "Подключить контент-завод и блог", order: "blog" },
+  { id: "blog", label: "Подключить контент-завод и блог", order: "blog" },
 ];
 
 function pct(v: number): string {
@@ -145,7 +145,7 @@ function Sparkline({ daily }: { daily: { date: string; clicks: number; impressio
   return (
     <div className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">Клики и показы за 28 дней</span>
+        <span className="font-medium text-foreground">Клики и показы за 28 дней</span>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-brand" /> Клики (пик {numFmt.format(maxC)})
@@ -155,7 +155,7 @@ function Sparkline({ daily }: { daily: { date: string; clicks: number; impressio
           </span>
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-24 w-full" role="img" aria-label="Динамика кликов и показов по дням">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-24 w-full" role="img" aria-label="Динамика кликов и показов по дням">
         <path d={areaI} fill="var(--brand)" fillOpacity="0.14" />
         <path d={lineC} fill="none" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -194,7 +194,7 @@ function AccessGuide({ access, defaultOpen = false }: { access: AccessInfo; defa
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium hover:bg-accent/40"
       >
-        <span>Как выдать доступ к Яндекс Вебмастеру и Google Search Console</span>
+        <span>Как выдать доступ к Яндекс Вебмастеру и Google Search Console</span>
         <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
       {open && (
@@ -207,11 +207,11 @@ function AccessGuide({ access, defaultOpen = false }: { access: AccessInfo; defa
               </a>
             </div>
             <ol className="list-decimal space-y-1 pl-4">
-              <li>Откройте нужный сайт в Яндекс Вебмастере.</li>
-              <li>Перейдите в «Настройки» → «Права доступа».</li>
+              <li>Откройте нужный сайт в Яндекс Вебмастере.</li>
+              <li>Перейдите в «Настройки» → «Права доступа».</li>
               <li>
                 Добавьте логин{" "}
-                {access.webmaster ? <CopyBadge value={access.webmaster} /> : <span className="font-medium text-foreground">уточним в Telegram после заявки</span>} и сохраните.
+                {access.webmaster ? <CopyBadge value={access.webmaster} /> : <span className="font-medium text-foreground">уточним в Telegram после заявки</span>} и сохраните.
               </li>
             </ol>
           </div>
@@ -223,11 +223,11 @@ function AccessGuide({ access, defaultOpen = false }: { access: AccessInfo; defa
               </a>
             </div>
             <ol className="list-decimal space-y-1 pl-4">
-              <li>Выберите ресурс сайта в Google Search Console.</li>
-              <li>Откройте «Настройки» → «Пользователи и разрешения».</li>
+              <li>Выберите ресурс сайта в Google Search Console.</li>
+              <li>Откройте «Настройки» → «Пользователи и разрешения».</li>
               <li>
                 Нажмите «Добавить пользователя», укажите{" "}
-                {access.gsc ? <CopyBadge value={access.gsc} /> : <span className="font-medium text-foreground">почту пришлём в Telegram</span>} с ролью «Полный доступ» или «Ограниченный».
+                {access.gsc ? <CopyBadge value={access.gsc} /> : <span className="font-medium text-foreground">почту пришлём в Telegram</span>} с ролью «Полный доступ» или «Ограниченный».
               </li>
             </ol>
           </div>
@@ -260,7 +260,7 @@ export function AnalyticsTab({
   activity?: ActivityItem[];
   onRoadmapChange: (next: Record<string, boolean>) => void;
 }) {
-  const hasData = Boolean(report && report.sources.length > 0);
+  const hasData = Boolean(report && Array.isArray(report.sources) && report.sources.length > 0);
 
   const tabs = useMemo<SeoSource[]>(() => {
     if (!hasData || !report) return EMPTY_SOURCES;
@@ -271,7 +271,7 @@ export function AnalyticsTab({
   }, [hasData, report]);
 
   const [srcKey, setSrcKey] = useState<string>("all");
-  const src = tabs.find((t) => t.source === srcKey) ?? tabs[0];
+  const src = tabs.find((t) => t.source === srcKey) ?? tabs[0] ?? EMPTY_SOURCES[0];
 
   const quickWins = useMemo(
     () => (src.queries ?? []).filter((q) => q.position > 10 && q.position <= 20).slice(0, 6),
@@ -313,7 +313,7 @@ export function AnalyticsTab({
           ))}
         </div>
         <span className="text-xs text-muted-foreground">
-          Сайт: <strong className="font-medium text-foreground">{report?.host || site || "—"}</strong> · за 28 дней
+          Сайт: <strong className="font-medium text-foreground">{report?.host || site || "—"}</strong> · за 28 дней
         </span>
       </div>
 
@@ -352,7 +352,7 @@ export function AnalyticsTab({
         <Sparkline daily={src.daily} />
       ) : (
         <div className="rounded-xl border bg-card p-5 text-center text-xs text-muted-foreground">
-          График кликов и показов появится после подключения Вебмастера и Search Console.
+          График кликов и показов появится после подключения Вебмастера и Search Console.
         </div>
       )}
 
@@ -409,7 +409,7 @@ export function AnalyticsTab({
             </ul>
           ) : (
             <div className="flex min-h-[150px] flex-col items-center justify-center rounded-lg border border-dashed bg-background p-4 text-center text-xs text-muted-foreground">
-              <p>Здесь будет живая лента: публикации статей, обновления sitemap и проверки индексации.</p>
+              <p>Здесь будет живая лента: публикации статей, обновления sitemap и проверки индексации.</p>
             </div>
           )}
         </div>
@@ -420,9 +420,9 @@ export function AnalyticsTab({
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Zap className="size-4 text-amber-500" />
-            Быстрые победы (позиции 11–20)
+            Быстрые победы (позиции 11⁠–⁠20)
           </div>
-          <span className="text-xs text-muted-foreground">Легче всего дотянуть в топ-10</span>
+          <span className="text-xs text-muted-foreground">Легче всего дотянуть в топ-10</span>
         </div>
         {hasData && quickWins.length > 0 ? (
           <div className="overflow-x-auto">
@@ -451,7 +451,7 @@ export function AnalyticsTab({
           </div>
         ) : (
           <div className="px-4 py-5 text-center text-xs text-muted-foreground">
-            {hasData ? "Нет запросов на позициях 11–20 за последние 28 дней." : "Пока нет данных — —"}
+            {hasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных — —"}
           </div>
         )}
       </div>
@@ -482,7 +482,7 @@ export function AnalyticsTab({
             </table>
           </div>
         ) : (
-          <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных — —</div>
+          <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных — —</div>
         )}
       </div>
 

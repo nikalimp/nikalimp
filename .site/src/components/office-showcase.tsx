@@ -79,9 +79,9 @@ export function OfficeShowcase() {
         <div className="space-y-6">
           <div>
             <Eyebrow>Архитектура студии</Eyebrow>
-            <h2 className="text-3xl font-semibold tracking-tight">Как устроен офис NikAlimp изнутри</h2>
+            <h2 className="text-3xl font-semibold tracking-tight">Как устроен офис NikAlimp изнутри</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              14 ИИ-агентов работают на трёх этажах — от стратегии до разработки и продвижения. Прокручивайте страницу или нажимайте на сотрудников в здании, чтобы познакомиться с каждым.
+              14 ИИ-агентов работают на трёх этажах — от стратегии до разработки и продвижения. Прокручивайте страницу или нажимайте на сотрудников в здании, чтобы познакомиться с каждым.
             </p>
           </div>
 

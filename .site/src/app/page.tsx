@@ -28,7 +28,7 @@ import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { AccountPreview } from "@/components/account-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
-import { WorkflowSection } from "@/components/workflow-section";
+import { OfficeBuilding } from "@/components/office-building";
 import { ConsultationBanner } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
@@ -60,19 +60,6 @@ const eyebrowTips = [
   { label: "SEO", href: "/glossary/seo/", tip: "Search Engine Optimization: позиции сайта в выдаче Яндекса и Google" },
   { label: "GEO", href: "/glossary/geo/", tip: "Generative Engine Optimization: упоминания и рекомендации в ответах нейросетей" },
   { label: "AEO", href: "/glossary/aeo/", tip: "Answer Engine Optimization: попадание в быстрые ответы поиска и голосовых помощников" },
-];
-
-const HOW_IT_WORKS = [
-  { n: "01", title: "Регистрация за 15 секунд", text: "Вход по одноразовому коду в Telegram-боте без паролей и писем." },
-  { n: "02", title: "Единый аудит сайта", text: "За 10 секунд проверяем технику, SEO-индексацию и готовность к нейросетям." },
-  { n: "03", title: "План роста и внедрение", text: "Получаете чеклист приоритетных правок, аналитику и контент-завод в кабинете." },
-];
-
-const PROOF_STATS = [
-  { value: `${casesCount + 10}+`, label: "проектов запущено" },
-  { value: "8,7 / 10", label: "средний балл geo-check" },
-  { value: "3–14 дней", label: "от брифа до релиза" },
-  { value: "14", label: "ИИ-агентов в системе" },
 ];
 
 const supportCards = [
@@ -124,13 +111,13 @@ export default function Home() {
           </Eyebrow>
 
           <h1 className="max-w-3xl text-[2.2rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Продвижение сайтов
+            Продвижение бизнеса
             <br />
             в ответах нейросетей
           </h1>
 
-          <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Зарегистрируйся в личном кабинете и получи GEO-аудит бесплатно
+          <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
+            Проверьте свой сайт на качество SEO-оптимизации и получите список приоритетных правок бесплатно
           </p>
 
           <HeroSiteForm />
@@ -140,34 +127,19 @@ export default function Home() {
         <LogoMarquee />
       </Section>
 
-      {/* Как это работает за 3 шага */}
-      <Section className="border-t py-14 sm:py-16">
-        <Container>
-          <div className="grid gap-4 md:grid-cols-3">
-            {HOW_IT_WORKS.map((s) => (
-              <div key={s.n} className="rounded-xl border bg-card p-5">
-                <span className="font-mono text-xs font-semibold text-brand">{s.n}</span>
-                <p className="mt-2 text-base font-semibold">{s.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {/* 2. Чистая SaaS-схема 3 этапов (Стратегия → Разработка → Продвижение), пиксельное здание на /agents/ */}
-      <Section id="office" className="scroll-mt-14 border-t bg-card">
-        <Container>
-          <div className="mx-auto mb-10 max-w-2xl text-center">
+      {/* 2. Интерактивное здание с архитектурой ИИ-агентов во всю ширину секции */}
+      <section id="office" aria-label="Архитектура студии NikAlimp" className="px-sky relative scroll-mt-14 overflow-hidden border-y">
+        <Container className="relative z-10 pt-14 text-center sm:pt-20">
+          <div className="mx-auto max-w-2xl">
             <Eyebrow>Архитектура студии</Eyebrow>
-            <h2 className="text-3xl font-semibold tracking-tight">Как работает система из 14 ИИ-агентов</h2>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">ИИ-агенты команды NikAlimp</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Три последовательных этапа ведут сайт от стратегии и сборки до стабильного трафика из поиска и нейросетей.
+              15 специализированных ИИ-агентов, которые ведут сайты от брифа и дизайн-системы до GEO-замеров, контент-завода и мониторинга 24/7. У каждого — своя зона ответственности и набор подключённых плагинов.
             </p>
           </div>
-          <WorkflowSection />
         </Container>
-      </Section>
+        <OfficeBuilding fullBleed compact />
+      </section>
 
       {/* 3. Секция про сайты: выбор типа сайта + преимущества администрирования */}
       <Section id="sites" className="scroll-mt-14 border-t">
@@ -178,7 +150,7 @@ export default function Home() {
               AI-native сайты для людей и нейросетей
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Каждый сайт собран так, чтобы его понимали и клиенты, и ChatGPT с Алисой AI. Выберите формат под вашу задачу.
+              Каждый сайт собран так, чтобы его понимали и клиенты, и ChatGPT с Алисой AI. Выберите формат под вашу задачу.
             </p>
           </div>
 
@@ -235,41 +207,51 @@ export default function Home() {
             </Button>
           </div>
 
-          <div className="mt-16">
-            <h3 className="mx-auto max-w-3xl text-center text-2xl font-semibold tracking-tight sm:text-3xl">
-              Сайт с администрированием: каждый месяц видно, что он приносит
-            </h3>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-muted-foreground sm:text-base">
-              Я администрирую все проекты, потому что сайт должен приводить заявки, а не просто существовать. Первый год входит в стоимость, дальше — {support.price}.
-            </p>
-
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {[...supportCards, ...bonuses].map((c) => (
-                <div key={c.title} className="card rounded-xl border bg-background p-6">
-                  <span className="card-icon inline-flex size-10 items-center justify-center rounded-lg bg-brand-bg text-brand">
-                    <c.icon className="size-5" />
-                  </span>
-                  <p className="mt-4 font-semibold">{c.title}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
-                </div>
-              ))}
-            </div>
+          <div className="mt-8 text-center">
+            <Button asChild variant="outline">
+              <Link href="/services/">
+                Все услуги <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </Container>
       </Section>
 
-      {/* 4. Кейсы (полоса цифр + ALYMP + список проектов + добавочный блок записи на консультацию) */}
-      <Section id="cases" className="scroll-mt-14 border-t bg-card">
+      {/* 4. Отдельная секция про администрирование и 1-й год SEO/GEO/AEO в стоимости */}
+      <Section id="support" className="scroll-mt-14 border-t bg-card">
         <Container>
-          <div className="mb-12 grid grid-cols-2 gap-3 rounded-2xl border bg-background p-5 sm:grid-cols-4">
-            {PROOF_STATS.map((st) => (
-              <div key={st.label} className="text-center">
-                <p className="text-2xl font-semibold tracking-tight tabular-nums text-brand sm:text-3xl">{st.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{st.label}</p>
+          <div className="mx-auto max-w-3xl text-center">
+            <Eyebrow>Сопровождение и рост</Eyebrow>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Сайт с администрированием: каждый месяц видно, что он приносит
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Мы отказываемся от мертворождённых сайтов «для галочки» и работаем только с проектами, где сайт стабильно растит присутствие в интернете и с каждым месяцем приводит больше бесплатных заявок.
+            </p>
+            <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand-bg px-4 py-2.5 text-sm font-medium text-foreground">
+              <Sparkles className="size-4 shrink-0 text-brand" />
+              <span>Первый год администрирования и SEO / GEO / AEO-продвижения уже включён в стоимость проекта</span>
+              <span className="text-muted-foreground">· дальше — {support.price}</span>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {[...supportCards, ...bonuses].map((c) => (
+              <div key={c.title} className="card rounded-xl border bg-background p-6">
+                <span className="card-icon inline-flex size-10 items-center justify-center rounded-lg bg-brand-bg text-brand">
+                  <c.icon className="size-5" />
+                </span>
+                <p className="mt-4 font-semibold">{c.title}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
               </div>
             ))}
           </div>
+        </Container>
+      </Section>
 
+      {/* 5. Кейсы (ALYMP + список проектов + блок записи на консультацию) */}
+      <Section id="cases" className="scroll-mt-14 border-t">
+        <Container>
           <Eyebrow className="text-center">Кейсы</Eyebrow>
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Подробные разборы проектов за 2026</h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
@@ -293,8 +275,8 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 5. Последние статьи блога */}
-      <Section className="border-t">
+      {/* 6. Последние статьи блога */}
+      <Section className="border-t bg-card">
         <Container>
           <Eyebrow className="text-center">Блог</Eyebrow>
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Последние статьи</h2>

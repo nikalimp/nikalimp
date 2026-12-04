@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -88,7 +88,53 @@ function notifyTgReady() {
   }
 }
 
+class AccountErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-md space-y-4 py-16 text-center">
+          <h1 className="text-xl font-semibold">Не удалось открыть личный кабинет</h1>
+          <p className="text-sm text-muted-foreground">
+            Обновите страницу или вернитесь на главную. Если ошибка повторится — напишите нам в Telegram.
+          </p>
+          <div className="flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              Обновить
+            </button>
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center justify-center rounded-md border bg-background px-4 text-sm font-medium hover:bg-accent"
+            >
+              На главную
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function AccountApp() {
+  return (
+    <AccountErrorBoundary>
+      <AccountAppInner />
+    </AccountErrorBoundary>
+  );
+}
+
+function AccountAppInner() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [bot, setBot] = useState("nikalimpbot");
@@ -162,7 +208,11 @@ export function AccountApp() {
     setTab(next);
     setMobileNav(false);
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `#${next}`);
+      try {
+        window.history.replaceState(null, "", `#${next}`);
+      } catch {
+        // ignore in restricted WebViews / Private mode
+      }
     }
   }
 
@@ -204,10 +254,11 @@ export function AccountApp() {
         bot={bot}
         onLogin={(u) => {
           setUser(u);
-          accGet<{ projects: AccountProject[] }>("projects")
+          accGet<{ projects?: AccountProject[] }>("projects")
             .then((r) => {
-              setProjects(r.projects);
-              const firstId = r.projects[0]?.id ?? null;
+              const list = Array.isArray(r.projects) ? r.projects : [];
+              setProjects(list);
+              const firstId = list[0]?.id ?? null;
               setActiveProjectId(firstId);
               loadProjectData(firstId);
             })
@@ -284,7 +335,7 @@ export function AccountApp() {
           className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
-          Вернуться на сайт
+          Вернуться на сайт
         </Link>
         <button
           type="button"
@@ -345,7 +396,7 @@ export function AccountApp() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6">
           <div className="mx-auto max-w-5xl">
             {tab === "analytics" && (
               <AnalyticsTab
@@ -370,7 +421,7 @@ export function AccountApp() {
               />
             )}
           </div>
-        </main>
+        </div>
       </div>
     </div>
   );

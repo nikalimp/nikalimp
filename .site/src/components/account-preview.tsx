@@ -11,8 +11,8 @@ const SIDEBAR = [
 ];
 
 const KPIS = [
-  { label: "Клики · 28 дн", value: "2 310", delta: "+24%" },
-  { label: "Показы · 28 дн", value: "56 200", delta: "+19%" },
+  { label: "Клики · 28 дн", value: "2 310", delta: "+24%" },
+  { label: "Показы · 28 дн", value: "56 200", delta: "+19%" },
   { label: "Ср. позиция", value: "6.4", delta: "↑ 1.8" },
   { label: "Аудит сайта", value: "92 / 100", delta: "SEO + GEO" },
 ];
@@ -95,8 +95,8 @@ export function AccountPreview() {
             <div className="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
               <div className="rounded-xl border bg-background p-3.5">
                 <div className="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span className="font-medium text-foreground">Рост органики и переходов</span>
-                  <span>28 дней</span>
+                  <span className="font-medium text-foreground">Рост органики и переходов</span>
+                  <span>28 дней</span>
                 </div>
                 <svg viewBox="0 0 360 74" preserveAspectRatio="none" className="h-16 w-full" aria-hidden="true">
                   <path
@@ -118,7 +118,7 @@ export function AccountPreview() {
               <div className="space-y-2 rounded-xl border bg-background p-3.5">
                 <p className="text-[11px] font-medium text-foreground">Единый аудит сайта</p>
                 {[
-                  { label: "Техника и скорость", val: "96 / 100" },
+                  { label: "Техника и скорость", val: "96 / 100" },
                   { label: "SEO-индексация", val: "91 / 100" },
                   { label: "GEO (нейросети)", val: "89 / 100" },
                 ].map((row) => (
