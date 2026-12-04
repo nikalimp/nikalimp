@@ -5,7 +5,7 @@ import Link from "next/link";
 import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/pixelify-sans/700.css";
 import { officeFloors, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
-import { hackerCaught } from "@/lib/quest";
+import { hackerCaught, nextTrail, startQuest, type QuestState } from "@/lib/quest";
 import { useQuest } from "@/lib/use-quest";
 import { cn } from "@/lib/utils";
 import { useTypewriter } from "@/lib/use-typewriter";
@@ -21,9 +21,12 @@ type WalkDir = "left" | "right" | null;
 type AgentMotion = Record<string, { x: number; walk: WalkDir; dur?: number }>;
 
 /** Порядок диалогов: этажи снизу вверх (01 Стратегия → 02 Разработка → 03 Продвижение). */
-const CAST: { emp: OfficeEmployee; floor: OfficeFloor }[] = [...officeFloors]
-  .reverse()
+const ORDERED_FLOORS = [...officeFloors].reverse();
+const CAST = ORDERED_FLOORS
   .flatMap((floor) => floor.employees.map((emp) => ({ emp, floor })));
+const CAST_WITH_HACKER = ORDERED_FLOORS.flatMap((floor) =>
+  (floor.theme === "ops" ? [...floor.employees, hackerCaught] : floor.employees).map((emp) => ({ emp, floor })),
+);
 const WALKERS = officeFloors.flatMap((f) => f.employees);
 
 /* ---------- Палитра ---------- */
@@ -459,7 +462,7 @@ function RoofArt() {
           ))}
         </g>
       ))}
-      <text x={160} y={27} textAnchor="middle" textLength={142} lengthAdjust="spacingAndGlyphs" className="px-font" fontSize="26" fontWeight="700" fill="var(--brand)">
+      <text x={160} y={19} textAnchor="middle" textLength={110} lengthAdjust="spacingAndGlyphs" className="px-font" fontSize="19" fontWeight="700" fill="var(--brand)">
         NikAlimp
       </text>
       {/* Плита крыши */}
@@ -523,27 +526,42 @@ function SpeechBubble({
   emp,
   floor,
   index,
+  total,
+  quest,
   anchor,
   below,
   bubbleRef,
+  prevRef,
   nextRef,
-  onPrev,
-  onNext,
+  onStep,
   onClose,
 }: {
   emp: OfficeEmployee;
   floor: OfficeFloor | null;
   index: number;
+  total: number;
+  quest: QuestState | null;
   anchor: "left" | "center" | "right" | "side";
   below: boolean;
   bubbleRef: React.RefObject<HTMLDivElement | null>;
+  prevRef: React.RefObject<HTMLButtonElement | null>;
   nextRef: React.RefObject<HTMLButtonElement | null>;
-  onPrev: () => void;
-  onNext: () => void;
+  onStep: (direction: -1 | 1) => void;
   onClose: () => void;
 }) {
   const [typed, finish] = useTypewriter(emp.speech, true);
   const done = typed >= emp.speech.length;
+  const security = emp.id === "security-guard";
+  const trail = security && quest?.status === "active" ? nextTrail(quest.visited) : undefined;
+  const trailRef = useRef<HTMLAnchorElement>(null);
+  const startedHere = useRef(false);
+
+  useEffect(() => {
+    if (startedHere.current && trailRef.current) {
+      trailRef.current.focus();
+      startedHere.current = false;
+    }
+  }, [trail]);
 
   return (
     <div
@@ -582,23 +600,39 @@ function SpeechBubble({
       {emp.cta && (
         <a href={emp.cta.href} className="hq-btn mt-2.5">{emp.cta.label}</a>
       )}
-      <div className="mt-2">
-        <Link
-          href={`/agents/${emp.id}/`}
-          onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+      {security && !quest && (
+        <button
+          type="button"
+          className="hq-btn mt-2.5"
+          onClick={() => {
+            startedHere.current = true;
+            startQuest(window.location.pathname);
+          }}
         >
-          Подробнее →
-        </Link>
-      </div>
+          Искать Хакера
+        </button>
+      )}
+      {trail && <a ref={trailRef} href={trail.href} className="hq-btn mt-2.5">Свежий след: {trail.label}</a>}
+      {emp.id !== hackerCaught.id && (
+        <div className="mt-2">
+          <Link
+            href={`/agents/${emp.id}/`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+          >
+            Подробнее →
+          </Link>
+        </div>
+      )}
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/10 pt-2">
         <span className="font-mono text-[11px] px-faint">
-          {index + 1} / {CAST.length}
+          {index + 1} / {total}
         </span>
         <div className="flex items-center gap-2.5">
           <button
+            ref={prevRef}
             type="button"
-            onClick={(e) => { e.stopPropagation(); onPrev(); }}
+            onClick={(e) => { e.stopPropagation(); onStep(-1); }}
             className="px-next cursor-pointer text-xs font-semibold"
           >
             ← Назад
@@ -606,7 +640,7 @@ function SpeechBubble({
           <button
             ref={nextRef}
             type="button"
-            onClick={(e) => { e.stopPropagation(); onNext(); }}
+            onClick={(e) => { e.stopPropagation(); onStep(1); }}
             className="px-next cursor-pointer text-xs font-semibold"
           >
             Далее
@@ -687,12 +721,11 @@ export function OfficeBuilding({
   const controlled = activeId !== undefined;
   const selectedId = controlled ? activeId : internalId;
   const setSelectedId = useCallback(
-    (nextVal: string | ((cur: string) => string)) => {
-      const resolved = typeof nextVal === "function" ? nextVal(selectedId) : nextVal;
-      if (!controlled) setInternalId(resolved);
-      onSelect?.(resolved);
+    (id: string) => {
+      if (!controlled) setInternalId(id);
+      onSelect?.(id);
     },
-    [controlled, onSelect, selectedId],
+    [controlled, onSelect],
   );
   const [pillIndex, setPillIndex] = useState(0);
   const [below, setBelow] = useState(false);
@@ -702,22 +735,26 @@ export function OfficeBuilding({
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
+  const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef(false);
+  const focusDirection = useRef<-1 | 1 | null>(null);
   const greeted = useRef(false);
 
-  const selectedIndex = CAST.findIndex((c) => c.emp.id === selectedId);
-  const selected = selectedIndex >= 0 ? CAST[selectedIndex] : null;
+  const quest = useQuest();
+  const caught = quest?.status === "caught" || quest?.status === "done";
+  const cast = caught ? CAST_WITH_HACKER : CAST;
+  const selectedIndex = cast.findIndex((c) => c.emp.id === selectedId);
+  const selected = cast[selectedIndex];
 
   // Первый агент представляется, когда здание впервые попадает в экран
   useEffect(() => {
     const el = rootRef.current;
-    if (!el) return;
+    if (!el || greeted.current) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !greeted.current) {
           greeted.current = true;
-          setSelectedId((cur) => cur || CAST[0]?.emp.id || "");
+          if (!selectedId) setSelectedId(CAST[0].emp.id);
           io.disconnect();
         }
       },
@@ -725,7 +762,7 @@ export function OfficeBuilding({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [selectedId, setSelectedId]);
 
   // Escape или нажатие мимо бабла закрывают реплику
   useEffect(() => {
@@ -735,7 +772,7 @@ export function OfficeBuilding({
     // click, а не pointerdown: прокрутка пальцем не закрывает бабл
     const onClick = (e: MouseEvent) => {
       const t = e.target as Element | null;
-      if (!t || !rootRef.current?.contains(t) || t.closest(".px-bubble") || t.closest(".px-agent-btn")) return;
+      if (!t || !rootRef.current?.contains(t) || t.closest(".px-bubble, .px-agent-btn, [data-open-guard]")) return;
       setSelectedId("");
     };
     window.addEventListener("keydown", onKey);
@@ -744,7 +781,7 @@ export function OfficeBuilding({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
-  }, []);
+  }, [setSelectedId]);
 
   // Бабл открывается вниз, если сверху не хватает места
   useLayoutEffect(() => {
@@ -777,10 +814,10 @@ export function OfficeBuilding({
   }, [selectedId, below]);
 
   useEffect(() => {
-    if (focusNext.current && nextRef.current) {
-      nextRef.current.focus({ preventScroll: true });
-      focusNext.current = false;
-    }
+    if (focusDirection.current === null) return;
+    const target = focusDirection.current === -1 ? prevRef.current : nextRef.current;
+    target?.focus();
+    focusDirection.current = null;
   }, [selectedId]);
 
   // Короткие статусы над головами по очереди
@@ -820,21 +857,14 @@ export function OfficeBuilding({
     setMotion((p) => (p[selectedId]?.walk ? { ...p, [selectedId]: { ...p[selectedId], walk: null } } : p));
   }, [selectedId]);
 
-  const toggle = useCallback((id: string) => setSelectedId((cur) => (cur === id ? "" : id)), []);
-  const prev = useCallback(() => {
-    setSelectedId((cur) => {
-      const i = CAST.findIndex((c) => c.emp.id === cur);
-      return CAST[(i - 1 + CAST.length) % CAST.length].emp.id;
-    });
-  }, []);
-  const next = useCallback(() => {
-    focusNext.current = true;
-    setSelectedId((cur) => {
-      const i = CAST.findIndex((c) => c.emp.id === cur);
-      return CAST[(i + 1) % CAST.length].emp.id;
-    });
-  }, []);
-  const close = useCallback(() => setSelectedId(""), []);
+  const toggle = (id: string) => {
+    greeted.current = true;
+    setSelectedId(selectedId === id ? "" : id);
+  };
+  const step = (direction: -1 | 1) => {
+    focusDirection.current = direction;
+    setSelectedId(cast[(selectedIndex + direction + cast.length) % cast.length].emp.id);
+  };
 
   const pillOwner = WALKERS[pillIndex]?.id;
 
@@ -845,18 +875,17 @@ export function OfficeBuilding({
         emp={emp}
         floor={selected.floor}
         index={selectedIndex}
+        total={cast.length}
+        quest={quest}
         anchor={x < 34 ? "left" : x > 66 ? "right" : "center"}
         below={below}
         bubbleRef={bubbleRef}
+        prevRef={prevRef}
         nextRef={nextRef}
-        onPrev={prev}
-        onNext={next}
-        onClose={close}
+        onStep={step}
+        onClose={() => setSelectedId("")}
       />
     ) : null;
-
-  const quest = useQuest();
-  const caught = quest?.status === "caught" || quest?.status === "done";
 
   return (
     <div ref={rootRef} className={cn("px-scene relative", !fullBleed && "rounded-2xl border border-border", !compact && !fullBleed && "mt-10")}>
@@ -926,7 +955,11 @@ export function OfficeBuilding({
         ) : (
           <button
             type="button"
-            onClick={() => setSelectedId("security-guard")}
+            data-open-guard
+            onClick={() => {
+              greeted.current = true;
+              setSelectedId("security-guard");
+            }}
             className="cursor-pointer font-medium text-brand underline underline-offset-4 hover:opacity-80"
           >
             Кто-то сбежал с 1 этажа…

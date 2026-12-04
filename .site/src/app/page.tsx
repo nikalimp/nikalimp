@@ -17,6 +17,7 @@ import { getCaseStudies } from "@/lib/case-studies";
 import { formatDate, getPosts } from "@/lib/posts";
 import { cases, casesCount } from "@/lib/cases";
 import { offers, support } from "@/lib/offers";
+import { officeFloors } from "@/lib/office";
 import { processFaq } from "@/lib/process";
 import { faqSchema, graph } from "@/lib/schema";
 import { CaseStack } from "@/components/case-stack";
@@ -76,6 +77,7 @@ const NOT_FOR = [
 const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
 const posts = getPosts().slice(0, 3);
+const agentCount = officeFloors.reduce((count, floor) => count + floor.employees.length, 0);
 
 export default function Home() {
   return (
@@ -133,7 +135,7 @@ export default function Home() {
             <Eyebrow>Архитектура студии</Eyebrow>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">ИИ-агенты команды NikAlimp</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              15 специализированных ИИ-агентов, которые ведут сайты от брифа и дизайн-системы до GEO-замеров, контент-завода и мониторинга 24/7. У каждого — своя зона ответственности и набор подключённых плагинов.
+              {agentCount} специализированных ИИ-агентов, которые ведут сайты от брифа и дизайн-системы до GEO-замеров, контент-завода и мониторинга 24/7. У каждого — своя зона ответственности и набор подключённых плагинов.
             </p>
           </div>
         </Container>
