@@ -159,6 +159,10 @@
   "seo-ne-umerlo": {
    "tg": "off",
    "max": "off"
+  },
+  "website-speed-checklist": {
+   "tg": "off",
+   "max": "off"
   }
  }
 }
