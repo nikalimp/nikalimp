@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadMagnet } from "@/components/lead-magnet";
+import { InlineAuditStrip } from "@/components/inline-audit-strip";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowUpRight } from "lucide-react";
@@ -103,6 +104,11 @@ export default async function StartupPage({ params }: { params: Promise<{ slug: 
           <article className="prose-site mt-10">
             <Markdown remarkPlugins={[remarkGfm]}>{pg.body}</Markdown>
           </article>
+          <InlineAuditStrip
+            title="Развиваете свой продукт? Проверьте сайт на SEO и GEO"
+            text="Бесплатный аудит в личном кабинете за 10 секунд: техника, индексация и видимость для ChatGPT и Алисы AI."
+            className="mt-8"
+          />
           <LeadMagnet kind="founder" name={it.n} url={it.w} className="mt-10" />
         </Container>
         {similar.length > 0 && (

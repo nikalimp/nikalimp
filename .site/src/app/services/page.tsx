@@ -20,6 +20,7 @@ const whom: Record<string, string> = {
   "web-service-development": "Продуктам и командам: кабинет, админка, дашборды",
   "ai-agents": "Бизнесу с потоком заявок и ручными отчётами",
   "telegram-bots": "Тем, чьи клиенты уже в Telegram: запись, заказы, оплата",
+  "website-support": "Владельцам сайтов: мониторинг, отчёты и правки без программиста в штате",
 };
 
 const hubFaq = [
@@ -57,7 +58,7 @@ export default function Services() {
       <Section className="pt-12">
         <Container>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl text-center mx-auto max-w-3xl text-balance">Услуги</h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground text-center mx-auto">Шесть услуг, которые делаю сам и под ключ: сайт о вас, сайт о вашем бизнесе, блог, который ведётся без вас, веб-сервис, ИИ-агенты и Telegram-боты с Mini Apps.</p>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground text-center mx-auto">Семь услуг под ключ: личный и корпоративный сайт, контент-завод, веб-сервис, ИИ-агенты, Telegram-боты с Mini Apps и поддержка сайтов.</p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {services.map((s) => <ServiceCard key={s.slug} s={s} />)}
           </div>

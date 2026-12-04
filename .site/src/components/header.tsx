@@ -105,7 +105,7 @@ function MobileMenu() {
         </ul>
         <div className="mt-5 flex flex-col gap-2">
           <Button asChild size="lg" variant="secondary"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
-          <Button asChild size="lg"><a href={site.booking} target="_blank" rel="noopener">Записаться на консультацию</a></Button>
+          <Button asChild size="lg"><a href={site.booking} target="_blank" rel="noopener">Получить план сайта (30 мин)</a></Button>
           <Button asChild size="lg" variant="outline"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
         </div>
       </div>

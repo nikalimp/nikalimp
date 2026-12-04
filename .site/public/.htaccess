@@ -60,7 +60,7 @@ RedirectMatch 301 ^/uslugi/lending/?$ https://nikalimp.ru/services/personal-webs
 RedirectMatch 301 ^/uslugi/korporativnyj-sajt/?$ https://nikalimp.ru/services/corporate-website/
 RedirectMatch 301 ^/uslugi/razrabotka-veb-servisa/?$ https://nikalimp.ru/services/web-service-development/
 RedirectMatch 301 ^/uslugi/admin-panel-i-dashboard/?$ https://nikalimp.ru/services/web-service-development/
-RedirectMatch 301 ^/uslugi/administrirovanie-sajtov/?$ https://nikalimp.ru/services/corporate-website/
+RedirectMatch 301 ^/uslugi/administrirovanie-sajtov/?$ https://nikalimp.ru/services/website-support/
 RedirectMatch 301 ^/produkty/?$ https://nikalimp.ru/products/
 RedirectMatch 301 ^/etapy-raboty/?$ https://nikalimp.ru/process/
 RedirectMatch 301 ^/kontakty/?$ https://nikalimp.ru/contacts/
@@ -142,7 +142,6 @@ RedirectMatch 301 ^/services/expert-articles/?$ https://nikalimp.ru/services/con
 RedirectMatch 301 ^/services/influencer-marketing/?$ https://nikalimp.ru/services/content-factory/
 RedirectMatch 301 ^/services/landing-page/?$ https://nikalimp.ru/services/personal-website/
 RedirectMatch 301 ^/services/admin-panel-dashboard/?$ https://nikalimp.ru/services/web-service-development/
-RedirectMatch 301 ^/services/website-support/?$ https://nikalimp.ru/services/corporate-website/
 RedirectMatch 301 ^/process/?$ https://nikalimp.ru/services/#process
 
 # 7.11.2026: старая страница Tilda, 57 показов в Google за октябрь

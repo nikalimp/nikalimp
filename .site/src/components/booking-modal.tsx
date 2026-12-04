@@ -352,7 +352,7 @@ export function ConsultationModal({
 
                 <Button type="submit" className="w-full" disabled={busy}>
                   {busy ? <Loader2 className="size-4 animate-spin" /> : <Calendar className="size-4" />}
-                  Забронировать консультацию
+                  Забронировать разбор
                 </Button>
               </form>
             )}
@@ -377,12 +377,12 @@ export function ConsultationBanner() {
               Разберём ваш сайт и точки роста в нейросетях
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажу слабые места сайта и план работ.
+              Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажем слабые места сайта, план работ и смету.
             </p>
           </div>
           <Button type="button" size="lg" className="shrink-0" onClick={() => setOpen(true)}>
             <Calendar className="size-4" />
-            Выбрать время в календаре
+            Получить план и смету за 30 мин
           </Button>
         </div>
       </div>

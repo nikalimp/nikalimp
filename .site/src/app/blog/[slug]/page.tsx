@@ -8,6 +8,7 @@ import { formatDate, getPost, getPosts } from "@/lib/posts";
 import { site } from "@/lib/site";
 import { Container, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
+import { InlineAuditStrip } from "@/components/inline-audit-strip";
 import { offerForPost } from "@/lib/lead-offers";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, graph, orgId, personId } from "@/lib/schema";
@@ -57,6 +58,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <article className="prose-site mt-10">
             <Markdown remarkPlugins={[remarkGfm]}>{linkTerms(p.body)}</Markdown>
           </article>
+          <InlineAuditStrip className="mt-10" />
         </Container>
       </Section>
       <Cta offer={offerForPost(p.slug)} />

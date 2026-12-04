@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadMagnet } from "@/components/lead-magnet";
+import { InlineAuditStrip } from "@/components/inline-audit-strip";
 import { magnetFor } from "@/lib/lead-magnets";
 import { termCollections } from "@/lib/collections";
 import Markdown from "react-markdown";
@@ -55,6 +56,7 @@ export default async function TermPage({ params }: { params: Promise<{ slug: str
           <article className="prose-site mt-8">
             <Markdown remarkPlugins={[remarkGfm]}>{linkTerms(t.body, { exclude: t.slug, max: 5 })}</Markdown>
           </article>
+          <InlineAuditStrip className="mt-8" />
           {tool && (
             <Link href={`/tools/${tool.slug}/`} className="mt-8 flex items-center justify-between gap-4 rounded-xl border p-5 hover:bg-accent">
               <span><span className="block font-semibold">{tool.name}: обзор, тарифы и аналоги</span><span className="mt-1 block text-sm text-muted-foreground">Цены, работа из России, плюсы и минусы — в каталоге инструментов</span></span>
