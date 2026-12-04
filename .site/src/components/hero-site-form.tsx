@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +8,7 @@ type HeroSiteFormProps = {
   buttonLabel?: string;
   placeholder?: string;
   animated?: boolean;
-  hint?: string;
+  compact?: boolean;
 };
 
 export function HeroSiteForm({
@@ -16,9 +16,9 @@ export function HeroSiteForm({
   buttonLabel = "Проверить сайт",
   placeholder = "nikalimp.ru",
   animated = true,
-  hint,
+  compact = false,
 }: HeroSiteFormProps) {
-  const hintId = useId();
+  const inputId = useId();
 
   return (
     <form
@@ -27,10 +27,16 @@ export function HeroSiteForm({
       className={cn(animated && "hero-in", "mt-7 w-full max-w-lg text-left", className)}
       style={animated ? { animationDelay: "360ms" } : undefined}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-medium">
-          Адрес сайта
+      <div className={compact
+        ? "flex items-center gap-2 rounded-full border bg-background p-1.5 pl-4 shadow-sm focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30"
+        : "flex flex-col gap-4 sm:flex-row sm:items-end"}>
+        <div className={cn("min-w-0 flex-1", compact && "flex items-center gap-2")}>
+          {compact && <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+          <label htmlFor={inputId} className={compact ? "sr-only" : "mb-1.5 block text-sm font-medium"}>
+            {compact ? "Адрес вашего сайта" : "Адрес сайта"}
+          </label>
           <input
+            id={inputId}
             type="text"
             name="site"
             inputMode="url"
@@ -39,16 +45,19 @@ export function HeroSiteForm({
             spellCheck={false}
             required
             pattern={".*\\S.*"}
-            aria-describedby={hint ? hintId : undefined}
             placeholder={placeholder}
-            className="h-11 min-w-0 rounded-lg border bg-background px-3 text-base font-normal shadow-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className={cn(
+              "min-w-0 placeholder:text-muted-foreground",
+              compact
+                ? "h-9 w-full flex-1 bg-transparent text-sm outline-none"
+                : "h-11 w-full rounded-lg border bg-background px-3 text-base shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+            )}
           />
-        </label>
-        <Button type="submit" aria-describedby={hint ? hintId : undefined} className="h-11 shrink-0 rounded-lg px-4">
+        </div>
+        <Button type="submit" className={compact ? "h-9 shrink-0 rounded-full px-3.5 text-sm sm:px-5" : "h-11 shrink-0 rounded-lg px-4"}>
           {buttonLabel} <ArrowRight className="size-4" aria-hidden="true" />
         </Button>
       </div>
-      {hint && <p id={hintId} className="mt-3 text-sm leading-relaxed text-muted-foreground">{hint}</p>}
     </form>
   );
 }

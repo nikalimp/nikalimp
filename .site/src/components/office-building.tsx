@@ -459,19 +459,7 @@ function RoofArt() {
           ))}
         </g>
       ))}
-      {/* Вывеска */}
-      <rect x={128} y={24} width="2" height="8" fill={C.metal} />
-      <rect x={190} y={24} width="2" height="8" fill={C.metal} />
-      <rect x={106} y={2} width="108" height="23" fill={C.blue} />
-      <rect x={108} y={4} width="104" height="19" fill="#f2f6fd" />
-      <rect x={108} y={4} width="104" height="1" fill={C.white} />
-      {/* Пиксельный значок */}
-      <rect x={115} y={7} width="12" height="13" fill={C.blue} />
-      <rect x={117} y={11} width="8" height="7" fill="#f2f6fd" />
-      <rect x={118} y={13} width="2" height="2" fill={C.blue} />
-      <rect x={122} y={13} width="2" height="2" fill={C.blue} />
-      <rect x={119} y={16} width="4" height="1" fill={C.blue} />
-      <text x={133} y={18} className="px-font" fontSize="12" fontWeight="700" fill={C.blue}>
+      <text x={160} y={27} textAnchor="middle" textLength={142} lengthAdjust="spacingAndGlyphs" className="px-font" fontSize="26" fontWeight="700" fill="var(--brand)">
         NikAlimp
       </text>
       {/* Плита крыши */}
