@@ -163,7 +163,7 @@ if ($a === 'book') {
     bk_out(409, array('error' => 'Это время только что заняли — выберите другой слот'));
   }
 
-  // Записываем в общий leads.jsonl (вкладка «Заявки» NikitOS) и шлём в Telegram
+  // Записываем в общий leads.jsonl (вкладка «Заявки» NikitOS)
   $task = "Онлайн-консультация: {$date} в {$slot} МСК" . ($topic !== '' ? ". Задача: {$topic}" : '');
   $lead = array(
     'time' => date('c'), 'name' => $name, 'contact' => $contact, 'site' => '',
@@ -171,19 +171,6 @@ if ($a === 'book') {
   );
   @mkdir(LEADS_DIR, 0700, true);
   @file_put_contents(LEADS_DIR . '/leads.jsonl', json_encode($lead, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
-
-  $text = "Новая запись на консультацию (nikalimp.ru)\nДата: {$date} в {$slot} МСК\n\nИмя: {$name}\nКонтакт: {$contact}\n"
-    . ($topic !== '' ? "Задача: {$topic}\n" : '');
-  $cfgFile = LEADS_DIR . '/config.php';
-  if (is_file($cfgFile) && function_exists('curl_init')) {
-    $lcfg = include $cfgFile;
-    if (is_array($lcfg) && !empty($lcfg['bot_token']) && !empty($lcfg['chat_id'])) {
-      $ch = curl_init('https://api.telegram.org/bot' . $lcfg['bot_token'] . '/sendMessage');
-      curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
-        CURLOPT_POSTFIELDS => array('chat_id' => $lcfg['chat_id'], 'text' => $text, 'disable_web_page_preview' => 'true')));
-      curl_exec($ch);
-    }
-  }
 
   bk_out(200, array('ok' => true, 'booking' => array('date' => $date, 'slot' => $slot, 'name' => $name, 'contact' => $contact)));
 }

@@ -2,9 +2,7 @@
 @ini_set('display_errors', '0');
 // Заявки с формы LeadForm (src/components/lead-form.tsx), 18.11.2026.
 // 1) копия каждой заявки — в /var/www/u3672757/data/leads/leads.jsonl (вне папки сайта: rsync --delete её не трогает);
-// 2) сообщение в Telegram, если есть конфиг /var/www/u3672757/data/leads/config.php:
-//      <?php return array('bot_token' => '123:ABC', 'chat_id' => '123456');
-// 3) письмо на почту из $MAIL_TO — работает и без конфига.
+// 2) письмо на почту из $MAIL_TO.
 // JSON-запрос (fetch) → JSON-ответ; обычный POST без JavaScript → редирект обратно на страницу с ?lead=sent.
 // Совместимо с PHP 5.4+.
 
@@ -79,22 +77,8 @@ $text = "Заявка с nikalimp.ru\n"
   . ($lead['site'] !== '' ? "Сайт: {$lead['site']}\n" : '')
   . ($lead['task'] !== '' ? "Задача: {$lead['task']}\n" : '');
 
-$sent = false;
-$cfgFile = $DIR . '/config.php';
-if (is_file($cfgFile)) {
-  $cfg = include $cfgFile;
-  if (is_array($cfg) && !empty($cfg['bot_token']) && !empty($cfg['chat_id']) && function_exists('curl_init')) {
-    $ch = curl_init('https://api.telegram.org/bot' . $cfg['bot_token'] . '/sendMessage');
-    curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
-      CURLOPT_POSTFIELDS => array('chat_id' => $cfg['chat_id'], 'text' => $text, 'disable_web_page_preview' => 'true')));
-    $res = json_decode((string)curl_exec($ch), true);
-    curl_close($ch);
-    $sent = is_array($res) && !empty($res['ok']);
-  }
-}
-
 $subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта: ' . $lead['name']) . '?=';
 $mailed = @mail($MAIL_TO, $subject, $text, "From: nikalimp.ru <noreply@nikalimp.ru>\r\nContent-Type: text/plain; charset=utf-8\r\n");
 
-if (!$saved && !$sent && !$mailed) finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
+if (!$saved && !$mailed) finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
 finish(200, array('ok' => true), $isJson);
