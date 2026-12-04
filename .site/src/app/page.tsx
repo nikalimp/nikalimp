@@ -29,6 +29,7 @@ import { LogoMarquee } from "@/components/logo-marquee";
 import { AccountPreview } from "@/components/account-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
 import { OfficeBuilding } from "@/components/office-building";
+import { PositioningSection } from "@/components/positioning-section";
 import { ConsultationBanner } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
@@ -49,8 +50,8 @@ const featureIcons = {
 const faq = [
   { q: "Сколько стоит личный сайт?", a: `${offers.personal.price}: эксклюзивный дизайн, упаковка продуктов и услуг, парсер заявок в Telegram и QR-визитка. Первый год администрирования входит в стоимость.` },
   { q: "Что входит в корпоративный сайт?", a: `${offers.corporate.price}: сайт с админ-панелью и личным кабинетом, контент-завод — блог, который пишется и публикуется по плану, — и публикации о компании во внешних ресурсах. Личный и корпоративный сайт вместе — ${offers.bundle.price}.` },
-  { q: "Можно не показывать проект в портфолио?", a: "Можно. Я собираю портфолио и делюсь кейсами, чтобы продвигаться самому, поэтому режим инкогнито стоит ×2 к цене проекта." },
-  { q: "Что будет после запуска?", a: `Я администрирую все проекты: ежемесячные отчёты, новые инструменты и 2 бесплатные итерации правок в год. Первый год входит в стоимость, дальше — ${support.price}.` },
+  { q: "Можно не показывать проект в портфолио?", a: "Можно. Мы собираем портфолио и делимся кейсами, чтобы показывать живые результаты, поэтому режим инкогнито стоит ×2 к цене проекта." },
+  { q: "Что будет после запуска?", a: `Мы администрируем все проекты: ежемесячные отчёты, новые инструменты и 2 бесплатные итерации правок в год. Первый год входит в стоимость, дальше — ${support.price}.` },
   { q: "Что такое GEO-продвижение?", a: "GEO (Generative Engine Optimization) — оптимизация сайта, контента и внешних упоминаний, чтобы нейросети вроде ChatGPT, Алисы AI, GigaChat и Perplexity упоминали и рекомендовали вас в своих ответах." },
   { q: "Какие нейросети важны в России?", a: "В первую очередь Алиса AI и нейропоиск Яндекса — они опираются на индекс Яндекса. Дальше GigaChat и DeepSeek, а для B2B и IT-аудитории — ChatGPT, Perplexity, Gemini и Claude." },
   { q: "Сколько ждать результат в нейросетях?", a: "Первые сигналы обычно появляются через 1⁠–⁠3 месяца, устойчивое присутствие в ответах — через 3⁠–⁠6 месяцев. Результат измеряем каждый месяц по пулу запросов." },
@@ -63,15 +64,29 @@ const eyebrowTips = [
 ];
 
 const supportCards = [
-  { icon: BarChart3, title: "Ежемесячные отчёты", text: "Посещаемость, заявки, позиции в поиске и упоминания в нейросетях. Видно, сколько сайт приносит." },
-  { icon: Sparkles, title: "Внедрение новых инструментов", text: "Появился полезный сервис или формат — подключаю его к вашему сайту, пока конкуренты присматриваются." },
+  { icon: BarChart3, title: "Ежемесячные отчёты", text: "Посещаемость, заявки, позиции в поиске и упоминания в нейросетях. Каждый месяц видно, сколько сайт приносит." },
+  { icon: Sparkles, title: "Внедрение новых инструментов", text: "Появился полезный сервис или формат — подключаем его к вашему сайту, пока конкуренты присматриваются." },
   { icon: PencilRuler, title: "2 бесплатные итерации правок в год", text: "Обновить тексты, цены, фото или блоки — без отдельной сметы." },
 ];
 
 const bonuses = [
-  { icon: Handshake, title: "Нетворкинг", text: "Я знаю многих хороших людей и со всеми поддерживаю связь. Порекомендую подрядчиков, партнёров и клиентов — и отвечаю за каждую рекомендацию." },
-  { icon: UserRoundSearch, title: "Знакомство с собой", text: "Всё начинается с распаковки. Я люблю психологию, поэтому вместе мы выявим сильные стороны вашей личности или бизнеса." },
-  { icon: Palette, title: "Единый стиль", text: "Все проекты, созданные в партнёрстве, выполнены в одном стиле и с вниманием к деталям: сайт, визитка, соцсети." },
+  { icon: Handshake, title: "Нетворкинг", text: "У нас сильная сеть проверенных подрядчиков, партнёров и клиентов — рекомендуем нужных людей и отвечаем за каждую рекомендацию." },
+  { icon: UserRoundSearch, title: "Распаковка смыслов", text: "Всё начинается с глубокого интервью: вместе выявляем сильные стороны вашей личности или бизнеса и переводим их в оффер." },
+  { icon: Palette, title: "Единый стиль", text: "Все точки контакта выполнены в одном стиле и с вниманием к деталям: сайт, QR-визитка, личный кабинет и соцсети." },
+];
+
+const GROWTH_TIMELINE = [
+  { period: "1 месяц", title: "Фундамент и индексация", text: "Запуск AI-Ready сайта, подключение Вебмастера, Search Console, Метрики и первых страниц под спрос." },
+  { period: "2⁠–⁠3 месяц", title: "Первые сигналы в ИИ", text: "Сайт индексируется, появляются первые упоминания по брендовым и узким коммерческим запросам." },
+  { period: "4⁠–⁠6 месяц", title: "Рост доли и заявок", text: "Регулярный контент-завод и внешние упоминания выводят бизнес в ответы нейросетей и топ поиска." },
+  { period: "6+ месяцев", title: "Накопительный эффект", text: "Каждая новая статья и кейс усиливают домен: стоимость заявки падает, а органика растёт без рекламы." },
+];
+
+const NOT_FOR = [
+  "Нужны заявки «завтра» — для мгновенного теста лучше контекстная реклама, органика и GEO работают вдолгую",
+  "Сайт нужен «для галочки» без обновлений, кейсов и развития после запуска",
+  "Нужна «гарантия первого места» в ChatGPT или Яндексе — мы гарантируем объём работ и качество кода, а не алгоритмы третьих сторон",
+  "Нет одного часа в месяц, чтобы согласовать факты для статей и кейсов",
 ];
 
 const caseStudies = getCaseStudies();
@@ -126,6 +141,9 @@ export default function Home() {
 
         <LogoMarquee />
       </Section>
+
+      {/* 1.5. Новая секция позиционирования: Обычный vs AI-Ready + ответы ИИ До/После */}
+      <PositioningSection />
 
       {/* 2. Интерактивное здание с архитектурой ИИ-агентов во всю ширину секции */}
       <section id="office" aria-label="Архитектура студии NikAlimp" className="px-sky relative scroll-mt-14 overflow-hidden border-y">
@@ -202,7 +220,7 @@ export default function Home() {
             </div>
             <Button asChild size="lg" className="h-auto min-h-11 shrink-0 whitespace-normal py-2.5">
               <a href="#lead">
-                Обсудить проект <ArrowRight />
+                Получить план сайта и смету <ArrowRight />
               </a>
             </Button>
           </div>
@@ -245,6 +263,36 @@ export default function Home() {
                 <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
               </div>
             ))}
+          </div>
+
+          {/* Что вы увидите по месяцам + Кому не подойдёт (best practice GAEO / Carambola) */}
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+            <div className="rounded-2xl border bg-background p-6 lg:col-span-7">
+              <p className="font-mono text-xs uppercase tracking-wider text-brand">Динамика результата</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">Что вы увидите по месяцам</h3>
+              <ol className="mt-5 grid gap-4 sm:grid-cols-2">
+                {GROWTH_TIMELINE.map((st) => (
+                  <li key={st.period} className="rounded-xl border bg-card p-4">
+                    <p className="font-mono text-xs font-semibold text-brand">{st.period}</p>
+                    <p className="mt-1 font-medium">{st.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{st.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="rounded-2xl border bg-background p-6 lg:col-span-5">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Честный фильтр</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">Кому мы не подойдём</h3>
+              <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
+                {NOT_FOR.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Container>
       </Section>

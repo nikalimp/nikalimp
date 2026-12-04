@@ -47,8 +47,21 @@ export function CaseStack({ cases }: { cases: CaseStudy[] }) {
         {cases.map((c, i) => (
           <li key={c.slug} hidden={!all && i >= VISIBLE} className="md:sticky" style={{ top: `calc(5rem + ${Math.min(i, VISIBLE) * 1.25}rem)` }}>
             <article className="case-stack-card grid overflow-hidden rounded-2xl border bg-background shadow-[0_-8px_30px_-12px_rgb(0_0_0/0.18)] md:grid-cols-2">
-              <Link href={`/cases/${c.slug}/`} tabIndex={-1} aria-hidden="true" className="block overflow-hidden border-b md:border-b-0 md:border-r">
+              <Link href={`/cases/${c.slug}/`} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden border-b md:border-b-0 md:border-r">
                 {c.cover && <img src={c.cover} alt="" width={1600} height={1000} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10] h-full w-full object-cover object-left-top" />}
+                {c.metrics.length > 0 && (
+                  <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 sm:left-4 sm:top-4">
+                    {c.metrics.slice(0, 2).map((m) => (
+                      <span
+                        key={m.label}
+                        className="inline-flex items-baseline gap-1.5 rounded-full border border-white/20 bg-zinc-950/80 px-3 py-1 text-xs text-white shadow-sm backdrop-blur-sm"
+                      >
+                        <strong className="font-semibold tabular-nums">{m.value}</strong>
+                        <span className="max-w-[140px] truncate text-white/80">{m.label}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </Link>
               <div className="flex flex-col p-6 sm:p-8">
                 <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{c.type} · {c.status === "Запущен" ? c.year : c.status}</p>

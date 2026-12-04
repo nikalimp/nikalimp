@@ -17,6 +17,7 @@ import { toolCollections } from "@/lib/collections";
 import { site } from "@/lib/site";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
+import { InlineAuditStrip } from "@/components/inline-audit-strip";
 import { offerForCategory } from "@/lib/lead-offers";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
@@ -265,6 +266,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               </div>
             </div>
           )}
+
+          <InlineAuditStrip className="mt-10" />
 
           {/* 16. Призыв к услуге по теме */}
           <div className="mt-12 flex flex-col gap-4 rounded-xl border border-brand/40 bg-brand-bg p-5 sm:flex-row sm:items-center">
