@@ -28,9 +28,11 @@ import {
   avatarUrl,
   displayName,
   initials,
+  normalizeAccountSnapshot,
   type AccessInfo,
   type AccountProject,
   type AccountSnapshot,
+  type AccountSnapshotResponse,
   type AccountTab,
   type AccountUser,
   type OnboardingData,
@@ -148,11 +150,11 @@ function AccountAppInner() {
 
   async function loadProjectData(projectId: number | null) {
     try {
-      const res = await accGet<{ snapshot: AccountSnapshot | null; roadmap?: Record<string, boolean> }>(
+      const res = await accGet<{ snapshot: AccountSnapshotResponse | null; roadmap?: Record<string, boolean> }>(
         "data",
         projectId ? { project_id: projectId } : undefined,
       );
-      setSnapshot(res.snapshot);
+      setSnapshot(normalizeAccountSnapshot(res.snapshot));
       setRoadmap(res.roadmap ?? {});
     } catch {
       setSnapshot(null);

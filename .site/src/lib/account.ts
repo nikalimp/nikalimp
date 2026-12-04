@@ -111,6 +111,35 @@ export type AccountSnapshot = {
   activity?: ActivityItem[];
 };
 
+type SnapshotQuery = Omit<NonNullable<SeoSource["queries"]>[number], "query"> & {
+  query?: string;
+  text?: string;
+};
+
+type SnapshotSource = Omit<SeoSource, "queries"> & {
+  series?: SeoSource["daily"];
+  queries?: SnapshotQuery[];
+};
+
+export type AccountSnapshotResponse = Omit<AccountSnapshot, "analytics"> & {
+  analytics?: (Omit<SeoReport, "sources"> & { sources: SnapshotSource[] }) | null;
+};
+
+export function normalizeAccountSnapshot(snapshot: AccountSnapshotResponse | null): AccountSnapshot | null {
+  if (!snapshot) return null;
+  const { analytics, ...content } = snapshot;
+  if (!analytics || !Array.isArray(analytics.sources)) return { ...content, analytics: null };
+  const sources = analytics.sources.map(({ series, queries, ...source }) => ({
+    ...source,
+    daily: source.daily ?? series,
+    queries: queries?.flatMap(({ query, text, ...metrics }) => {
+      const label = query?.trim() || text?.trim();
+      return label ? [{ ...metrics, query: label }] : [];
+    }),
+  }));
+  return { ...content, analytics: { ...analytics, sources } };
+}
+
 export type AuditRecord = {
   id: number;
   project_id?: number;
