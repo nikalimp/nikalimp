@@ -1,8 +1,5 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Globe } from "lucide-react";
+import { useId } from "react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,43 +8,47 @@ type HeroSiteFormProps = {
   buttonLabel?: string;
   placeholder?: string;
   animated?: boolean;
+  hint?: string;
 };
 
 export function HeroSiteForm({
   className,
-  buttonLabel = "Получить аудит",
+  buttonLabel = "Проверить сайт",
   placeholder = "nikalimp.ru",
   animated = true,
+  hint,
 }: HeroSiteFormProps) {
-  const [site, setSite] = useState("");
-  const router = useRouter();
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const clean = site.trim();
-    router.push(clean ? `/account/?site=${encodeURIComponent(clean)}` : "/account/");
-  }
+  const hintId = useId();
 
   return (
     <form
-      onSubmit={submit}
-      className={cn(animated && "hero-in", "mt-7 w-full max-w-lg", className)}
+      action="/account/#audit"
+      method="get"
+      className={cn(animated && "hero-in", "mt-7 w-full max-w-lg text-left", className)}
       style={animated ? { animationDelay: "360ms" } : undefined}
     >
-      <div className="flex items-center gap-2 rounded-full border bg-background p-1.5 pl-4 shadow-sm transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30">
-        <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <input
-          type="text"
-          placeholder={placeholder}
-          value={site}
-          onChange={(e) => setSite(e.target.value)}
-          aria-label="Адрес вашего сайта"
-          className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-        />
-        <Button type="submit" className="h-9 shrink-0 rounded-full px-3.5 text-sm sm:px-5">
-          {buttonLabel} <ArrowRight className="size-4" />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-medium">
+          Адрес сайта
+          <input
+            type="text"
+            name="site"
+            inputMode="url"
+            autoComplete="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            pattern={".*\\S.*"}
+            aria-describedby={hint ? hintId : undefined}
+            placeholder={placeholder}
+            className="h-11 min-w-0 rounded-lg border bg-background px-3 text-base font-normal shadow-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          />
+        </label>
+        <Button type="submit" aria-describedby={hint ? hintId : undefined} className="h-11 shrink-0 rounded-lg px-4">
+          {buttonLabel} <ArrowRight className="size-4" aria-hidden="true" />
         </Button>
       </div>
+      {hint && <p id={hintId} className="mt-3 text-sm leading-relaxed text-muted-foreground">{hint}</p>}
     </form>
   );
 }

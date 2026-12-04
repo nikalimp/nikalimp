@@ -30,19 +30,22 @@ const SITE_FEATURES = [
 
 export function OnboardingView({
   user,
+  requestedSite,
   onDone,
 }: {
   user: AccountUser;
+  requestedSite: string;
   onDone: (data: OnboardingData, projects?: AccountProject[]) => void;
 }) {
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(requestedSite ? 2 : 1);
   const [goal, setGoal] = useState<"audit" | "site">("audit");
 
   // Поля ветки «Получить аудит»
-  const [siteUrl, setSiteUrl] = useState("");
+  const [siteUrl, setSiteUrl] = useState(requestedSite);
   const [target, setTarget] = useState(AUDIT_TARGETS[0]);
 
   useEffect(() => {
+    if (requestedSite) return;
     try {
       const pending = sessionStorage.getItem("nk_pending_site");
       if (pending) {
@@ -51,7 +54,7 @@ export function OnboardingView({
         setStep(2);
       }
     } catch {}
-  }, []);
+  }, [requestedSite]);
 
   // Поля ветки «Создать сайт»
   const [sphere, setSphere] = useState("");

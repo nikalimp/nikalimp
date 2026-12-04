@@ -10,12 +10,14 @@ export function ProjectSwitcher({
   projects,
   activeId,
   limit = 2,
+  suggestedUrl,
   onSelect,
   onProjectsChange,
 }: {
   projects: AccountProject[];
   activeId: number | null;
   limit?: number;
+  suggestedUrl?: string;
   onSelect: (id: number) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
 }) {
@@ -174,7 +176,10 @@ export function ProjectSwitcher({
             ) : (
               <button
                 type="button"
-                onClick={() => setAdding(true)}
+                onClick={() => {
+                  setUrl((value) => value || suggestedUrl || "");
+                  setAdding(true);
+                }}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-brand transition-colors hover:bg-brand-bg/60"
               >
                 <Plus className="size-3.5" />
