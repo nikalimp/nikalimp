@@ -51,7 +51,7 @@ export function RegruBanner({ variant = "domain" }: { variant?: "domain" | "host
         </li>
         <li className="inline-flex items-center gap-1.5">
           <Server className="size-3.5 text-brand" />
-          Оплата картами РФ и по счёту для юрлиц
+          Оплата картами РФ и по счёту для юрлиц
         </li>
       </ul>
 

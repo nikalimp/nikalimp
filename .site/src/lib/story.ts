@@ -9,6 +9,7 @@ export type StoryStep = {
   title: string;
   img: string;
   imgAlt: string;
+  imgFit?: "cover" | "contain";
   countries?: string[];
   tags?: StoryTag[];
   text: string;
@@ -80,10 +81,11 @@ export const story: StoryStep[] = [
   {
     years: "2026",
     title: "AI-Ready сайты, GEO и система NikitOS",
-    img: "/avatar.webp",
-    imgAlt: "Никита Алимпиев в 2026 году",
+    img: "/story/2026-nikitos.jpg",
+    imgAlt: "Никита Алимпиев в 2026 году",
+    imgFit: "contain",
     countries: ["🇦🇲 Армения", "🇨🇳 Китай"],
-    text: "Собрал собственную систему из 14 ИИ-агентов для разработки, контента и продвижения сайтов в ответах нейросетей. Запустил линейку клиентских и собственных AI-native проектов (ALYMP, Chinana, личный кабинет nikalimp.ru) и партнёрскую сеть специалистов.",
+    text: "Собрал собственную систему из 15 ИИ-агентов для разработки, контента и продвижения сайтов в ответах нейросетей. Запустил линейку клиентских и собственных AI-native проектов (ALYMP, Chinana, личный кабинет nikalimp.ru) и партнёрскую сеть специалистов.",
   },
 ];
 
@@ -91,15 +93,17 @@ export type PartnerProfile = {
   name: string;
   role: string;
   site?: string;
+  telegram?: string;
+  photo?: string;
 };
 
 export const aboutPartners: PartnerProfile[] = [
-  { name: "Кирилл Москвитин", role: "WordPress" },
-  { name: "Даниил Василенко", role: "Иммерсивные конкурсные сайты", site: "https://angl.agency" },
-  { name: "Сергей Кербер", role: "Брендинг и UI/UX", site: "https://kerber.agency" },
-  { name: "Евгений Колодий", role: "Бренд-дизайн" },
-  { name: "Владислав Добролюбов", role: "Безопасность и QA" },
-  { name: "Вадим Миклин", role: "UI/UX" },
-  { name: "Владислав Барабанщиков", role: "AI-автоматизации" },
-  { name: "Владимир Демидов", role: "Маркетинг" },
+  { name: "Кирилл Москвитин", role: "WordPress", telegram: "https://t.me/human_race" },
+  { name: "Даниил Василенко", role: "Иммерсивные конкурсные сайты", site: "https://angl.agency", telegram: "https://t.me/Cry5ta1", photo: "/partners/vasilenko.jpg" },
+  { name: "Сергей Кербер", role: "Брендинг и UI/UX", site: "https://kerber.agency", telegram: "https://t.me/Sergei_Kerber", photo: "/partners/kerber.jpg" },
+  { name: "Евгений Колодий", role: "Бренд-дизайн", telegram: "https://t.me/bykatyushapsd", photo: "/partners/kolodiy.jpg" },
+  { name: "Владислав Добролюбов", role: "Безопасность и QA" },
+  { name: "Вадим Миклин", role: "UI/UX", telegram: "https://t.me/Vadim_Miklin", photo: "/partners/miklin.jpg" },
+  { name: "Владислав Барабанщиков", role: "AI-автоматизации", telegram: "https://t.me/vl_bar", photo: "/partners/barabanshchikov.jpg" },
+  { name: "Владимир Демидов", role: "Маркетинг", telegram: "https://t.me/Volodzz", photo: "/partners/demidov.jpg" },
 ];

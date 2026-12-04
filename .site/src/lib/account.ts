@@ -146,12 +146,27 @@ async function parseJson<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = 15000): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") {
+      throw new Error("Сервер кабинета не ответил вовремя. Попробуйте обновить страницу.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function accGet<T>(action: string, params?: Record<string, string | number>): Promise<T> {
   const q = new URLSearchParams({ a: action });
   if (params) {
     for (const [k, v] of Object.entries(params)) q.set(k, String(v));
   }
-  const res = await fetch(`${API}?${q.toString()}`, {
+  const res = await fetchWithTimeout(`${API}?${q.toString()}`, {
     method: "GET",
     credentials: "same-origin",
     headers: { Accept: "application/json" },
@@ -160,7 +175,7 @@ export async function accGet<T>(action: string, params?: Record<string, string |
 }
 
 export async function accPost<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
-  const res = await fetch(`${API}?a=${encodeURIComponent(action)}`, {
+  const res = await fetchWithTimeout(`${API}?a=${encodeURIComponent(action)}`, {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", Accept: "application/json" },

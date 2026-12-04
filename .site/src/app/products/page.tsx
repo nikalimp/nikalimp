@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const productsFaq = [
-  { q: "Инструменты правда бесплатные?", a: "Да, без регистрации, подписки и лимитов. Я делаю их для себя и клиентов и открываю всем — так проще показать, как я работаю." },
+  { q: "Инструменты правда бесплатные?", a: "Да. Генераторы и семантика работают прямо в браузере без регистрации, а единый аудит сайта (Техника + SEO + GEO) доступен бесплатно в личном кабинете после входа через Telegram за 15 секунд." },
   { q: "Куда уходят мои данные?", a: "Генераторы считают всё в вашем браузере, реквизиты и запросы никуда не уходят. Аудиты получают только адрес сайта, который вы проверяете." },
   { q: "Чем GEO-аудит отличается от бесплатных инструментов?", a: "Инструмент решает одну задачу за минуту. GEO-аудит — работа на 3⁠–⁠5 рабочих дней: замер в 5 нейросетях по 20+ запросам, конкуренты, источники и план на 90 дней." },
   { q: "Можно предложить новый инструмент?", a: "Да, напишите в Telegram, какую рутину хочется автоматизировать. Если задача частая, сделаю генератор и добавлю его сюда." },
@@ -52,8 +52,8 @@ export default function Products() {
               <p className="mt-1 text-muted-foreground">{main.about}</p>
             </div>
             <div className="sm:text-right">
-              <p className="text-lg font-semibold">Проверка бесплатно</p>
-              <p className="text-sm text-muted-foreground">аудит {audit.price} · {audit.days}</p>
+              <p className="text-lg font-semibold">Бесплатно в кабинете</p>
+              <p className="text-sm text-muted-foreground">полный аудит {audit.price} · {audit.days}</p>
             </div>
             <ArrowRight className="hidden size-5 text-brand transition-transform group-hover:translate-x-1 sm:block" />
           </a>
@@ -69,7 +69,14 @@ export default function Products() {
                     <a key={p.href} href={p.href} className="card group flex items-start gap-4 rounded-xl border p-6 hover:bg-accent">
                       <span className="card-icon inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-bg text-brand"><Icon className="size-5" /></span>
                       <div className="flex-1">
-                        <p className="font-semibold">{p.title}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{p.title}</p>
+                          {p.group === "audit" && (
+                            <span className="rounded-full border border-brand/30 bg-brand-bg px-2 py-0.5 text-[11px] font-medium text-brand">
+                              В личном кабинете
+                            </span>
+                          )}
+                        </div>
                         <p className="mt-1 text-sm text-muted-foreground">{p.about}</p>
                       </div>
                       <ArrowRight className="mt-1 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -86,7 +93,7 @@ export default function Products() {
           </div>
           <div className="mt-12 max-w-3xl">
             <h2 className="mb-3 text-xl font-semibold tracking-tight">Как устроены бесплатные инструменты</h2>
-            <p className="text-muted-foreground">Генераторы и семантика работают прямо в браузере: запросы из Вордстата, ссылки, реквизиты для договора и картинка для QR-кода никуда не отправляются. Аудитам нужен сервер — он открывает ваш сайт как поисковый робот и хранит отчёт полчаса, чтобы не проверять одно и то же дважды. Регистрация не нужна. Результат можно забрать с собой: семантику — в Excel, QR-код — в SVG, PNG и JPEG, договор — в Word и PDF, отчёт аудита — в PDF.</p>
+            <p className="text-muted-foreground">Генераторы и семантика работают прямо в браузере без регистрации: запросы из Вордстата, ссылки, реквизиты для договора и картинка для QR-кода никуда не отправляются. Единый аудит сайта (Техника + SEO + GEO) перенесён в <a href="/account/" className="text-foreground underline underline-offset-4">личный кабинет</a>: там сохраняется история проверок, приоритетные правки и PDF-отчёт.</p>
           </div>
           <div className="mt-12 max-w-3xl">
             <h2 className="mb-4 text-xl font-semibold tracking-tight">Частые вопросы</h2>

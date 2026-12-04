@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { Bot, Braces, FileCode2, Gift, Hourglass, MessageSquareText, ShieldCheck, Zap } from "lucide-react";
-import { AuditTool } from "@/components/audit-tool";
+import { AuditAccountGate } from "@/components/audit-account-gate";
 import { Cta } from "@/components/cta";
 import { AiAsk } from "@/components/ai-ask";
 import { JsonLd } from "@/components/json-ld";
@@ -49,8 +49,8 @@ export default function AuditPage() {
       <Section className="pt-12">
         <Container>
           <h1 className="mx-auto max-w-3xl text-balance text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">GEO-аудит: готов ли сайт к ответам нейросетей</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-muted-foreground print:hidden">Проверю страницу так, как её читают ChatGPT, Claude, Perplexity и Алиса AI: пускает ли сервер их ботов, видят ли они текст и удобно ли его цитировать. Бесплатно, за минуту.</p>
-          <div className="mx-auto mt-10 max-w-4xl"><AuditTool mode="geo" /></div>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-muted-foreground print:hidden">Проверю страницу так, как её читают ChatGPT, Claude, Perplexity и Алиса AI: пускает ли сервер их ботов, видят ли они текст и удобно ли его цитировать. Бесплатно в личном кабинете, за минуту.</p>
+          <div className="mx-auto mt-10 max-w-4xl"><AuditAccountGate mode="geo" /></div>
         </Container>
       </Section>
 

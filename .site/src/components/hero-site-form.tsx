@@ -4,8 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function HeroSiteForm() {
+type HeroSiteFormProps = {
+  className?: string;
+  buttonLabel?: string;
+  placeholder?: string;
+  animated?: boolean;
+};
+
+export function HeroSiteForm({
+  className,
+  buttonLabel = "Получить аудит",
+  placeholder = "nikalimp.ru",
+  animated = true,
+}: HeroSiteFormProps) {
   const [site, setSite] = useState("");
   const router = useRouter();
 
@@ -16,21 +29,25 @@ export function HeroSiteForm() {
   }
 
   return (
-    <form onSubmit={submit} className="hero-in mt-7 flex w-full max-w-lg flex-col gap-2 sm:flex-row" style={{ animationDelay: "360ms" }}>
-      <div className="relative flex-1">
-        <Globe className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+    <form
+      onSubmit={submit}
+      className={cn(animated && "hero-in", "mt-7 w-full max-w-lg", className)}
+      style={animated ? { animationDelay: "360ms" } : undefined}
+    >
+      <div className="flex items-center gap-2 rounded-full border bg-background p-1.5 pl-4 shadow-sm transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30">
+        <Globe className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           type="text"
-          placeholder="Введите адрес сайта (example.ru)"
+          placeholder={placeholder}
           value={site}
           onChange={(e) => setSite(e.target.value)}
           aria-label="Адрес вашего сайта"
-          className="h-11 w-full rounded-lg border bg-background pl-10 pr-3 text-sm shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
+        <Button type="submit" className="h-9 shrink-0 rounded-full px-3.5 text-sm sm:px-5">
+          {buttonLabel} <ArrowRight className="size-4" />
+        </Button>
       </div>
-      <Button type="submit" size="lg" className="h-11 shrink-0 px-5">
-        Получить GEO-аудит <ArrowRight />
-      </Button>
     </form>
   );
 }

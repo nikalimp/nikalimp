@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { AchievementStories } from "@/components/achievement-stories";
-import { achievements } from "@/lib/achievements";
 import Link from "next/link";
 import { CalendarDays, Mail, Phone, Send } from "lucide-react";
 import { site } from "@/lib/site";
-import { cv } from "@/lib/cv";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -61,51 +58,10 @@ export default function ContactsPage() {
               </li>
             ))}
           </ul>
-        </Container>
-      </Section>
-
-      <Section id="cv" className="scroll-mt-20 border-t">
-        <Container className="max-w-3xl">
-          <Eyebrow>Резюме</Eyebrow>
-          <h2 className="text-2xl font-semibold tracking-tight">{site.person} — {cv.role}</h2>
-          <p className="mt-2 text-muted-foreground">{cv.tagline} · {cv.location}</p>
-          {cv.about.map((t) => (
-            <p key={t.slice(0, 24)} className="mt-4 leading-relaxed">{t}</p>
-          ))}
-
-          <h3 className="mt-10 text-lg font-semibold">Опыт</h3>
-          <ol className="mt-4 divide-y rounded-xl border">
-            {cv.experience.map((e) => (
-              <li key={e.company + e.period} className="p-5">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                  <p className="font-medium">{e.role} · {e.company}<span className="font-normal text-muted-foreground">, {e.place}</span></p>
-                  <p className="shrink-0 text-sm tabular-nums text-muted-foreground">{e.period}</p>
-                </div>
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
-                  {e.points.map((pt) => <li key={pt}>{pt}</li>)}
-                </ul>
-              </li>
-            ))}
-          </ol>
-
-          <h3 className="mt-10 text-lg font-semibold">Клиенты</h3>
-          <p className="mt-3 text-muted-foreground">{cv.clients.join(", ")}. Кейсы — на странице <Link href="/cases/" className="text-brand hover:underline">«Кейсы»</Link>.</p>
-
-          <h3 className="mt-10 text-lg font-semibold">Навыки</h3>
-          <dl className="mt-4 divide-y rounded-xl border text-sm">
-            {cv.skills.map((g) => (
-              <div key={g.group} className="flex flex-col gap-1 p-4 sm:flex-row sm:gap-6"><dt className="w-48 shrink-0 text-muted-foreground">{g.group}</dt><dd>{g.items.join(", ")}</dd></div>
-            ))}
-          </dl>
-
-          <h3 className="mt-10 text-lg font-semibold">Образование</h3>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
-            {cv.education.map((e) => <li key={e}>{e}</li>)}
-          </ul>
-          {/* Сертификаты и награды — перенесены с главной 18.11.2026 */}
-          <h3 className="mt-10 text-lg font-semibold">Сертификаты и награды</h3>
-          <p className="mt-2 mb-5 text-sm text-muted-foreground">Нажмите, чтобы посмотреть документы</p>
-          <AchievementStories groups={achievements} />
+          <p className="mt-6 text-sm text-muted-foreground">
+            Опыт, резюме, сертификаты и история по годам — на странице{" "}
+            <Link href="/about/#cv" className="text-brand hover:underline">«О нас»</Link>.
+          </p>
         </Container>
       </Section>
 
@@ -113,6 +69,9 @@ export default function ContactsPage() {
         <Container className="max-w-3xl">
           <Eyebrow>Реквизиты</Eyebrow>
           <h2 className="text-2xl font-semibold tracking-tight">Кто работает с вами</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Работаю официально по договору с физлицами, ИП и ООО из России и СНГ. После каждой оплаты отправляю акт выполненных работ и чек из приложения «Мой налог». Если нужен созвон с вашей командой или бриф по проекту, напишите в Telegram — обычно отвечаю в течение нескольких часов в рабочие дни.
+          </p>
           <dl className="mt-6 divide-y rounded-xl border text-sm">
             <div className="flex flex-col gap-1 p-4 sm:flex-row sm:gap-6"><dt className="w-40 shrink-0 text-muted-foreground">Исполнитель</dt><dd>{site.legal.name} ({site.name})</dd></div>
             <div className="flex flex-col gap-1 p-4 sm:flex-row sm:gap-6"><dt className="w-40 shrink-0 text-muted-foreground">Статус</dt><dd>Самозанятый, плательщик налога на профессиональный доход</dd></div>

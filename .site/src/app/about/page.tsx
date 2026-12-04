@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Handshake } from "lucide-react";
+import { ArrowUpRight, Handshake, Send } from "lucide-react";
+import { AchievementStories } from "@/components/achievement-stories";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { StoryCarousel } from "@/components/story-carousel";
 import { Cta } from "@/components/cta";
-import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
+import { achievements } from "@/lib/achievements";
+import { cv } from "@/lib/cv";
 import { breadcrumbs, graph } from "@/lib/schema";
+import { site } from "@/lib/site";
 import { aboutPartners, story } from "@/lib/story";
 
 export const metadata: Metadata = {
-  title: "О нас — история Никиты Алимпиева и партнёры студии NikAlimp",
-  description: "Путь Никиты Алимпиева по годам и странам, подход к созданию AI-Ready сайтов и проверенные партнёры по дизайну, разработке, безопасности и маркетингу.",
+  title: "О нас — история Никиты Алимпиева, резюме и партнёры NikAlimp",
+  description: "Путь Никиты Алимпиева по годам, резюме, подход к AI-Ready сайтам и проверенные партнёры по дизайну, разработке и маркетингу.",
   alternates: { canonical: "/about/" },
 };
 
@@ -28,37 +31,66 @@ function initials(name: string) {
 export default function AboutPage() {
   return (
     <>
-      <JsonLd data={graph(breadcrumbs([{ name: "Главная", path: "/" }, { name: "О нас", path: "/about/" }]))} />
+      <JsonLd data={graph(breadcrumbs([{ name: "Главная", path: "/" }, { name: "О нас", path: "/about/" }]))} />
 
-      <Section className="pt-14 sm:pt-20">
-        <Container className="max-w-3xl text-center">
-          <Eyebrow>О нас</Eyebrow>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-            Умение адаптироваться — главный навык
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Каждый год я меняю страны, тестирую новые форматы и усиливаю систему разработки сайтов: от первых проектов на Tilda в Екатеринбурге до международных стартапов, AI-native витрин и собственной команды из 14 ИИ-агентов и профильных партнёров.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/account/">Зарегистрироваться в кабинете <ArrowRight /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/cases/">Смотреть кейсы</Link>
-            </Button>
+      <Section className="overflow-hidden pt-14 sm:pt-20">
+        <Container>
+          <div className="mx-auto max-w-3xl text-center">
+            <Eyebrow>О нас</Eyebrow>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+              Умение адаптироваться — главный навык
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Каждый год я меняю страны, тестирую новые форматы и усиливаю систему разработки сайтов: от первых проектов на Tilda в Екатеринбурге до международных стартапов, AI-native витрин и собственной команды из 15 ИИ-агентов и профильных партнёров.
+            </p>
           </div>
+          <StoryCarousel steps={story} />
         </Container>
       </Section>
 
-      {/* Сторителлинг по годам с флагами стран */}
-      <Section id="story" className="scroll-mt-14 overflow-hidden border-t bg-card">
-        <Container>
-          <Eyebrow className="text-center">История</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Путь по годам и странам</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-muted-foreground">
-            Листайте карточки по годам — в каждой отмечены страны, ключевые этапы и проекты того периода.
-          </p>
-          <StoryCarousel steps={story} />
+      {/* Резюме — перенесено со страницы «Контакты» */}
+      <Section id="cv" className="scroll-mt-20 border-t bg-card">
+        <Container className="max-w-3xl">
+          <Eyebrow>Резюме</Eyebrow>
+          <h2 className="text-2xl font-semibold tracking-tight">{site.person} — {cv.role}</h2>
+          <p className="mt-2 text-muted-foreground">{cv.tagline} · {cv.location}</p>
+          {cv.about.map((t) => (
+            <p key={t.slice(0, 24)} className="mt-4 leading-relaxed">{t}</p>
+          ))}
+
+          <h3 className="mt-10 text-lg font-semibold">Опыт</h3>
+          <ol className="mt-4 divide-y rounded-xl border bg-background">
+            {cv.experience.map((e) => (
+              <li key={e.company + e.period} className="p-5">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <p className="font-medium">{e.role} · {e.company}<span className="font-normal text-muted-foreground">, {e.place}</span></p>
+                  <p className="shrink-0 text-sm tabular-nums text-muted-foreground">{e.period}</p>
+                </div>
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+                  {e.points.map((pt) => <li key={pt}>{pt}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+
+          <h3 className="mt-10 text-lg font-semibold">Клиенты</h3>
+          <p className="mt-3 text-muted-foreground">{cv.clients.join(", ")}. Кейсы — на странице <Link href="/cases/" className="text-brand hover:underline">«Кейсы»</Link>.</p>
+
+          <h3 className="mt-10 text-lg font-semibold">Навыки</h3>
+          <dl className="mt-4 divide-y rounded-xl border bg-background text-sm">
+            {cv.skills.map((g) => (
+              <div key={g.group} className="flex flex-col gap-1 p-4 sm:flex-row sm:gap-6"><dt className="w-48 shrink-0 text-muted-foreground">{g.group}</dt><dd>{g.items.join(", ")}</dd></div>
+            ))}
+          </dl>
+
+          <h3 className="mt-10 text-lg font-semibold">Образование</h3>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
+            {cv.education.map((e) => <li key={e}>{e}</li>)}
+          </ul>
+
+          <h3 className="mt-10 text-lg font-semibold">Сертификаты и награды</h3>
+          <p className="mt-2 mb-5 text-sm text-muted-foreground">Нажмите, чтобы посмотреть документы</p>
+          <AchievementStories groups={achievements} />
         </Container>
       </Section>
 
@@ -66,40 +98,65 @@ export default function AboutPage() {
       <Section id="partners" className="scroll-mt-14 border-t">
         <Container>
           <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Команда и сеть</Eyebrow>
-            <h2 className="text-3xl font-semibold tracking-tight">Партнёры по направлениям</h2>
+            <Eyebrow>Команда и сеть</Eyebrow>
+            <h2 className="text-3xl font-semibold tracking-tight">Партнёры по направлениям</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              На сложных проектах подключаю проверенных специалистов, с которыми уже прошли не один запуск. За каждую рекомендацию и участок работы отвечаю лично.
+              На сложных проектах подключаю проверенных специалистов, с которыми уже прошли не один запуск. За каждую рекомендацию и участок работы отвечаю лично.
             </p>
           </div>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {aboutPartners.map((p) => (
-              <li key={p.name} className="card flex flex-col justify-between rounded-xl border bg-card p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex size-10 items-center justify-center rounded-full border bg-brand-bg font-mono text-xs font-semibold text-brand">
-                      {initials(p.name)}
-                    </span>
-                    {p.site ? (
-                      <a
-                        href={p.site}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-brand"
-                      >
-                        {p.site.replace(/^https?:\/\//, "")}
-                        <ArrowUpRight className="size-3.5" />
-                      </a>
-                    ) : (
-                      <Handshake className="size-4 text-muted-foreground/50" />
-                    )}
+            {aboutPartners.map((p) => {
+              const tgHandle = p.telegram ? `@${p.telegram.split("/").pop()}` : null;
+              return (
+                <li key={p.name} className="card flex flex-col justify-between rounded-xl border bg-card p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      {p.photo ? (
+                        <img
+                          src={p.photo}
+                          alt={p.name}
+                          width={44}
+                          height={44}
+                          loading="lazy"
+                          className="size-11 rounded-full border object-cover"
+                        />
+                      ) : (
+                        <span className="flex size-11 items-center justify-center rounded-full border bg-brand-bg font-mono text-xs font-semibold text-brand">
+                          {initials(p.name)}
+                        </span>
+                      )}
+                      {p.site ? (
+                        <a
+                          href={p.site}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-brand"
+                        >
+                          {p.site.replace(/^https?:\/\//, "")}
+                          <ArrowUpRight className="size-3.5" />
+                        </a>
+                      ) : !p.telegram ? (
+                        <Handshake className="size-4 text-muted-foreground/50" />
+                      ) : null}
+                    </div>
+                    <p className="mt-4 text-base font-semibold">{p.name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{p.role}</p>
                   </div>
-                  <p className="mt-4 text-base font-semibold">{p.name}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{p.role}</p>
-                </div>
-              </li>
-            ))}
+                  {p.telegram && tgHandle && (
+                    <a
+                      href={p.telegram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline"
+                    >
+                      <Send className="size-3.5" />
+                      {tgHandle}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </Container>
       </Section>

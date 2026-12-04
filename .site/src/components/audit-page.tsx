@@ -2,7 +2,7 @@ import { site } from "@/lib/site";
 import { Container, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
-import { AuditTool } from "@/components/audit-tool";
+import { AuditAccountGate } from "@/components/audit-account-gate";
 import { faqSchema, graph } from "@/lib/schema";
 import type { Mode } from "@/lib/audit";
 
@@ -20,7 +20,7 @@ export function AuditPage({ mode, path, h1, lead, checks, how, faq }: Props) {
         <Container>
           <h1 className="mx-auto max-w-3xl text-balance text-center text-3xl font-semibold tracking-tight sm:text-4xl">{h1}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-muted-foreground print:hidden">{lead}</p>
-          <div className="mx-auto mt-10 max-w-4xl"><AuditTool mode={mode} /></div>
+          <div className="mx-auto mt-10 max-w-4xl"><AuditAccountGate mode={mode} /></div>
         </Container>
       </Section>
       <Section className="border-t bg-card print:hidden">

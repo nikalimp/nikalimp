@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import Link from "next/link";
 import "@fontsource/pixelify-sans/500.css";
 import "@fontsource/pixelify-sans/700.css";
-import { officeFloors, officeHost, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
+import { officeFloors, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
 import { hackerCaught } from "@/lib/quest";
 import { useQuest } from "@/lib/use-quest";
 import { cn } from "@/lib/utils";
@@ -20,11 +20,10 @@ import { AgentSprite, shade } from "./agent-sprite";
 type WalkDir = "left" | "right" | null;
 type AgentMotion = Record<string, { x: number; walk: WalkDir; dur?: number }>;
 
-/** Порядок диалогов: хозяин на крыше, дальше этажи снизу вверх (01 Стратегия → 02 Разработка → 03 Продвижение). */
-const CAST: { emp: OfficeEmployee; floor: OfficeFloor | null }[] = [
-  { emp: officeHost, floor: null },
-  ...[...officeFloors].reverse().flatMap((floor) => floor.employees.map((emp) => ({ emp, floor }))),
-];
+/** Порядок диалогов: этажи снизу вверх (01 Стратегия → 02 Разработка → 03 Продвижение). */
+const CAST: { emp: OfficeEmployee; floor: OfficeFloor }[] = [...officeFloors]
+  .reverse()
+  .flatMap((floor) => floor.employees.map((emp) => ({ emp, floor })));
 const WALKERS = officeFloors.flatMap((f) => f.employees);
 
 /* ---------- Палитра ---------- */
@@ -540,6 +539,7 @@ function SpeechBubble({
   below,
   bubbleRef,
   nextRef,
+  onPrev,
   onNext,
   onClose,
 }: {
@@ -550,12 +550,12 @@ function SpeechBubble({
   below: boolean;
   bubbleRef: React.RefObject<HTMLDivElement | null>;
   nextRef: React.RefObject<HTMLButtonElement | null>;
+  onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
 }) {
   const [typed, finish] = useTypewriter(emp.speech, true);
   const done = typed >= emp.speech.length;
-  const isLast = index === CAST.length - 1;
 
   return (
     <div
@@ -582,7 +582,7 @@ function SpeechBubble({
       </div>
       <p className="mt-0.5 font-mono text-[11px] leading-tight px-muted">
         {emp.tool}
-        {floor ? ` · ${floor.number} этаж` : " · крыша"}
+        {floor ? ` · ${floor.number} этаж` : ""}
       </p>
       <p className="mt-2 text-[13px] leading-snug px-ink">
         <span className="sr-only">{emp.speech}</span>
@@ -594,25 +594,34 @@ function SpeechBubble({
       {emp.cta && (
         <a href={emp.cta.href} className="hq-btn mt-2.5">{emp.cta.label}</a>
       )}
-      <div className="mt-2.5 flex items-center justify-between gap-2">
+      <div className="mt-2">
+        <Link
+          href={`/agents/${emp.id}/`}
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+        >
+          Подробнее →
+        </Link>
+      </div>
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/10 pt-2">
         <span className="font-mono text-[11px] px-faint">
           {index + 1} / {CAST.length}
         </span>
-        <div className="flex items-center gap-3">
-          <Link
-            href={emp.id === officeHost.id ? "/agents/" : `/agents/${emp.id}/`}
-            onClick={(e) => e.stopPropagation()}
-            className="text-xs font-medium text-brand hover:underline"
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onPrev(); }}
+            className="px-next cursor-pointer text-xs font-semibold"
           >
-            {emp.id === officeHost.id ? "Все агенты" : "Подробнее"}
-          </Link>
+            ← Назад
+          </button>
           <button
             ref={nextRef}
             type="button"
             onClick={(e) => { e.stopPropagation(); onNext(); }}
             className="px-next cursor-pointer text-xs font-semibold"
           >
-            {isLast ? "Сначала" : "Дальше"}
+            Далее
             <svg viewBox="0 0 4 7" shapeRendering="crispEdges" className={cn("ml-1.5 inline-block h-[9px] w-[5px] align-[-1px]", done && "px-blink")} aria-hidden="true">
               <path d="M0 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z" fill="currentColor" />
             </svg>
@@ -712,7 +721,7 @@ export function OfficeBuilding({
   const selectedIndex = CAST.findIndex((c) => c.emp.id === selectedId);
   const selected = selectedIndex >= 0 ? CAST[selectedIndex] : null;
 
-  // Хозяин здоровается, когда здание впервые попадает в экран
+  // Первый агент представляется, когда здание впервые попадает в экран
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
@@ -720,11 +729,11 @@ export function OfficeBuilding({
       ([entry]) => {
         if (entry.isIntersecting && !greeted.current) {
           greeted.current = true;
-          setSelectedId((cur) => cur || officeHost.id);
+          setSelectedId((cur) => cur || CAST[0]?.emp.id || "");
           io.disconnect();
         }
       },
-      { threshold: 0.45 },
+      { threshold: 0.35 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -824,6 +833,12 @@ export function OfficeBuilding({
   }, [selectedId]);
 
   const toggle = useCallback((id: string) => setSelectedId((cur) => (cur === id ? "" : id)), []);
+  const prev = useCallback(() => {
+    setSelectedId((cur) => {
+      const i = CAST.findIndex((c) => c.emp.id === cur);
+      return CAST[(i - 1 + CAST.length) % CAST.length].emp.id;
+    });
+  }, []);
   const next = useCallback(() => {
     focusNext.current = true;
     setSelectedId((cur) => {
@@ -842,10 +857,11 @@ export function OfficeBuilding({
         emp={emp}
         floor={selected.floor}
         index={selectedIndex}
-        anchor={emp.id === officeHost.id ? "side" : x < 34 ? "left" : x > 66 ? "right" : "center"}
+        anchor={x < 34 ? "left" : x > 66 ? "right" : "center"}
         below={below}
         bubbleRef={bubbleRef}
         nextRef={nextRef}
+        onPrev={prev}
         onNext={next}
         onClose={close}
       />
@@ -862,23 +878,10 @@ export function OfficeBuilding({
         <span className="px-cloud" style={{ top: "3%", animationDelay: "-70s" }} />
       </div>
 
-      <div className={cn("relative mx-auto max-w-3xl px-3 sm:px-6", compact ? "pt-12 sm:pt-24" : "pt-16 sm:pt-36")}>
-        {/* Крыша: вывеска и хозяин здания */}
+      <div className={cn("relative mx-auto max-w-3xl px-3 sm:px-6", compact ? "pt-8 sm:pt-12" : "pt-12 sm:pt-20")}>
+        {/* Крыша с вывеской */}
         <div className="relative aspect-[320/40]">
           <RoofArt />
-          <Agent
-            emp={officeHost}
-            x={officeHost.baseX}
-            walk={null}
-            open={selectedId === officeHost.id}
-            says={false}
-            bottom="20%"
-            order={0}
-            onToggle={() => toggle(officeHost.id)}
-            wrapRef={wrapRef}
-          >
-            {bubbleFor(officeHost, officeHost.baseX)}
-          </Agent>
         </div>
 
         {/* Этажи в разрезе */}
@@ -925,11 +928,6 @@ export function OfficeBuilding({
             )}
           </div>
         ))}
-
-        {/* Лобби */}
-        <div className="relative aspect-[320/52]">
-          <LobbyArt />
-        </div>
       </div>
       <div className={cn("px-street h-4", !fullBleed && "rounded-b-2xl")} aria-hidden="true" />
 
@@ -947,7 +945,7 @@ export function OfficeBuilding({
           </button>
         )}
         {" · "}
-        <Link href="/agents/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Все 14 агентов</Link>
+        <Link href="/agents/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Все {CAST.length} агентов</Link>
         {" · "}
         <Link href="/plugins/" className="font-medium text-foreground underline underline-offset-4 hover:text-brand">Плагины и MCP</Link>
       </p>
@@ -955,9 +953,6 @@ export function OfficeBuilding({
       {/* Полный текст для поисковиков и нейросетей без JavaScript */}
       <noscript>
         <div className="space-y-4 border-t bg-card p-5 text-sm">
-          <p>
-            <strong>{officeHost.name}</strong>: {officeHost.speech}
-          </p>
           {officeFloors.map((floor) => (
             <div key={floor.number}>
               <p className="font-semibold">
