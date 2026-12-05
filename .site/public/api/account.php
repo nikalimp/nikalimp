@@ -7,6 +7,8 @@
 //
 // Все действия — ?a=<действие>, тело — JSON (кроме загрузки аватарки). Ответ — JSON.
 require __DIR__ . '/account-lib.php';
+require __DIR__ . '/collection-orders.php';
+require __DIR__ . '/project-geo.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -48,7 +50,7 @@ function norm_project_url($raw) {
 }
 
 function user_projects($db, $u) {
-  $st = $db->prepare('SELECT id, url, host, created_at, category FROM projects WHERE user_id = ? ORDER BY id ASC');
+  $st = $db->prepare('SELECT id, url, host, created_at, category, name, description FROM projects WHERE user_id = ? ORDER BY id ASC');
   $st->execute(array($u['id']));
   $rows = $st->fetchAll();
   if (empty($rows) && !empty($u['onboarding'])) {
@@ -66,7 +68,8 @@ function user_projects($db, $u) {
     }
   }
   return array_map(function ($r) {
-    return array('id' => (int)$r['id'], 'url' => $r['url'], 'host' => $r['host'], 'createdAt' => $r['created_at'], 'category' => $r['category']);
+    return array('id' => (int)$r['id'], 'url' => $r['url'], 'host' => $r['host'], 'createdAt' => $r['created_at'], 'category' => $r['category'],
+      'name' => $r['name'], 'description' => $r['description']);
   }, $rows);
 }
 
@@ -343,9 +346,11 @@ switch ($a) {
     $norm = norm_project_url(acc_v($in['url'], ''));
     if (!$norm) out(400, array('error' => 'Укажите корректный адрес сайта, например example.ru'));
     $category = project_category(acc_v($in['category'], null));
+    $name = geo_clean($in['name'] ?? null, 100);
+    $description = geo_clean($in['description'] ?? null, 400);
     try {
-      $db->prepare('INSERT INTO projects (user_id, url, host, created_at, category) VALUES (?, ?, ?, ?, ?)')
-        ->execute(array($u['id'], $norm['url'], $norm['host'], date('c'), $category));
+      $db->prepare('INSERT INTO projects (user_id, url, host, created_at, category, name, description) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        ->execute(array($u['id'], $norm['url'], $norm['host'], date('c'), $category, $name, $description));
     } catch (Exception $e) {
       out(409, array('error' => 'Этот сайт уже добавлен в проекты'));
     }
@@ -369,6 +374,68 @@ switch ($a) {
     $pid = (int)acc_v($in['id'], 0);
     $db->prepare('DELETE FROM projects WHERE id = ? AND user_id = ?')->execute(array($pid, $u['id']));
     out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
+
+  case 'cart':
+    $u = need_user();
+    collection_orders_db($db);
+    out(200, array('items' => collection_rows($db, $u['id'])));
+
+  case 'cart_item':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['project_id'], 0);
+    $item = acc_v($in['item'], '');
+    $command = acc_v($in['command'], '');
+    $isService = is_string($item) && strpos($item, 'service:') === 0;
+    $catalog = collection_catalog();
+    $services = account_services();
+    if (!is_string($item) || !($isService ? isset($services[substr($item, 8)]) : isset($catalog[$item]))) out(400, array('error' => 'Заказ не найден'));
+    if (!in_array($command, $isService ? array('choose', 'remove') : array('choose', 'remove', 'ready', 'unready'), true)) out(400, array('error' => 'Неизвестное действие'));
+    if (!$isService || $pid !== 0) {
+      $st = $db->prepare('SELECT id FROM projects WHERE id = ? AND user_id = ?');
+      $st->execute(array($pid, $u['id']));
+      if (!$st->fetchColumn()) out(404, array('error' => 'Проект не найден'));
+    }
+    collection_orders_db($db);
+    collection_update($db, $u['id'], $pid, $item, $command, acc_clean(acc_v($in['note'], ''), 160), acc_v($in['selection'], ''));
+    out(200, array('items' => collection_rows($db, $u['id'])));
+
+  case 'cart_checkout':
+    need_post($method);
+    $u = need_user();
+    $selection = acc_v($in['selection'], array());
+    if (!is_array($selection) || !$selection || count($selection) > 300) out(400, array('error' => 'Корзина пуста или содержит слишком много позиций'));
+    foreach ($selection as $token) {
+      if (!is_string($token) || !preg_match('/^[a-f0-9]{24}$/D', $token)) out(400, array('error' => 'Обновите корзину и попробуйте ещё раз'));
+    }
+    collection_orders_db($db);
+    try {
+      collection_submit($db, $u, $selection);
+    } catch (Throwable $e) {
+      out(503, array('error' => 'Не удалось оформить заказ. Позиции остались в корзине'));
+    }
+    out(200, array('items' => collection_rows($db, $u['id'])));
+
+  case 'geo_data':
+  case 'geo_queries':
+  case 'geo_import':
+  case 'geo_measurement':
+    $u = need_user();
+    $write = $a === 'geo_queries' || $a === 'geo_import';
+    if ($write) need_post($method);
+    $pid = (int)($write ? acc_v($in['project_id'], 0) : acc_v($_GET['project_id'], 0));
+    $project = geo_project($db, $u['id'], $pid);
+    geo_db($db);
+    if ($a === 'geo_queries') geo_save_queries($db, $pid, acc_v($in['queries'], array()));
+    if ($a === 'geo_import') geo_import($db, $project, acc_v($in['date'], ''), acc_v($in['rows'], array()));
+    if ($a === 'geo_measurement') {
+      $query = $db->prepare('SELECT rows FROM geo_measurements WHERE project_id = ? AND id = ?');
+      $query->execute(array($pid, (int)acc_v($_GET['id'], 0)));
+      $rows = $query->fetchColumn();
+      if ($rows === false) out(404, array('error' => 'Замер не найден'));
+      out(200, array('rows' => json_decode($rows, true)));
+    }
+    out(200, geo_data($db, $pid));
 
   // --- Данные кабинета: снимок от плагина NikitOS + чеклист запуска -----------------------------------
   case 'data':
@@ -421,11 +488,7 @@ switch ($a) {
   case 'order':
     need_post($method);
     $u = need_user();
-    $kinds = array(
-      'analytics' => 'Подключить аналитику (Вебмастер и Search Console)', 'collections' => 'Настроить коллекции страниц',
-      'news' => 'Настроить новости', 'blog' => 'Настроить блог и контент-план', 'audit-review' => 'Разбор аудита с экспертом',
-      'geo' => 'Замер видимости в нейросетях', 'semantics' => 'Собрать семантику', 'site' => 'Создать сайт',
-    );
+    $kinds = account_services();
     $kind = (string)acc_v($in['kind'], '');
     if (!isset($kinds[$kind])) out(400, array('error' => 'Неизвестный заказ'));
     $st = $db->prepare('SELECT COUNT(*) FROM orders WHERE user_id = ? AND kind = ? AND created_at > ?');

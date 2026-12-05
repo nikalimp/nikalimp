@@ -46,7 +46,7 @@ function acc_db() {
     score INTEGER NOT NULL, report TEXT, summary TEXT, created_at TEXT NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, created_at TEXT NOT NULL,
-    category TEXT,
+    category TEXT, name TEXT, description TEXT,
     UNIQUE(user_id, host))');
   $db->exec('CREATE TABLE IF NOT EXISTS roadmap (
     user_id INTEGER NOT NULL, project_id INTEGER NOT NULL, step_id TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL,
@@ -56,6 +56,8 @@ function acc_db() {
   try { $db->exec('ALTER TABLE audits ADD COLUMN project_id INTEGER DEFAULT 0'); } catch (Exception $e) {}
   try { $db->exec('ALTER TABLE users ADD COLUMN project_limit INTEGER DEFAULT 2'); } catch (Exception $e) {}
   try { $db->exec('ALTER TABLE projects ADD COLUMN category TEXT'); } catch (Exception $e) {}
+  try { $db->exec('ALTER TABLE projects ADD COLUMN name TEXT'); } catch (Exception $e) {}
+  try { $db->exec('ALTER TABLE projects ADD COLUMN description TEXT'); } catch (Exception $e) {}
   return $db;
 }
 

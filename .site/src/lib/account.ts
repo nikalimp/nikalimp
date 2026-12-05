@@ -37,6 +37,8 @@ export type AccountProject = {
   host: string;
   createdAt: string;
   category?: string | null;
+  name?: string | null;
+  description?: string | null;
 };
 
 export type AccessInfo = {
@@ -150,14 +152,16 @@ export type AuditRecord = {
   report: {
     counts?: Record<string, number>;
     sections?: { label: string; score: number }[];
-    top?: { title: string; detail: string; status: string }[];
+    top?: { id?: string; title: string; detail: string; status: string; value?: string }[];
     groups?: { title: string; score: number; pass: number; warn: number; fail: number }[];
+    verification?: { title: string; status: string; value?: string }[];
+    checks?: Record<string, string>;
   } | null;
   summary: string | null;
   created_at: string;
 };
 
-export type AccountTab = "analytics" | "audit" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "audit" | "geo" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 

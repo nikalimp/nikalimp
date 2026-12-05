@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, Check, ChevronDown, Copy, ExternalLink, ListChecks, TrendingDown, TrendingUp, Zap } from "lucide-react";
 import { OrderButton } from "./order-banner";
-import { accPost, numFmt, type AccessInfo, type ActivityItem, type SeoReport, type SeoSource } from "@/lib/account";
+import { Button } from "@/components/ui/button";
+import { accGet, accPost, numFmt, type AccessInfo, type ActivityItem, type AuditRecord, type SeoReport, type SeoSource } from "@/lib/account";
 import { cn } from "@/lib/utils";
+import { useAccountCart } from "./account-cart";
 
 const ROADMAP_STEPS = [
   { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics" },
@@ -247,20 +249,46 @@ export function AnalyticsTab({
   report,
   access,
   site,
+  projectName,
   projectId,
   roadmap,
   activity,
+  collectionsReady,
+  blogReady,
+  onAudit,
   onRoadmapChange,
 }: {
   report: SeoReport | null | undefined;
   access: AccessInfo;
   site?: string;
+  projectName?: string | null;
   projectId: number;
   roadmap: Record<string, boolean>;
   activity?: ActivityItem[];
+  collectionsReady: boolean;
+  blogReady: boolean;
+  onAudit: () => void;
   onRoadmapChange: (next: Record<string, boolean>) => void;
 }) {
   const hasData = Boolean(report && Array.isArray(report.sources) && report.sources.length > 0);
+  const [latest, setLatest] = useState<AuditRecord | null>(null);
+  const [auditKnown, setAuditKnown] = useState(false);
+  const [roadmapError, setRoadmapError] = useState("");
+  const [savingStep, setSavingStep] = useState(false);
+  const cart = useAccountCart();
+
+  useEffect(() => {
+    if (!projectId) return;
+    let current = true;
+    accGet<{ audits: AuditRecord[] }>("audits", { project_id: projectId })
+      .then((result) => {
+        if (!current) return;
+        setLatest(result.audits[0] ?? null);
+        setAuditKnown(true);
+      })
+      .catch(() => {});
+    return () => { current = false; };
+  }, [projectId]);
 
   const tabs = useMemo<SeoSource[]>(() => {
     if (!hasData || !report) return EMPTY_SOURCES;
@@ -280,14 +308,27 @@ export function AnalyticsTab({
 
   const doneCount = ROADMAP_STEPS.filter((s) => roadmap[s.id]).length;
   const pctDone = Math.round((doneCount / ROADMAP_STEPS.length) * 100);
+  const checks = latest?.report?.checks;
+  const verified: Record<string, boolean> = {
+    access: hasData,
+    audit: Boolean(latest),
+    llms: checks?.llms === "pass" && checks.jsonld === "pass",
+    collections: collectionsReady || Boolean(cart?.items.some((item) => item.projectId === projectId && !item.item.startsWith("service:") && item.ready)),
+    blog: blogReady,
+  };
+  const nextStep = ROADMAP_STEPS.find((step) => !verified[step.id]);
 
   async function toggleStep(stepId: string) {
     const nextVal = !roadmap[stepId];
-    onRoadmapChange({ ...roadmap, [stepId]: nextVal });
+    setSavingStep(true);
+    setRoadmapError("");
     try {
       await accPost("roadmap_toggle", { project_id: projectId, step_id: stepId, done: nextVal });
-    } catch {
-      // ignore
+      onRoadmapChange({ ...roadmap, [stepId]: nextVal });
+    } catch (e) {
+      setRoadmapError((e as Error).message);
+    } finally {
+      setSavingStep(false);
     }
   }
 
@@ -296,6 +337,22 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-5">
+      <section className="rounded-xl border bg-card p-4" aria-labelledby="project-overview">
+        <h2 id="project-overview" className="text-lg font-semibold">Сводка проекта</h2>
+        {projectId ? (
+          <>
+            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+              <div><dt className="text-muted-foreground">Проект</dt><dd className="font-medium">{projectName || site}</dd></div>
+              <div><dt className="text-muted-foreground">Данные SEO</dt><dd>{hasData ? (report?.fetchedAt ? new Date(report.fetchedAt).toLocaleDateString("ru-RU") : "Подключены") : "Пока нет данных"}</dd></div>
+              <div><dt className="text-muted-foreground">Последний аудит</dt><dd>{latest ? `${latest.score}/100 · ${new Date(latest.created_at).toLocaleDateString("ru-RU")}` : auditKnown ? "Аудит ещё не запускали" : "Нет свежего результата"}</dd></div>
+            </dl>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+              <p>{nextStep ? <><strong>Следующий шаг</strong><span className="block text-muted-foreground">{nextStep.label}</span></> : "Основные шаги подтверждены."}</p>
+              <Button size="sm" variant="outline" onClick={onAudit}>{latest ? "Открыть проверку" : "Открыть аудит"}</Button>
+            </div>
+          </>
+        ) : <p className="mt-2 text-sm text-muted-foreground">Добавьте проект, чтобы получить сводку.</p>}
+      </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border bg-muted/50 p-1">
           {tabs.map((t) => (
@@ -378,16 +435,21 @@ export function AnalyticsTab({
                     <input
                       type="checkbox"
                       checked={checked}
+                      disabled={!projectId || savingStep}
                       onChange={() => toggleStep(st.id)}
                       className="size-3.5 shrink-0 accent-brand"
                     />
-                    <span className={cn("truncate", checked && "text-muted-foreground line-through")}>{st.label}</span>
+                    <span className={cn("min-w-0", checked && "text-muted-foreground")}>
+                      {st.label}
+                      {checked && <span className="block text-[11px]">{verified[st.id] ? "Подтверждено данными проекта" : "Ожидает подтверждения данными"}</span>}
+                    </span>
                   </label>
                   {!checked && <OrderButton kind={st.order} label="Заказать" variant="ghost" size="sm" className="h-6 px-2 text-[11px]" />}
                 </li>
               );
             })}
           </ul>
+          {roadmapError && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{roadmapError}</p>}
         </div>
 
         <div className="rounded-xl border bg-card p-4 space-y-3">
