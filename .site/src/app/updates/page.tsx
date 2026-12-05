@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { site } from "@/lib/site";
 import { siteUpdates } from "@/lib/site-updates";
 
-const title = "Обновления NikAlimp";
+const title = "Обновления сайта и личного кабинета";
 const description = "История изменений сайта NikAlimp с октября 2026 года: личный кабинет, бесплатные инструменты, библиотеки, кейсы и другие выпуски.";
 
 export const metadata: Metadata = {
