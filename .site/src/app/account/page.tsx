@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { AccountApp } from "@/components/account/account-app";
+import { getGalleryBase } from "@/lib/sites";
 
 export const metadata: Metadata = {
   title: "Личный кабинет",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function AccountPage() {
   return (
     <Container className="py-6">
-      <AccountApp />
+      <AccountApp categories={getGalleryBase().niches} />
     </Container>
   );
 }

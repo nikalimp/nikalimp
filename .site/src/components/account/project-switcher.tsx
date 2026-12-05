@@ -5,26 +5,32 @@ import { Check, ChevronDown, Globe, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { accPost, type AccountProject } from "@/lib/account";
 import { cn } from "@/lib/utils";
+import { BusinessCategorySelect } from "./business-category-select";
 
 export function ProjectSwitcher({
   projects,
+  categories,
   activeId,
   limit = 2,
   suggestedUrl,
   onSelect,
   onProjectsChange,
+  onCategoryChange,
 }: {
   projects: AccountProject[];
+  categories: Record<string, string>;
   activeId: number | null;
   limit?: number;
   suggestedUrl?: string;
   onSelect: (id: number) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
+  onCategoryChange: (id: number, category: string | null) => void;
 }) {
   const unlimited = limit === 0;
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [url, setUrl] = useState("");
+  const [category, setCategory] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -49,11 +55,25 @@ export function ProjectSwitcher({
     setBusy(true);
     setError("");
     try {
-      const res = await accPost<{ ok: boolean; id: number; projects: AccountProject[] }>("project_add", { url: url.trim() });
+      const res = await accPost<{ ok: boolean; id: number; projects: AccountProject[] }>("project_add", { url: url.trim(), category });
       setUrl("");
+      setCategory("");
       setAdding(false);
       setOpen(false);
       onProjectsChange(res.projects, res.id);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeCategory(id: number, selected: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await accPost<{ category: string | null }>("project_category", { id, category: selected });
+      onCategoryChange(id, res.category);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -145,6 +165,17 @@ export function ProjectSwitcher({
             )}
           </div>
 
+          {active && !adding && (
+            <div className="mt-2 border-t px-1 pt-2">
+              <BusinessCategorySelect
+                categories={categories}
+                value={active.category ?? ""}
+                disabled={busy}
+                onChange={(event) => void changeCategory(active.id, event.currentTarget.value)}
+              />
+              {error && <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+            </div>
+          )}
           <div className="mt-2 border-t pt-2">
             {!unlimited && projects.length >= limit ? (
               <p className="px-2 py-1 text-[11px] text-muted-foreground">
@@ -163,6 +194,7 @@ export function ProjectSwitcher({
                   autoFocus
                   className="h-8 w-full rounded-md border bg-background px-2.5 text-xs outline-none focus-visible:border-ring"
                 />
+                <BusinessCategorySelect categories={categories} value={category} onChange={(event) => setCategory(event.currentTarget.value)} />
                 {error && <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>}
                 <div className="flex gap-1.5">
                   <Button type="submit" size="sm" className="h-7 flex-1 text-xs" disabled={busy}>

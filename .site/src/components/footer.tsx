@@ -54,6 +54,8 @@ export function Footer() {
             <li><NavLink section href="/blog/" className="hover:text-foreground">Блог</NavLink></li>
             <li><NavLink section href="/digest/" className="hover:text-foreground">Дайджест</NavLink></li>
             <li><NavLink href="/cases/" className="hover:text-foreground">Кейсы</NavLink></li>
+            <li><NavLink href="/updates/" className="hover:text-foreground">Обновления</NavLink></li>
+            <li><NavLink href="/backlog/" className="hover:text-foreground">Бэклог</NavLink></li>
             <li><NavLink href="/partners/" className="hover:text-foreground">Партнёрская программа</NavLink></li>
             <li><a href="/llms.txt" className="hover:text-foreground">llms.txt</a></li>
             <li><NavLink href="/#office" className="text-brand hover:underline">Кто-то сбежал с 1 этажа →</NavLink></li>

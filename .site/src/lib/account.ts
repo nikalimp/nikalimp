@@ -36,6 +36,7 @@ export type AccountProject = {
   url: string;
   host: string;
   createdAt: string;
+  category?: string | null;
 };
 
 export type AccessInfo = {
