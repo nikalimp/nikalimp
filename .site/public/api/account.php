@@ -48,7 +48,7 @@ function norm_project_url($raw) {
 }
 
 function user_projects($db, $u) {
-  $st = $db->prepare('SELECT id, url, host, created_at FROM projects WHERE user_id = ? ORDER BY id ASC');
+  $st = $db->prepare('SELECT id, url, host, created_at, category FROM projects WHERE user_id = ? ORDER BY id ASC');
   $st->execute(array($u['id']));
   $rows = $st->fetchAll();
   if (empty($rows) && !empty($u['onboarding'])) {
@@ -66,7 +66,7 @@ function user_projects($db, $u) {
     }
   }
   return array_map(function ($r) {
-    return array('id' => (int)$r['id'], 'url' => $r['url'], 'host' => $r['host'], 'createdAt' => $r['created_at']);
+    return array('id' => (int)$r['id'], 'url' => $r['url'], 'host' => $r['host'], 'createdAt' => $r['created_at'], 'category' => $r['category']);
   }, $rows);
 }
 
@@ -85,6 +85,14 @@ function need_user() {
   return $u;
 }
 function need_post($method) { if ($method !== 'POST') out(405, array('error' => 'Метод не поддерживается')); }
+function project_category($value) {
+  if ($value === null || $value === '') return null;
+  $file = dirname(__DIR__) . '/account/categories.json';
+  $categories = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+  if (!is_array($categories)) out(503, array('error' => 'Список категорий временно недоступен'));
+  if (!is_string($value) || !isset($categories[$value])) out(400, array('error' => 'Выберите категорию из списка'));
+  return $value;
+}
 function rate($db, $ip, $max) {
   // Не больше $max начатых входов в час с одного IP
   $st = $db->prepare('SELECT COUNT(*) FROM logins WHERE ip = ? AND created_at > ?');
@@ -334,15 +342,26 @@ switch ($a) {
     if ($limit > 0 && count($list) >= $limit) out(402, array('error' => 'Достигнут лимит проектов (' . $limit . '). Напишите в Telegram для расширения.'));
     $norm = norm_project_url(acc_v($in['url'], ''));
     if (!$norm) out(400, array('error' => 'Укажите корректный адрес сайта, например example.ru'));
+    $category = project_category(acc_v($in['category'], null));
     try {
-      $db->prepare('INSERT INTO projects (user_id, url, host, created_at) VALUES (?, ?, ?, ?)')
-        ->execute(array($u['id'], $norm['url'], $norm['host'], date('c')));
+      $db->prepare('INSERT INTO projects (user_id, url, host, created_at, category) VALUES (?, ?, ?, ?, ?)')
+        ->execute(array($u['id'], $norm['url'], $norm['host'], date('c'), $category));
     } catch (Exception $e) {
       out(409, array('error' => 'Этот сайт уже добавлен в проекты'));
     }
     $newId = (int)$db->lastInsertId();
     acc_lead($u, 'account-project', $norm['url'], 'Добавлен проект в ЛК: ' . $norm['host']);
     out(200, array('ok' => true, 'id' => $newId, 'projects' => user_projects($db, $u)));
+
+  case 'project_category':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['id'], 0);
+    $category = project_category(acc_v($in['category'], null));
+    $st = $db->prepare('UPDATE projects SET category = ? WHERE id = ? AND user_id = ?');
+    $st->execute(array($category, $pid, $u['id']));
+    if (!$st->rowCount()) out(404, array('error' => 'Проект не найден'));
+    out(200, array('ok' => true, 'category' => $category));
 
   case 'project_delete':
     need_post($method);

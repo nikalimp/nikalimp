@@ -34,6 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getCaseStudies().map((c) => ({ url: `${site.url}/cases/${c.slug}/`, priority: 0.7 })),
     { url: `${site.url}/contacts/`, priority: 0.6 },
     { url: `${site.url}/partners/`, priority: 0.6 },
+    { url: `${site.url}/updates/`, priority: 0.6 },
+    { url: `${site.url}/backlog/`, priority: 0.5 },
     { url: `${site.url}/terms/`, priority: 0.3 },
     { url: `${site.url}/privacy-policy/`, priority: 0.3 },
     { url: `${site.url}/consent/`, priority: 0.2 },

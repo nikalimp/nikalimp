@@ -21,6 +21,10 @@ function finish($code, $data, $isJson) {
     echo json_encode($data, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0);
     exit;
   }
+  if (!empty($GLOBALS['isIdea'])) {
+    header('Location: /backlog/#idea-' . (isset($data['ok']) ? 'sent' : 'error'), true, 303);
+    exit;
+  }
   $back = v($_SERVER['HTTP_REFERER'], '/');
   if (!preg_match('~^https://(www\.)?nikalimp\.ru/~', $back)) $back = 'https://nikalimp.ru/';
   $back = preg_replace('~[?#].*$~', '', $back) . (isset($data['ok']) ? '?lead=sent' : '?lead=error') . '#lead';
@@ -34,6 +38,7 @@ if ($origin && !preg_match('~^https?://(www\.)?nikalimp\.ru$|^http://localhost(:
 
 $in = $isJson ? json_decode(file_get_contents('php://input'), true) : $_POST;
 if (!is_array($in)) finish(400, array('error' => 'Пустая заявка'), $isJson);
+$isIdea = v($in['offer']) === 'backlog-idea';
 
 function clean($s, $max) {
   $s = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$s)));
@@ -52,22 +57,49 @@ $lead = array(
 
 // Бот заполнил скрытое поле — отвечаем «успешно», но заявку не сохраняем
 if (trim((string)v($in['company'])) !== '') finish(200, array('ok' => true), $isJson);
-if ($lead['name'] === '' || $lead['contact'] === '') finish(400, array('error' => 'Укажите имя и контакт'), $isJson);
-if (v($in['consent']) !== 'yes' && v($in['consent']) !== true) finish(400, array('error' => 'Нужно согласие на обработку данных'), $isJson);
+if ($isIdea) {
+  $idea = v($in['task']);
+  $contact = v($in['contact']);
+  if (!is_string($idea) || !is_string($contact)) finish(400, array('error' => 'Проверьте поля формы'), $isJson);
+  $idea = trim(str_replace(array("\r\n", "\r"), "\n", strip_tags($idea)));
+  $length = function_exists('mb_strlen') ? mb_strlen($idea, 'UTF-8') : preg_match_all('/./us', $idea, $chars);
+  if (!$length || !preg_match('/\S/u', $idea)) finish(400, array('error' => 'Опишите вашу идею'), $isJson);
+  if ($length > 2000) finish(400, array('error' => 'Сократите идею до 2 000 символов'), $isJson);
+  $contact = preg_replace('~^https?://t\.me/~i', '', trim($contact));
+  $contact = ltrim($contact, '@');
+  if ($contact !== '' && !preg_match('/^[a-zA-Z0-9_]{1,32}$/D', $contact)) finish(400, array('error' => 'Укажите имя пользователя в Telegram, например @username'), $isJson);
+  $lead['name'] = 'Идея для бэклога';
+  $lead['contact'] = $contact === '' ? '' : '@' . $contact;
+  $lead['site'] = '';
+  $lead['task'] = $idea;
+  $lead['page'] = '/backlog/';
+} elseif ($lead['name'] === '' || $lead['contact'] === '') {
+  finish(400, array('error' => 'Укажите имя и контакт'), $isJson);
+}
+if ((!$isIdea || $lead['contact'] !== '') && v($in['consent']) !== 'yes' && v($in['consent']) !== true) {
+  finish(400, array('error' => 'Нужно согласие на обработку данных'), $isJson);
+}
 
 $DIR = dirname(dirname(dirname(__DIR__))) . '/leads';
 @mkdir($DIR, 0700, true);
 
 // Не больше PER_HOUR заявок с одного IP за час
 $limFile = $DIR . '/limits.json';
-$lim = @json_decode(@file_get_contents($limFile), true);
+$lock = @fopen($limFile, 'c+');
+if (!$lock || !flock($lock, LOCK_EX)) finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
+$lim = json_decode(stream_get_contents($lock), true);
 if (!is_array($lim)) $lim = array();
 $now = time();
 foreach ($lim as $k => $ts) { $lim[$k] = array_values(array_filter((array)$ts, function ($t) use ($now) { return $t > $now - 3600; })); if (!$lim[$k]) unset($lim[$k]); }
 $key = md5($lead['ip']);
 if (isset($lim[$key]) && count($lim[$key]) >= PER_HOUR) finish(429, array('error' => 'Слишком много заявок подряд'), $isJson);
 $lim[$key][] = $now;
-@file_put_contents($limFile, json_encode($lim), LOCK_EX);
+rewind($lock);
+$encoded = json_encode($lim);
+if (fwrite($lock, $encoded) !== strlen($encoded) || !ftruncate($lock, strlen($encoded))) {
+  finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
+}
+fclose($lock);
 
 $saved = @file_put_contents($DIR . '/leads.jsonl', json_encode($lead, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0) . "\n", FILE_APPEND | LOCK_EX) !== false;
 

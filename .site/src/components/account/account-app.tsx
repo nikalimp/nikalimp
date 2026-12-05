@@ -142,15 +142,15 @@ class AccountErrorBoundary extends Component<{ children: ReactNode }, { hasError
   }
 }
 
-export function AccountApp() {
+export function AccountApp({ categories }: { categories: Record<string, string> }) {
   return (
     <AccountErrorBoundary>
-      <AccountAppInner />
+      <AccountAppInner categories={categories} />
     </AccountErrorBoundary>
   );
 }
 
-function AccountAppInner() {
+function AccountAppInner({ categories }: { categories: Record<string, string> }) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [bot, setBot] = useState("nikalimpbot");
@@ -320,11 +320,13 @@ function AccountAppInner() {
       <div className="flex h-14 items-center gap-2 border-b px-3">
         <ProjectSwitcher
           projects={projects}
+          categories={categories}
           activeId={activeProject?.id ?? null}
           limit={user.projectLimit ?? 2}
           suggestedUrl={siteToAdd}
           onSelect={handleSelectProject}
           onProjectsChange={handleProjectsChange}
+          onCategoryChange={(id, category) => setProjects((list) => list.map((project) => project.id === id ? { ...project, category } : project))}
         />
         <button
           type="button"
