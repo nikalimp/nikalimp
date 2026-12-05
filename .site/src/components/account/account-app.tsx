@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
   Menu,
   Newspaper,
   SearchCheck,
+  Radar,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -20,6 +21,9 @@ import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
 import { AuditTab } from "./audit-tab";
 import { BlogTab, CollectionsTab, NewsTab } from "./content-tabs";
+import { AccountCart } from "./account-cart";
+import { CollectionCards } from "./collection-cards";
+import { GeoWorkspace } from "./geo-workspace";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
 import {
@@ -44,6 +48,7 @@ type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ clas
 const NAV: NavItem[] = [
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
   { id: "audit", label: "Аудит сайта", icon: SearchCheck },
+  { id: "geo", label: "GEO-замеры", icon: Radar },
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
   { id: "blog", label: "Блог", icon: Calendar },
@@ -163,15 +168,22 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
   const [mobileNav, setMobileNav] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
 
+  const dataRequest = useRef(0);
+
   async function loadProjectData(projectId: number | null) {
+    const requestId = ++dataRequest.current;
+    setSnapshot(null);
+    setRoadmap({});
     try {
       const res = await accGet<{ snapshot: AccountSnapshotResponse | null; roadmap?: Record<string, boolean> }>(
         "data",
         projectId ? { project_id: projectId } : undefined,
       );
+      if (dataRequest.current !== requestId) return;
       setSnapshot(normalizeAccountSnapshot(res.snapshot));
       setRoadmap(res.roadmap ?? {});
     } catch {
+      if (dataRequest.current !== requestId) return;
       setSnapshot(null);
       setRoadmap({});
     }
@@ -255,6 +267,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
     } catch {
       // ignore
     }
+    dataRequest.current++;
     setUser(null);
     setProjects([]);
     setActiveProjectId(null);
@@ -379,6 +392,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
 
   return (
     <div className="fixed inset-0 z-50 flex bg-background text-foreground">
+      <AccountCart key={user.id} projectId={activeProject?.id ?? 0}>
       <aside className="hidden w-64 shrink-0 border-r bg-card md:block">{sidebarContent}</aside>
 
       {mobileNav && (
@@ -424,27 +438,40 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto p-4 pb-32 md:p-6 md:pb-32">
           <div className="mx-auto max-w-5xl">
             {tab === "analytics" && (
               <AnalyticsTab
+                key={activeProject?.id ?? 0}
                 report={snapshot?.analytics}
                 access={access}
                 site={activeProject?.host}
+                projectName={activeProject?.name}
                 projectId={activeProject?.id ?? 0}
                 roadmap={roadmap}
                 activity={snapshot?.activity}
+                collectionsReady={Boolean(snapshot?.collections?.length)}
+                blogReady={Boolean(snapshot?.blog?.length)}
+                onAudit={() => selectTab("audit")}
                 onRoadmapChange={setRoadmap}
               />
             )}
             {tab === "audit" && (
               <AuditTab
+                key={activeProject?.id ?? 0}
+                categories={categories}
                 project={activeProject}
                 requestedSite={siteToAdd}
                 onProjectAdded={handleProjectsChange}
               />
             )}
-            {tab === "collections" && <CollectionsTab items={snapshot?.collections} />}
+            {tab === "geo" && <GeoWorkspace project={activeProject} />}
+            {tab === "collections" && (
+              <div className="space-y-6">
+                <CollectionCards category={activeProject?.category} />
+                {Boolean(snapshot?.collections?.length) && <CollectionsTab items={snapshot?.collections} />}
+              </div>
+            )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
             {tab === "blog" && <BlogTab items={snapshot?.blog} site={activeProject?.host} />}
             {tab === "profile" && (
@@ -457,6 +484,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
           </div>
         </div>
       </div>
+      </AccountCart>
     </div>
   );
 }

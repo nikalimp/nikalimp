@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Check, Globe, Loader2, Plus, RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, Globe, Loader2, RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
+import { ProjectForm } from "./project-form";
 import { audit, priorities, score, type Status } from "@/lib/audit";
 import { accGet, accPost, type AccountProject, type AuditRecord } from "@/lib/account";
 import { cn } from "@/lib/utils";
@@ -22,14 +23,14 @@ function fmtDate(iso: string): string {
 export function AuditTab({
   project,
   requestedSite,
+  categories,
   onProjectAdded,
 }: {
   project: AccountProject | null;
   requestedSite: string;
+  categories: Record<string, string>;
   onProjectAdded: (projects: AccountProject[], selectId: number) => void;
 }) {
-  const [newUrl, setNewUrl] = useState(requestedSite);
-  const [adding, setAdding] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [audits, setAudits] = useState<AuditRecord[]>([]);
@@ -57,22 +58,6 @@ export function AuditTab({
 
   const active = audits.find((a) => a.id === selectedId) ?? audits[0] ?? null;
 
-  async function addFirstProject(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newUrl.trim()) return;
-    setAdding(true);
-    setError("");
-    try {
-      const res = await accPost<{ ok: boolean; id: number; projects: AccountProject[] }>("project_add", { url: newUrl.trim() });
-      setNewUrl("");
-      onProjectAdded(res.projects, res.id);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setAdding(false);
-    }
-  }
-
   async function runAudit() {
     if (!project) return;
     setRunning(true);
@@ -81,7 +66,7 @@ export function AuditTab({
       const r = await fetch("/api/audit.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: project.url }),
+        body: JSON.stringify({ url: project.url, fresh: Boolean(active) }),
       });
       const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
@@ -90,6 +75,7 @@ export function AuditTab({
       const seoGroups = audit(d.facts, "seo");
       const geoGroups = audit(d.facts, "geo");
       const allGroups = [...siteGroups, ...seoGroups, ...geoGroups];
+      const currentChecks = allGroups.flatMap((group) => group.checks);
 
       const sections = [
         { label: "Техника", score: score(siteGroups) },
@@ -107,7 +93,12 @@ export function AuditTab({
           return true;
         })
         .slice(0, 8)
-        .map((c) => ({ title: c.title, detail: c.fix || c.why, status: c.status }));
+        .map((c) => ({ id: c.id, title: c.title, detail: c.fix || c.why, status: c.status, value: c.value }));
+
+      const verification = active?.report?.top?.map((item) => {
+        const result = currentChecks.find((check) => item.id ? check.id === item.id : check.title === item.title);
+        return { title: item.title, status: result?.status ?? "unknown", value: result?.value };
+      });
 
       const counts = allGroups
         .flatMap((g) => g.checks)
@@ -124,7 +115,7 @@ export function AuditTab({
         project_id: project.id,
         mode: "full",
         score: total,
-        report: { counts, sections, top, groups: compactGroups },
+        report: { counts, sections, top, groups: compactGroups, verification, checks: Object.fromEntries(currentChecks.map(({ id, status }) => [id, status])) },
       });
 
       await loadHistory(project.id);
@@ -159,25 +150,9 @@ export function AuditTab({
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           Аудит запускается по добавленному проекту. Бесплатно можно добавить до 2 сайтов — потом их можно переключать в меню слева.
         </p>
-        <form onSubmit={addFirstProject} className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <input
-            type="text"
-            placeholder="example.ru"
-            aria-label="Адрес сайта"
-            value={newUrl}
-            onChange={(e) => setNewUrl(e.target.value)}
-            className="h-10 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
-          />
-          <Button type="submit" disabled={adding} className="h-10">
-            {adding ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-            Добавить проект
-          </Button>
-        </form>
-        {error && (
-          <p className="mt-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
-            {error}
-          </p>
-        )}
+        <div className="mt-4">
+          <ProjectForm suggestedUrl={requestedSite} categories={categories} onAdded={onProjectAdded} />
+        </div>
       </div>
     );
   }
@@ -231,7 +206,7 @@ export function AuditTab({
                 </div>
                 <Button type="button" variant="outline" size="sm" disabled={running} onClick={runAudit}>
                   <RefreshCw className="size-3.5" />
-                  Повторить
+                  Проверить исправления
                 </Button>
               </div>
             </div>
@@ -264,6 +239,23 @@ export function AuditTab({
               </div>
             ) : null}
 
+            {Boolean(active.report?.verification?.length) && (
+              <section>
+                <h3 className="mb-2 text-sm font-semibold">Проверка исправлений</h3>
+                <ul className="divide-y rounded-lg border bg-background px-3 text-sm">
+                  {active.report?.verification?.map((item) => (
+                    <li key={item.title} className="py-2">
+                      <p>{item.title}</p>
+                      <p className={cn("text-xs", item.status === "pass" ? "text-brand" : "text-muted-foreground")}>
+                        {item.status === "pass" ? "Исправлено" : item.status === "warn" || item.status === "fail" ? "Требует внимания" : "Результат пока не подтверждён"}
+                        {item.value && ` · ${item.value}`}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {active.report?.top && active.report.top.length > 0 && (
               <div className="space-y-2.5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -280,6 +272,7 @@ export function AuditTab({
                       <div>
                         <p className="font-medium text-foreground">{item.title}</p>
                         <p className="mt-0.5 text-muted-foreground">{item.detail}</p>
+                        {item.value && <p className="mt-1 text-muted-foreground">Результат проверки · {item.value}</p>}
                       </div>
                     </li>
                   ))}

@@ -49,11 +49,12 @@ if (!preg_match('/^[a-z0-9.-]+\.[a-z0-9-]{2,}$/', $host)) out(400, array('error'
 $path = isset($p['path']) && $p['path'] !== '' ? $p['path'] : '/';
 $query = isset($p['query']) ? '?' . $p['query'] : '';
 $start = strtolower($p['scheme']) . '://' . $host . $path . $query;
+$preview = v($in['preview']) === true;
 
 // --- Лимит: 30 проверок в час с одного IP -------------------------------------------------------------
 $ip = v($_SERVER['REMOTE_ADDR'], '0');
 $cacheFile = $DIR . '/cache/' . md5($start) . '.json';
-if (is_file($cacheFile) && filemtime($cacheFile) > time() - 1800) { echo file_get_contents($cacheFile); exit; }
+if (!$preview && v($in['fresh']) !== true && is_file($cacheFile) && filemtime($cacheFile) > time() - 1800) { echo file_get_contents($cacheFile); exit; }
 $fp = fopen($DIR . '/limits.json', 'c+');
 if ($fp) {
   flock($fp, LOCK_EX);
@@ -176,6 +177,13 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     $h['headings'][] = array((int)substr($n->nodeName, 1), mb_substr(trim(preg_replace('/\s+/u', ' ', $n->textContent)), 0, 160));
   }
   foreach ($xp->query('//meta[starts-with(@property,"og:")]') as $n) $h['og'][$n->getAttribute('property')] = mb_substr($n->getAttribute('content'), 0, 300);
+  if ($preview) {
+    if ($page['status'] >= 400) out(200, array('ok' => false, 'error' => 'Сайт не отдал страницу для автозаполнения'));
+    out(200, array('ok' => true,
+      'name' => $h['og']['og:site_name'] ?? $one('//meta[@name="application-name"]/@content') ?? $h['title'],
+      'description' => $h['description'] ?? $h['og']['og:description'] ?? null,
+      'source' => $final));
+  }
   foreach ($xp->query('//meta[starts-with(@name,"twitter:")]') as $n) $h['twitter'][$n->getAttribute('name')] = mb_substr($n->getAttribute('content'), 0, 300);
   foreach ($xp->query('//script[@type="application/ld+json"]') as $n) {
     $j = json_decode(trim($n->textContent), true);
@@ -255,6 +263,7 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     elseif (stripos($html, 'cdn.shopify.com') !== false) $h['generator'] = 'Shopify';
   }
 }
+if ($preview) out(200, array('ok' => false, 'error' => 'На странице нет данных для автозаполнения'));
 $facts['html'] = $h;
 
 // --- Служебные файлы и варианты адреса ------------------------------------------------------------------

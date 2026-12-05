@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, Loader2, Plus, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, Globe, Plus, Trash2 } from "lucide-react";
 import { accPost, type AccountProject } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { BusinessCategorySelect } from "./business-category-select";
+import { ProjectForm } from "./project-form";
 
 export function ProjectSwitcher({
   projects,
@@ -29,8 +29,6 @@ export function ProjectSwitcher({
   const unlimited = limit === 0;
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [url, setUrl] = useState("");
-  const [category, setCategory] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -48,25 +46,6 @@ export function ProjectSwitcher({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
-
-  async function addProject(e: React.FormEvent) {
-    e.preventDefault();
-    if (!url.trim()) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await accPost<{ ok: boolean; id: number; projects: AccountProject[] }>("project_add", { url: url.trim(), category });
-      setUrl("");
-      setCategory("");
-      setAdding(false);
-      setOpen(false);
-      onProjectsChange(res.projects, res.id);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function changeCategory(id: number, selected: string) {
     setBusy(true);
@@ -113,7 +92,7 @@ export function ProjectSwitcher({
           ) : (
             <Globe className="size-4 shrink-0 text-muted-foreground" />
           )}
-          <span className="truncate">{active ? active.host : "Добавить сайт"}</span>
+          <span className="truncate">{active ? active.name || active.host : "Добавить сайт"}</span>
         </span>
         <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
@@ -146,7 +125,7 @@ export function ProjectSwitcher({
                         height={16}
                         className="size-4 shrink-0 rounded-xs"
                       />
-                      <span className="truncate">{p.host}</span>
+                      <span className="truncate" title={p.host}>{p.name || p.host}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1">
                       {isSelected && <Check className="size-3.5 text-brand" />}
@@ -182,36 +161,22 @@ export function ProjectSwitcher({
                 Лимит проектов ({limit}) исчерпан. Удалите один или напишите в Telegram для расширения.
               </p>
             ) : adding ? (
-              <form onSubmit={addProject} className="space-y-2 p-1">
-                <input
-                  type="text"
-                  placeholder="example.ru"
-                  value={url}
-                  onChange={(e) => {
-                    setUrl(e.target.value);
-                    if (error) setError("");
+              <div className="p-1">
+                <ProjectForm
+                  suggestedUrl={suggestedUrl}
+                  categories={categories}
+                  onAdded={(list, id) => {
+                    setAdding(false);
+                    setOpen(false);
+                    onProjectsChange(list, id);
                   }}
-                  autoFocus
-                  className="h-8 w-full rounded-md border bg-background px-2.5 text-xs outline-none focus-visible:border-ring"
+                  onCancel={() => setAdding(false)}
                 />
-                <BusinessCategorySelect categories={categories} value={category} onChange={(event) => setCategory(event.currentTarget.value)} />
-                {error && <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>}
-                <div className="flex gap-1.5">
-                  <Button type="submit" size="sm" className="h-7 flex-1 text-xs" disabled={busy}>
-                    {busy ? <Loader2 className="size-3 animate-spin" /> : "Добавить"}
-                  </Button>
-                  <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setAdding(false)}>
-                    Отмена
-                  </Button>
-                </div>
-              </form>
+              </div>
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  setUrl((value) => value || suggestedUrl || "");
-                  setAdding(true);
-                }}
+                onClick={() => setAdding(true)}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-brand transition-colors hover:bg-brand-bg/60"
               >
                 <Plus className="size-3.5" />
