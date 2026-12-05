@@ -1,6 +1,6 @@
 {
  "host": "nikalimp.ru",
- "generated": "2026-12-05T05:46:18.053Z",
+ "generated": "2026-12-05T13:03:52.937Z",
  "period": [
   "2026-11-07",
   "2026-12-04"
@@ -519,7 +519,7 @@
     "NO_METRIKA_COUNTER_CRAWL_ENABLED": {
      "severity": "POSSIBLE_PROBLEM",
      "state": "PRESENT",
-     "last_state_update": "2026-12-05T08:05:27.056+03:00"
+     "last_state_update": "2026-12-05T15:05:26.769+03:00"
     },
     "DNS_ERROR": {
      "severity": "FATAL",

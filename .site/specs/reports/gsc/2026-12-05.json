@@ -1,6 +1,6 @@
 {
  "site": "sc-domain:nikalimp.ru",
- "generated": "2026-12-05T05:46:15.321Z",
+ "generated": "2026-12-05T13:03:49.817Z",
  "period": {
   "current": [
    "2026-11-05",
@@ -53736,20 +53736,20 @@
   {
    "path": "https://nikalimp.ru/sitemap.xml",
    "lastSubmitted": "2026-11-07T07:12:24.480Z",
-   "lastDownloaded": "2026-12-03T01:51:33.280Z",
+   "lastDownloaded": "2026-12-05T07:10:08.170Z",
    "isPending": false,
    "errors": "0",
    "warnings": "0",
    "contents": [
     {
      "type": "web",
-     "submitted": "10392",
+     "submitted": "11234",
      "indexed": "0"
     }
    ]
   }
  ],
- "sitemapUrls": 10397,
+ "sitemapUrls": 11234,
  "pagesWithImpressions": 5000,
  "bySection": {
   "/": {
@@ -53897,8 +53897,8 @@
    "impressions": 28
   },
   "/tools/": {
-   "urls": 2214,
-   "withImpressions": 825,
+   "urls": 2671,
+   "withImpressions": 1282,
    "clicks": 439,
    "impressions": 54009
   },
@@ -53951,8 +53951,8 @@
    "impressions": 31767
   },
   "/sites/": {
-   "urls": 4094,
-   "withImpressions": 479,
+   "urls": 4474,
+   "withImpressions": 469,
    "clicks": 56,
    "impressions": 3926
   },
@@ -53988,9 +53988,10 @@
   }
  },
  "coverage": {
-  "Страница отправлена и проиндексирована": 33,
-  "URL неизвестен Google": 4,
-  "Обнаружена, не проиндексирована": 23
+  "Страница отправлена и проиндексирована": 32,
+  "Обнаружена, не проиндексирована": 14,
+  "URL неизвестен Google": 13,
+  "fetch failed": 1
  },
  "inspections": [
   {
@@ -54467,10 +54468,11 @@
    "url": "https://nikalimp.ru/updates/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "URL неизвестен Google",
+   "coverageState": "Обнаружена, не проиндексирована",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54526,22 +54528,20 @@
    "url": "https://nikalimp.ru/glossary/website-administration/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/tools/1s-fresh/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54573,33 +54573,30 @@
    "url": "https://nikalimp.ru/plugins/spec-coding/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/design-systems/atlassian/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/ui-libraries/8bitcn/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54617,22 +54614,20 @@
    "url": "https://nikalimp.ru/startups/c/ai/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/sites/c/business/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54667,11 +54662,10 @@
    "url": "https://nikalimp.ru/blog/seo-ne-umerlo/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54711,11 +54705,10 @@
    "url": "https://nikalimp.ru/agents/geo-auditor/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54733,29 +54726,15 @@
    "url": "https://nikalimp.ru/design-systems/fluent-2/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/ui-libraries/aceternity-ui/",
-   "hasImpressions": false,
-   "verdict": "PASS",
-   "coverageState": "Страница отправлена и проиндексирована",
-   "indexingState": "INDEXING_ALLOWED",
-   "robotsTxtState": "ALLOWED",
-   "pageFetchState": "SUCCESSFUL",
-   "lastCrawlTime": "2026-11-07T11:23:58Z",
-   "googleCanonical": "https://nikalimp.ru/ui-libraries/aceternity-ui/",
-   "userCanonical": "https://nikalimp.ru/ui-libraries/aceternity-ui/",
-   "crawledAs": "MOBILE",
-   "richResults": [
-    "Строки навигации"
-   ],
-   "richVerdict": "PASS"
+   "error": "fetch failed"
   },
   {
    "url": "https://nikalimp.ru/fonts/3270/",
@@ -54772,20 +54751,22 @@
    "url": "https://nikalimp.ru/startups/c/telegram-bots/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "URL неизвестен Google",
+   "coverageState": "Обнаружена, не проиндексирована",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/sites/c/business/food/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "URL неизвестен Google",
+   "coverageState": "Обнаружена, не проиндексирована",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
+   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
@@ -54814,22 +54795,20 @@
    "url": "https://nikalimp.ru/blog/free-seo-audit-tools/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   },
   {
    "url": "https://nikalimp.ru/glossary/feed-algorithm/",
    "hasImpressions": false,
    "verdict": "NEUTRAL",
-   "coverageState": "Обнаружена, не проиндексирована",
+   "coverageState": "URL неизвестен Google",
    "indexingState": "INDEXING_STATE_UNSPECIFIED",
    "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
    "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-   "crawledAs": "CRAWLING_USER_AGENT_UNSPECIFIED",
    "richResults": []
   }
  ]
