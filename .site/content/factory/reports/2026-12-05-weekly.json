@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-05",
+  "project": "nikalimp.ru",
+  "site": "https://nikalimp.ru/",
+  "period": [
+    "2026-11-05",
+    "2026-12-02"
+  ],
+  "kpi": [
+    {
+      "label": "Клики GSC (28д)",
+      "value": "2868",
+      "note": "Google Search Console"
+    },
+    {
+      "label": "Показы GSC (28д)",
+      "value": "291335",
+      "note": "позиция 17"
+    },
+    {
+      "label": "Лиды (Метрика)",
+      "value": "2",
+      "note": "bySource totals[0] / нет данных"
+    },
+    {
+      "label": "GEO",
+      "value": "—",
+      "note": "замер не выполнялся"
+    }
+  ],
+  "source": {
+    "gsc": "nikalimp/.site/specs/reports/gsc/2026-12-05.json",
+    "yandex": "nikalimp/.site/specs/reports/yandex/2026-12-05.json"
+  },
+  "note": "Собственный сайт. Вебмастер отдаёт summary/indexing, но поисковые запросы пустые (count=0). В GSC рост кликов/показов."
+}
