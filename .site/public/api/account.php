@@ -368,6 +368,22 @@ switch ($a) {
     if (!$st->rowCount()) out(404, array('error' => 'Проект не найден'));
     out(200, array('ok' => true, 'category' => $category));
 
+  case 'project_update':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['id'], 0);
+    $category = project_category(acc_v($in['category'], null));
+    $name = geo_clean($in['name'] ?? null, 100);
+    $description = geo_clean($in['description'] ?? null, 400);
+    $st = $db->prepare('UPDATE projects SET name = ?, description = ?, category = ? WHERE id = ? AND user_id = ?');
+    $st->execute(array($name, $description, $category, $pid, $u['id']));
+    if (!$st->rowCount()) {
+      $chk = $db->prepare('SELECT id FROM projects WHERE id = ? AND user_id = ?');
+      $chk->execute(array($pid, $u['id']));
+      if (!$chk->fetchColumn()) out(404, array('error' => 'Проект не найден'));
+    }
+    out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
+
   case 'project_delete':
     need_post($method);
     $u = need_user();
@@ -404,15 +420,15 @@ switch ($a) {
     need_post($method);
     $u = need_user();
     $selection = acc_v($in['selection'], array());
-    if (!is_array($selection) || !$selection || count($selection) > 300) out(400, array('error' => 'Корзина пуста или содержит слишком много позиций'));
+    if (!is_array($selection) || !$selection || count($selection) > 300) out(400, array('error' => 'Заказ пуст или содержит слишком много позиций'));
     foreach ($selection as $token) {
-      if (!is_string($token) || !preg_match('/^[a-f0-9]{24}$/D', $token)) out(400, array('error' => 'Обновите корзину и попробуйте ещё раз'));
+      if (!is_string($token) || !preg_match('/^[a-f0-9]{24}$/D', $token)) out(400, array('error' => 'Обновите заказ и попробуйте ещё раз'));
     }
     collection_orders_db($db);
     try {
       collection_submit($db, $u, $selection);
     } catch (Throwable $e) {
-      out(503, array('error' => 'Не удалось оформить заказ. Позиции остались в корзине'));
+      out(503, array('error' => 'Не удалось оформить заказ. Позиции остались в заказе'));
     }
     out(200, array('items' => collection_rows($db, $u['id'])));
 
@@ -500,26 +516,40 @@ switch ($a) {
     acc_lead($u, 'account-' . $kind, acc_v($ob['site'], ''), $kinds[$kind] . ($note ? '. ' . $note : ''));
     out(200, array('ok' => true));
 
-  // --- Аудиты: строго по выбранному проекту пользователя ----------------------------------------------
+  // --- Аудиты: хранится только последний аудит проекта на режим (seo / geo), запуск раз в неделю ------
   case 'audits':
     $u = need_user();
     $pid = (int)acc_v($_GET['project_id'], 0);
+    $modeParam = (string)acc_v($_GET['mode'], '');
+    $modeSql = '';
+    if ($modeParam === 'geo') {
+      $modeSql = " AND mode = 'geo'";
+    } elseif ($modeParam === 'seo') {
+      $modeSql = " AND mode IN ('seo', 'site', 'full')";
+    }
     if ($pid > 0) {
       $projHost = '';
       foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $projHost = $pr['host']; break; } }
       if ($projHost !== '') {
-        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?)) ORDER BY id DESC LIMIT 20');
+        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?))' . $modeSql . ' ORDER BY id DESC LIMIT 1');
         $st->execute(array($u['id'], $pid, '%' . $projHost . '%'));
       } else {
-        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND project_id = ? ORDER BY id DESC LIMIT 20');
+        $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? AND project_id = ?' . $modeSql . ' ORDER BY id DESC LIMIT 1');
         $st->execute(array($u['id'], $pid));
       }
     } else {
-      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ? ORDER BY id DESC LIMIT 20');
+      $st = $db->prepare('SELECT id, project_id, url, mode, score, report, summary, created_at FROM audits WHERE user_id = ?' . $modeSql . ' ORDER BY id DESC LIMIT 1');
       $st->execute(array($u['id']));
     }
     $rows = array_map(function ($r) { $r['id'] = (int)$r['id']; $r['project_id'] = (int)$r['project_id']; $r['score'] = (int)$r['score']; $r['report'] = json_decode($r['report'], true); return $r; }, $st->fetchAll());
-    out(200, array('audits' => $rows, 'summaryEnabled' => !empty($cfg['llm']['key'])));
+    $nextAllowedAt = null;
+    if (!empty($rows[0]['created_at'])) {
+      $ts = strtotime($rows[0]['created_at']);
+      if ($ts && ($ts + 7 * 86400) > time()) {
+        $nextAllowedAt = date('c', $ts + 7 * 86400);
+      }
+    }
+    out(200, array('audits' => $rows, 'nextAllowedAt' => $nextAllowedAt, 'summaryEnabled' => !empty($cfg['llm']['key'])));
 
   case 'audit_save':
     need_post($method);
@@ -530,12 +560,25 @@ switch ($a) {
     foreach ($projects as $pr) { if ($pr['id'] === $pid) { $proj = $pr; break; } }
     if (!$proj) out(400, array('error' => 'Сначала добавьте сайт в проекты (до 2 сайтов бесплатно)'));
     $url = $proj['url'];
-    $mode = in_array(acc_v($in['mode']), array('full', 'site', 'seo', 'geo')) ? $in['mode'] : 'full';
-    $report = json_encode(acc_v($in['report'], array()), JSON_UNESCAPED_UNICODE);
+    $mode = in_array(acc_v($in['mode']), array('full', 'site', 'seo', 'geo')) ? $in['mode'] : 'seo';
+    $modeSql = $mode === 'geo' ? " AND mode = 'geo'" : " AND mode IN ('seo', 'site', 'full')";
+    $stPrev = $db->prepare('SELECT id, score, created_at FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?))' . $modeSql . ' ORDER BY id DESC LIMIT 1');
+    $stPrev->execute(array($u['id'], $proj['id'], '%' . $proj['host'] . '%'));
+    $prev = $stPrev->fetch();
+    if ($prev && !empty($prev['created_at'])) {
+      $prevTs = strtotime($prev['created_at']);
+      if ($prevTs && ($prevTs + 7 * 86400) > time()) {
+        out(429, array('error' => 'Аудит проекта доступен раз в неделю. Следующая проверка — ' . date('d.m.Y', $prevTs + 7 * 86400)));
+      }
+    }
+    $reportData = is_array(acc_v($in['report'])) ? $in['report'] : array();
+    if ($prev && !isset($reportData['prevScore'])) {
+      $reportData['prevScore'] = (int)$prev['score'];
+    }
+    $report = json_encode($reportData, JSON_UNESCAPED_UNICODE);
     if (strlen($report) > 60000) out(400, array('error' => 'Слишком большой отчёт'));
-    $st = $db->prepare('SELECT COUNT(*) FROM audits WHERE user_id = ? AND created_at > ?');
-    $st->execute(array($u['id'], date('c', time() - 86400)));
-    if ((int)$st->fetchColumn() >= 20) out(429, array('error' => 'Не больше 20 аудитов в сутки'));
+    $db->prepare('DELETE FROM audits WHERE user_id = ? AND (project_id = ? OR (project_id = 0 AND LOWER(url) LIKE ?))' . $modeSql)
+      ->execute(array($u['id'], $proj['id'], '%' . $proj['host'] . '%'));
     $db->prepare('INSERT INTO audits (user_id, project_id, url, mode, score, report, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       ->execute(array($u['id'], $proj['id'], $url, $mode, max(0, min(100, (int)acc_v($in['score'], 0))), $report, date('c')));
     out(200, array('id' => (int)$db->lastInsertId()));

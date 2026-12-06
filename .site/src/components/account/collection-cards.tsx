@@ -62,7 +62,7 @@ export function CollectionCards({ category }: { category?: string | null }) {
     <div className="space-y-6">
       <section aria-label="Рекомендации">
         <h2 className="mb-3 text-lg font-semibold">Рекомендации</h2>
-        {!category && <p className="mb-3 text-sm text-muted-foreground">Укажите категорию бизнеса в меню проектов, чтобы получить больше рекомендаций.</p>}
+        {!category && <p className="mb-3 text-sm text-muted-foreground">Укажите категорию бизнеса в настройках профиля, чтобы получить больше рекомендаций.</p>}
         {recommendations.length ? cards(recommendations) : <p className="text-sm text-muted-foreground">Все рекомендации по вашей категории уже в разделе «Готово».</p>}
         {other.length > 0 && (
           <details className="mt-4">

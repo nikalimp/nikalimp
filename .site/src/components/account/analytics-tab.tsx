@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Activity, Check, ChevronDown, Copy, ExternalLink, ListChecks, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Activity, Check, ChevronDown, Copy, ExternalLink, ListChecks, Loader2, TrendingDown, TrendingUp, Zap } from "lucide-react";
 import { OrderButton } from "./order-banner";
 import { Button } from "@/components/ui/button";
-import { accGet, accPost, numFmt, type AccessInfo, type ActivityItem, type AuditRecord, type SeoReport, type SeoSource } from "@/lib/account";
+import { accGet, accPost, numFmt, type AccessInfo, type AccountTab, type ActivityItem, type AuditRecord, type SeoReport, type SeoSource } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { useAccountCart } from "./account-cart";
 
-const ROADMAP_STEPS = [
-  { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics" },
-  { id: "audit", label: "Провести единый аудит (Техника + SEO + GEO)", order: "audit-review" },
-  { id: "llms", label: "Внедрить llms.txt и Schema.org разметку", order: "geo" },
-  { id: "collections", label: "Запустить программные коллекции страниц", order: "collections" },
-  { id: "blog", label: "Подключить контент-завод и блог", order: "blog" },
+const ROADMAP_STEPS: { id: string; label: string; order: string; actionLabel: string; targetTab?: AccountTab }[] = [
+  { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics", actionLabel: "Инструкция доступа" },
+  { id: "audit", label: "Провести технический и SEO-аудит сайта", order: "audit-review", actionLabel: "Открыть SEO-аудит", targetTab: "audit" },
+  { id: "llms", label: "Внедрить llms.txt и Schema.org разметку", order: "geo", actionLabel: "Открыть GEO", targetTab: "geo" },
+  { id: "collections", label: "Запустить программные коллекции страниц", order: "collections", actionLabel: "Открыть коллекции", targetTab: "collections" },
+  { id: "blog", label: "Подключить Контент-завод", order: "blog", actionLabel: "Открыть Контент-завод", targetTab: "blog" },
 ];
 
 function pct(v: number): string {
@@ -129,6 +129,7 @@ function combineSources(sources: SeoSource[]): SeoSource {
 }
 
 function Sparkline({ daily }: { daily: { date: string; clicks: number; impressions: number }[] }) {
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
   if (daily.length < 2) return null;
   const W = 520;
   const H = 96;
@@ -144,10 +145,29 @@ function Sparkline({ daily }: { daily: { date: string; clicks: number; impressio
     daily.map((d, i) => `L${x(i).toFixed(1)},${yI(d.impressions).toFixed(1)}`).join(" ") +
     ` L${W},${H} Z`;
 
+  const hovered = activeIdx !== null ? daily[activeIdx] : null;
+  const hoveredCtr = hovered && hovered.impressions > 0 ? `${((hovered.clicks / hovered.impressions) * 100).toFixed(1)}%` : "—";
+
+  function selectFromPointer(e: React.PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    setActiveIdx(Math.round(ratio * (daily.length - 1)));
+  }
+
   return (
     <div className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">Клики и показы за 28 дней</span>
+        <span className="font-medium text-foreground">
+          {hovered ? (
+            <span className="tabular-nums">
+              {hovered.date} · клики <strong className="text-brand">{numFmt.format(hovered.clicks)}</strong> · показы{" "}
+              <strong className="text-foreground">{numFmt.format(hovered.impressions)}</strong> · CTR {hoveredCtr}
+            </span>
+          ) : (
+            "Клики и показы за 28 дней"
+          )}
+        </span>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-brand" /> Клики (пик {numFmt.format(maxC)})
@@ -157,9 +177,24 @@ function Sparkline({ daily }: { daily: { date: string; clicks: number; impressio
           </span>
         </div>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-24 w-full" role="img" aria-label="Динамика кликов и показов по дням">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        className="h-24 w-full cursor-crosshair touch-pan-y"
+        role="img"
+        aria-label="Динамика кликов и показов по дням"
+        onPointerMove={selectFromPointer}
+        onPointerDown={selectFromPointer}
+        onPointerLeave={() => setActiveIdx(null)}
+      >
         <path d={areaI} fill="var(--brand)" fillOpacity="0.14" />
         <path d={lineC} fill="none" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        {activeIdx !== null && hovered && (
+          <>
+            <line x1={x(activeIdx)} y1={0} x2={x(activeIdx)} y2={H} stroke="var(--brand)" strokeOpacity="0.35" strokeDasharray="3 3" strokeWidth="1.2" />
+            <circle cx={x(activeIdx)} cy={yC(hovered.clicks)} r="3.5" fill="var(--brand)" />
+          </>
+        )}
       </svg>
       <div className="mt-1 flex justify-between font-mono text-[11px] text-muted-foreground">
         <span>{daily[0].date}</span>
@@ -187,13 +222,13 @@ function CopyBadge({ value }: { value: string }) {
   );
 }
 
-function AccessGuide({ access, defaultOpen = false }: { access: AccessInfo; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+function AccessGuide({ access, open, onToggle }: { access: AccessInfo; open: boolean; onToggle: () => void }) {
   return (
     <div className="rounded-xl border bg-card">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        onClick={onToggle}
         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium hover:bg-accent/40"
       >
         <span>Как выдать доступ к Яндекс Вебмастеру и Google Search Console</span>
@@ -247,6 +282,7 @@ const EMPTY_SOURCES: SeoSource[] = [
 
 export function AnalyticsTab({
   report,
+  loading = false,
   access,
   site,
   projectName,
@@ -255,10 +291,11 @@ export function AnalyticsTab({
   activity,
   collectionsReady,
   blogReady,
-  onAudit,
+  onNavigate,
   onRoadmapChange,
 }: {
   report: SeoReport | null | undefined;
+  loading?: boolean;
   access: AccessInfo;
   site?: string;
   projectName?: string | null;
@@ -267,7 +304,7 @@ export function AnalyticsTab({
   activity?: ActivityItem[];
   collectionsReady: boolean;
   blogReady: boolean;
-  onAudit: () => void;
+  onNavigate: (tab: AccountTab) => void;
   onRoadmapChange: (next: Record<string, boolean>) => void;
 }) {
   const hasData = Boolean(report && Array.isArray(report.sources) && report.sources.length > 0);
@@ -275,7 +312,13 @@ export function AnalyticsTab({
   const [auditKnown, setAuditKnown] = useState(false);
   const [roadmapError, setRoadmapError] = useState("");
   const [savingStep, setSavingStep] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(!hasData);
+  const guideRef = useRef<HTMLDivElement>(null);
   const cart = useAccountCart();
+
+  useEffect(() => {
+    setGuideOpen(!hasData);
+  }, [hasData]);
 
   useEffect(() => {
     if (!projectId) return;
@@ -335,6 +378,38 @@ export function AnalyticsTab({
   const sourceLabel = (s: string) =>
     s === "all" ? "Общее" : s === "yandex" ? "Яндекс Вебмастер" : s === "google" ? "Google Search Console" : s;
 
+  const latestPrev = typeof latest?.report?.prevScore === "number" ? latest.report.prevScore : null;
+  const latestDiff = latest && latestPrev !== null ? latest.score - latestPrev : null;
+
+  function handleNextStepAction() {
+    if (!nextStep) {
+      onNavigate("audit");
+      return;
+    }
+    if (nextStep.targetTab) {
+      onNavigate(nextStep.targetTab);
+      return;
+    }
+    setGuideOpen(true);
+    guideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  if (loading && projectId) {
+    return (
+      <div className="space-y-5" aria-busy="true" aria-label="Загрузка данных проекта">
+        <div className="flex items-center gap-2 rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-brand" />
+          Загружаем данные проекта…
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-xl border bg-card/60" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <section className="rounded-xl border bg-card p-4" aria-labelledby="project-overview">
@@ -344,11 +419,27 @@ export function AnalyticsTab({
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
               <div><dt className="text-muted-foreground">Проект</dt><dd className="font-medium">{projectName || site}</dd></div>
               <div><dt className="text-muted-foreground">Данные SEO</dt><dd>{hasData ? (report?.fetchedAt ? new Date(report.fetchedAt).toLocaleDateString("ru-RU") : "Подключены") : "Пока нет данных"}</dd></div>
-              <div><dt className="text-muted-foreground">Последний аудит</dt><dd>{latest ? `${latest.score}/100 · ${new Date(latest.created_at).toLocaleDateString("ru-RU")}` : auditKnown ? "Аудит ещё не запускали" : "Нет свежего результата"}</dd></div>
+              <div>
+                <dt className="text-muted-foreground">Последний аудит</dt>
+                <dd className="flex flex-wrap items-center gap-1.5">
+                  {latest ? (
+                    <>
+                      <span>{latest.score}/100 · {new Date(latest.created_at).toLocaleDateString("ru-RU")}</span>
+                      {latestDiff !== null && latestDiff !== 0 && (
+                        <span className={cn("text-xs font-medium tabular-nums", latestDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
+                          ({latestDiff > 0 ? `+${latestDiff}` : latestDiff})
+                        </span>
+                      )}
+                    </>
+                  ) : auditKnown ? "Аудит ещё не запускали" : "Нет свежего результата"}
+                </dd>
+              </div>
             </dl>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
               <p>{nextStep ? <><strong>Следующий шаг</strong><span className="block text-muted-foreground">{nextStep.label}</span></> : "Основные шаги подтверждены."}</p>
-              <Button size="sm" variant="outline" onClick={onAudit}>{latest ? "Открыть проверку" : "Открыть аудит"}</Button>
+              <Button size="sm" variant="outline" onClick={handleNextStepAction}>
+                {nextStep ? nextStep.actionLabel : "Открыть аудит"}
+              </Button>
             </div>
           </>
         ) : <p className="mt-2 text-sm text-muted-foreground">Добавьте проект, чтобы получить сводку.</p>}
@@ -513,7 +604,7 @@ export function AnalyticsTab({
           </div>
         ) : (
           <div className="px-4 py-5 text-center text-xs text-muted-foreground">
-            {hasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных — —"}
+            {hasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных."}
           </div>
         )}
       </div>
@@ -544,11 +635,13 @@ export function AnalyticsTab({
             </table>
           </div>
         ) : (
-          <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных — —</div>
+          <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных.</div>
         )}
       </div>
 
-      <AccessGuide access={access} defaultOpen={!hasData} />
+      <div ref={guideRef}>
+        <AccessGuide access={access} open={guideOpen} onToggle={() => setGuideOpen((v) => !v)} />
+      </div>
     </div>
   );
 }

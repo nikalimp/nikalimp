@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { accGet, accPost, type AccountProject } from "@/lib/account";
+import { GeoAuditCard } from "./geo-audit-card";
 import { GeoSchemaGenerators } from "./geo-schema-generators";
+import { GeoTab } from "./geo-tab";
 
 const kinds = { brand: "Брендовый", topic: "Тематический", custom: "Собственный" } as const;
 type Query = { question: string; kind: keyof typeof kinds; region: string };
+type KeyedQuery = Query & { _id: number };
 type Totals = { valid: number; failed: number; mentions: number; recommendations: number; citations: number };
 type Measure = { id: number; date: string; totals: Totals };
 type Row = {
@@ -28,7 +31,7 @@ function GeoMetrics({ totals }: { totals: Totals }) {
       {([["Упоминания", totals.mentions], ["Рекомендации", totals.recommendations], ["Ссылки на сайт", totals.citations]] as const).map(([label, count]) => (
         <div key={label} className="rounded-lg border bg-background p-3">
           <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-semibold">{percent(count)} <span className="font-normal text-muted-foreground">· {count} из {totals.valid}</span></dd>
+          <dd className="font-semibold tabular-nums">{percent(count)} <span className="font-normal text-muted-foreground">· {count} из {totals.valid}</span></dd>
         </div>
       ))}
     </dl>
@@ -41,7 +44,10 @@ export function GeoWorkspace({ project }: { project: AccountProject | null }) {
 }
 
 function GeoProject({ project }: { project: AccountProject }) {
-  const [queries, setQueries] = useState<Query[]>([]);
+  const nextKey = useRef(1);
+  const withKeys = (list: Query[]): KeyedQuery[] => list.map((q) => ({ ...q, _id: nextKey.current++ }));
+
+  const [queries, setQueries] = useState<KeyedQuery[]>([]);
   const [measurements, setMeasurements] = useState<Measure[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -55,7 +61,7 @@ function GeoProject({ project }: { project: AccountProject }) {
   useEffect(() => {
     let current = true;
     accGet<GeoData>("geo_data", { project_id: project.id })
-      .then((data) => { if (current) { setQueries(data.queries); setMeasurements(data.measurements); setLoaded(true); } })
+      .then((data) => { if (current) { setQueries(withKeys(data.queries)); setMeasurements(data.measurements); setLoaded(true); } })
       .catch(() => { if (current) setError("Не удалось загрузить данные GEO. Обновите страницу."); });
     return () => { current = false; };
   }, [project.id]);
@@ -78,8 +84,9 @@ function GeoProject({ project }: { project: AccountProject }) {
     setStatus("");
     setError("");
     try {
-      const result = await accPost<GeoData>("geo_queries", { project_id: project.id, queries });
-      setQueries(result.queries);
+      const payload = queries.map(({ question, kind, region }) => ({ question, kind, region }));
+      const result = await accPost<GeoData>("geo_queries", { project_id: project.id, queries: payload });
+      setQueries(withKeys(result.queries));
       setStatus("Запросы сохранены.");
     } catch (e) {
       setError((e as Error).message);
@@ -113,48 +120,25 @@ function GeoProject({ project }: { project: AccountProject }) {
     }
   }
 
-  function edit(index: number, changes: Partial<Query>) {
-    setQueries((list) => list.map((entry, i) => i === index ? { ...entry, ...changes } : entry));
+  function edit(id: number, changes: Partial<Query>) {
+    setQueries((list) => list.map((entry) => entry._id === id ? { ...entry, ...changes } : entry));
+  }
+
+  function scrollToGeoAudit() {
+    document.getElementById("geo-tech-audit")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
     <div className="space-y-5">
-      <p role="status" className="text-sm text-brand">{status}</p>
-      {error && <p role="alert" className="rounded-md border px-3 py-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
-      <form className={panel} onSubmit={save}>
-        <h2 className="text-lg font-semibold">Запросы для замеров</h2>
-        <p className="text-sm text-muted-foreground">Соберите вопросы, по которым люди ищут ваш бренд или выбирают решение.</p>
-        {queries.map((entry, i) => (
-          <div className="grid gap-2 md:grid-cols-[1fr_9rem_9rem_auto]" key={i}>
-            <input className={field} aria-label={`Запрос ${i + 1}`} placeholder="Вопрос к нейросети" value={entry.question} onChange={(event) => edit(i, { question: event.currentTarget.value })} required maxLength={400} />
-            <select className={field} aria-label={`Тип запроса ${i + 1}`} value={entry.kind} onChange={(event) => edit(i, { kind: event.currentTarget.value as Query["kind"] })}>
-              {Object.entries(kinds).map(([kind, title]) => <option key={kind} value={kind}>{title}</option>)}
-            </select>
-            <input className={field} aria-label={`Регион запроса ${i + 1}`} placeholder="Регион" value={entry.region} onChange={(event) => edit(i, { region: event.currentTarget.value })} maxLength={60} />
-            <Button type="button" variant="ghost" onClick={() => setQueries((list) => list.filter((_, index) => index !== i))}>Убрать</Button>
-          </div>
-        ))}
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" disabled={!loaded || busy || queries.length >= 100} onClick={() => setQueries((list) => [...list, { question: "", kind: "topic", region: "" }])}>Добавить запрос</Button>
-          <Button type="submit" disabled={!loaded || busy}>Сохранить запросы</Button>
-        </div>
-      </form>
+      <GeoAuditCard project={project} />
+      <GeoTab site={project.host} onRunGeoAudit={scrollToGeoAudit} />
 
-      <form className={panel} onSubmit={importMeasurement}>
-        <h2 className="text-lg font-semibold">Импорт замера GEO</h2>
-        <p className="text-sm text-muted-foreground">Вставьте JSON с ответами моделей. Ссылки считаются по домену проекта. Ошибки получения ответов учитываются отдельно.</p>
-        <label className="grid max-w-xs gap-1 text-sm">Дата замера <input className={field} type="date" value={date} onChange={(event) => setDate(event.currentTarget.value)} required /></label>
-        <label className="grid gap-1 text-sm">Ответы в JSON <textarea className={field} rows={5} value={rawImport} maxLength={1000000} onChange={(event) => setRawImport(event.currentTarget.value)} required /></label>
-        <details className="text-sm">
-          <summary className="cursor-pointer text-brand">Пример формата</summary>
-          <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-muted p-2 text-xs">{JSON.stringify(sample, null, 2)}</pre>
-        </details>
-        <Button disabled={!loaded || busy} type="submit">Импортировать замер</Button>
-      </form>
+      {status && <p role="status" className="text-sm text-brand">{status}</p>}
+      {error && <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
 
       {measure && (
         <section className={panel}>
-          <h2 className="text-lg font-semibold">История замеров</h2>
+          <h2 className="text-lg font-semibold">Результаты замеров</h2>
           <label className="grid max-w-xs gap-1 text-sm">Замер
             <select className={field} value={measure.id} onChange={(event) => setSelected(Number(event.currentTarget.value))}>
               {measurements.map((entry) => <option key={entry.id} value={entry.id}>{entry.date.split("-").reverse().join(".")} · №{entry.id}</option>)}
@@ -164,7 +148,7 @@ function GeoProject({ project }: { project: AccountProject }) {
           <p className="text-sm text-muted-foreground">Ответов с ошибкой: {measure.totals.failed}</p>
           <ul className="divide-y rounded-md border px-3">
             {rows.map((row, i) => (
-              <li className="py-2" key={i}>
+              <li className="py-2" key={`${row.model}-${row.question}-${i}`}>
                 <details className="text-sm">
                   <summary className="cursor-pointer font-medium">{row.model} · {row.question}</summary>
                   {row.region && <p className="mt-1 text-xs text-muted-foreground">{row.region}</p>}
@@ -186,6 +170,39 @@ function GeoProject({ project }: { project: AccountProject }) {
           </ul>
         </section>
       )}
+
+      <form className={panel} onSubmit={save}>
+        <h2 className="text-lg font-semibold">Сохранённые запросы для регулярных замеров</h2>
+        <p className="text-sm text-muted-foreground">Соберите вопросы, по которым люди ищут ваш бренд или выбирают решение.</p>
+        {queries.map((entry, i) => (
+          <div className="grid gap-2 md:grid-cols-[1fr_9rem_9rem_auto]" key={entry._id}>
+            <input className={field} aria-label={`Запрос ${i + 1}`} placeholder="Вопрос к нейросети" value={entry.question} onChange={(event) => edit(entry._id, { question: event.currentTarget.value })} required maxLength={400} />
+            <select className={field} aria-label={`Тип запроса ${i + 1}`} value={entry.kind} onChange={(event) => edit(entry._id, { kind: event.currentTarget.value as Query["kind"] })}>
+              {Object.entries(kinds).map(([kind, title]) => <option key={kind} value={kind}>{title}</option>)}
+            </select>
+            <input className={field} aria-label={`Регион запроса ${i + 1}`} placeholder="Регион" value={entry.region} onChange={(event) => edit(entry._id, { region: event.currentTarget.value })} maxLength={60} />
+            <Button type="button" variant="ghost" onClick={() => setQueries((list) => list.filter((item) => item._id !== entry._id))}>Убрать</Button>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" disabled={!loaded || busy || queries.length >= 100} onClick={() => setQueries((list) => [...list, { _id: nextKey.current++, question: "", kind: "topic", region: "" }])}>Добавить запрос</Button>
+          <Button type="submit" disabled={!loaded || busy}>Сохранить запросы</Button>
+        </div>
+      </form>
+
+      <details className="rounded-xl border bg-card p-4 sm:p-5">
+        <summary className="cursor-pointer text-sm font-semibold">Импорт замера из JSON (для специалиста)</summary>
+        <form className="mt-4 space-y-4" onSubmit={importMeasurement}>
+          <p className="text-sm text-muted-foreground">Вставьте JSON с ответами моделей. Ссылки считаются по домену проекта. Ошибки получения ответов учитываются отдельно.</p>
+          <label className="grid max-w-xs gap-1 text-sm">Дата замера <input className={field} type="date" value={date} onChange={(event) => setDate(event.currentTarget.value)} required /></label>
+          <label className="grid gap-1 text-sm">Ответы в JSON <textarea className={field} rows={5} value={rawImport} maxLength={1000000} onChange={(event) => setRawImport(event.currentTarget.value)} required /></label>
+          <details className="text-sm">
+            <summary className="cursor-pointer text-brand">Пример формата</summary>
+            <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-muted p-2 text-xs">{JSON.stringify(sample, null, 2)}</pre>
+          </details>
+          <Button disabled={!loaded || busy} type="submit">Импортировать замер</Button>
+        </form>
+      </details>
 
       <GeoSchemaGenerators host={project.host} name={project.name} description={project.description} />
     </div>

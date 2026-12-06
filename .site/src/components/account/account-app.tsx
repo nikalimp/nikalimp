@@ -7,6 +7,8 @@ import {
   BarChart3,
   Calendar,
   FolderKanban,
+  HelpCircle,
+  KeyRound,
   Loader2,
   LogOut,
   Menu,
@@ -21,11 +23,12 @@ import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
 import { AuditTab } from "./audit-tab";
 import { BlogTab, CollectionsTab, NewsTab } from "./content-tabs";
-import { AccountCart } from "./account-cart";
+import { AccountCart, AccountOrderButton } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
 import { GeoWorkspace } from "./geo-workspace";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
+import { SemanticsTab } from "./semantics-tab";
 import {
   accGet,
   accPost,
@@ -39,6 +42,7 @@ import {
   type AccountSnapshotResponse,
   type AccountTab,
   type AccountUser,
+  type BlogItem,
   type OnboardingData,
 } from "@/lib/account";
 import { cn } from "@/lib/utils";
@@ -47,12 +51,77 @@ type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ clas
 
 const NAV: NavItem[] = [
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
-  { id: "audit", label: "Аудит сайта", icon: SearchCheck },
+  { id: "audit", label: "SEO-аудит", icon: SearchCheck },
   { id: "geo", label: "GEO-замеры", icon: Radar },
+  { id: "semantics", label: "Семантика", icon: KeyRound },
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
-  { id: "blog", label: "Блог", icon: Calendar },
+  { id: "blog", label: "Контент-завод", icon: Calendar },
 ];
+
+const TAB_HELP: Record<AccountTab, string> = {
+  analytics: "Сводка по кликам, показам, CTR и позициям сайта из Яндекс Вебмастера и Google Search Console, чеклист запуска и лента действий агентов.",
+  audit: "Автоматическая проверка технических и SEO-параметров сайта (скорость, индексация, мета-теги, редиректы, мобильная версия) без траты ИИ-токенов. Запускается раз в неделю.",
+  geo: "Проверка готовности сайта к ответам нейросетей (Алиса, ChatGPT, Perplexity, DeepSeek): технический GEO-аудит, замеры упоминаний бренда и генераторы JSON-LD.",
+  semantics: "Сбор поисковых запросов и частотности через Яндекс Вордстат, чтобы находить спрос клиентов и планировать новые страницы и статьи.",
+  collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
+  news: "Инструмент, который автоматически ежедневно парсит новости из выбранных источников, переводит их, переписывает в стиле бренда (TOV) и публикует на сайте.",
+  blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет согласовывать черновики в один клик и отслеживать показы, клики и заявки.",
+  profile: "Личные данные, фотография профиля и настройки ваших проектов: название, описание и категория бизнеса для рекомендаций и разметки.",
+};
+
+function HeaderHelpTooltip({ title, text }: { title: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [title]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative inline-flex items-center"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label={`Что такое «${title}»`}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <HelpCircle className="size-3.5" />
+      </button>
+      {open && (
+        <div
+          role="tooltip"
+          className="absolute left-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-xl border bg-card p-3 text-xs leading-relaxed text-muted-foreground shadow-xl"
+        >
+          <p className="mb-1 font-semibold text-foreground">{title}</p>
+          <p>{text}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const VALID_TABS = new Set<string>([...NAV.map((n) => n.id), "profile"]);
 
@@ -147,15 +216,15 @@ class AccountErrorBoundary extends Component<{ children: ReactNode }, { hasError
   }
 }
 
-export function AccountApp({ categories }: { categories: Record<string, string> }) {
+export function AccountApp({ categories, contentPlan = [] }: { categories: Record<string, string>; contentPlan?: BlogItem[] }) {
   return (
     <AccountErrorBoundary>
-      <AccountAppInner categories={categories} />
+      <AccountAppInner categories={categories} contentPlan={contentPlan} />
     </AccountErrorBoundary>
   );
 }
 
-function AccountAppInner({ categories }: { categories: Record<string, string> }) {
+function AccountAppInner({ categories, contentPlan }: { categories: Record<string, string>; contentPlan: BlogItem[] }) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [bot, setBot] = useState("nikalimpbot");
@@ -163,6 +232,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
   const [projects, setProjects] = useState<AccountProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
+  const [dataLoading, setDataLoading] = useState(false);
   const [roadmap, setRoadmap] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
@@ -172,6 +242,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
 
   async function loadProjectData(projectId: number | null) {
     const requestId = ++dataRequest.current;
+    setDataLoading(Boolean(projectId));
     setSnapshot(null);
     setRoadmap({});
     try {
@@ -186,8 +257,19 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
       if (dataRequest.current !== requestId) return;
       setSnapshot(null);
       setRoadmap({});
+    } finally {
+      if (dataRequest.current === requestId) setDataLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (!mobileNav) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNav(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileNav]);
 
   useEffect(() => {
     const site = new URLSearchParams(window.location.search).get("site")?.trim() ?? "";
@@ -339,7 +421,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
           suggestedUrl={siteToAdd}
           onSelect={handleSelectProject}
           onProjectsChange={handleProjectsChange}
-          onCategoryChange={(id, category) => setProjects((list) => list.map((project) => project.id === id ? { ...project, category } : project))}
+          onOpenSettings={() => selectTab("profile")}
         />
         <button
           type="button"
@@ -356,6 +438,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
           <button
             key={item.id}
             type="button"
+            aria-current={tab === item.id ? "page" : undefined}
             onClick={() => selectTab(item.id)}
             className={cn(
               "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
@@ -396,7 +479,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
       <aside className="hidden w-64 shrink-0 border-r bg-card md:block">{sidebarContent}</aside>
 
       {mobileNav && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
+        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Меню кабинета">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileNav(false)} />
           <aside className="relative z-10 w-64 max-w-[82vw] border-r bg-card shadow-xl">{sidebarContent}</aside>
         </div>
@@ -414,15 +497,18 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
               <Menu className="size-4" />
             </button>
             <h1 className="truncate text-base font-semibold">{pageTitle}</h1>
+            <HeaderHelpTooltip title={pageTitle} text={TAB_HELP[tab]} />
           </div>
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <AccountOrderButton />
             <button
               type="button"
               onClick={() => selectTab("profile")}
+              aria-label="Профиль"
               className={cn(
-                "flex items-center gap-2 rounded-full border py-1 pl-1 pr-2.5 text-xs font-medium transition-colors hover:bg-accent",
+                "flex items-center gap-2 rounded-full border p-1 text-xs font-medium transition-colors hover:bg-accent sm:pr-2.5",
                 tab === "profile" ? "border-brand bg-brand-bg/50" : "bg-card",
               )}
             >
@@ -438,12 +524,13 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-32 md:p-6 md:pb-32">
+        <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12">
           <div className="mx-auto max-w-5xl">
             {tab === "analytics" && (
               <AnalyticsTab
                 key={activeProject?.id ?? 0}
                 report={snapshot?.analytics}
+                loading={dataLoading}
                 access={access}
                 site={activeProject?.host}
                 projectName={activeProject?.name}
@@ -452,7 +539,7 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
                 activity={snapshot?.activity}
                 collectionsReady={Boolean(snapshot?.collections?.length)}
                 blogReady={Boolean(snapshot?.blog?.length)}
-                onAudit={() => selectTab("audit")}
+                onNavigate={selectTab}
                 onRoadmapChange={setRoadmap}
               />
             )}
@@ -463,9 +550,11 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
                 project={activeProject}
                 requestedSite={siteToAdd}
                 onProjectAdded={handleProjectsChange}
+                onOpenGeo={() => selectTab("geo")}
               />
             )}
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
+            {tab === "semantics" && <SemanticsTab />}
             {tab === "collections" && (
               <div className="space-y-6">
                 <CollectionCards category={activeProject?.category} />
@@ -473,11 +562,16 @@ function AccountAppInner({ categories }: { categories: Record<string, string> })
               </div>
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
-            {tab === "blog" && <BlogTab items={snapshot?.blog} site={activeProject?.host} />}
+            {tab === "blog" && <BlogTab items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
             {tab === "profile" && (
               <ProfileTab
                 user={user}
+                projects={projects}
+                activeProjectId={activeProject?.id ?? null}
+                categories={categories}
                 onUpdate={(patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev))}
+                onSelectProject={handleSelectProject}
+                onProjectsChange={handleProjectsChange}
                 onLogout={handleLogout}
               />
             )}

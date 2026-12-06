@@ -26,11 +26,19 @@ const plain = (s) => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) =>
 const qf = path.join(dir, "publish-queue.txt");
 const queue = new Set(fs.existsSync(qf) ? fs.readFileSync(qf, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : []);
 
+const force = process.argv.includes("--force");
+
 let n = 0;
+let skipped = 0;
 for (const [name, category, sub, , , slug] of csv) {
   if (queue.has(name)) continue;
   const file = path.join(dir, `${fileName(name)}.md`);
   if (!slug || !fs.existsSync(file)) continue;
+  const target = path.join(out, `${slug}.png`);
+  if (!force && fs.existsSync(target) && fs.statSync(target).mtimeMs >= fs.statSync(file).mtimeMs) {
+    skipped++;
+    continue;
+  }
   const md = fs.readFileSync(file, "utf8");
   const card = section(md, "Карточка");
   if (!card || !section(md, "Описание")) continue;
@@ -54,7 +62,7 @@ for (const [name, category, sub, , , slug] of csv) {
       ] },
   };
   const svg = await satori(el, { width: 1200, height: 630, fonts });
-  fs.writeFileSync(path.join(out, `${slug}.png`), new Resvg(svg).render().asPng());
+  fs.writeFileSync(target, new Resvg(svg).render().asPng());
   n++;
 }
-console.log(`og-tools: ${n} картинок`);
+console.log(`og-tools: ${n} обновлено, ${skipped} из кэша`);

@@ -26,7 +26,7 @@ export function OrderButton({
   const [err, setErr] = useState("");
   const cart = useAccountCart();
   const item = cart?.items.find((entry) => entry.item === `service:${kind}` && entry.projectId === cart.projectId);
-  const orderStatus = item?.phase === "selected" ? "Выбрано в корзине" : item?.phase === "working" ? "В процессе" : null;
+  const orderStatus = item?.phase === "selected" ? "В заказе" : item?.phase === "working" ? "В процессе" : null;
 
   async function send() {
     if (cart) {
