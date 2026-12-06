@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 import { Field, Toggle, inputCls } from "@/components/privacy-generator";
 import {
-  DEMO, DEMO_MASKS, INTENTS, REGIONS, buildStructure, categoryLabels, demandWords, fmt, intentLabel, multiply, normalize, parseInput,
+  INTENTS, REGIONS, buildStructure, categoryLabels, demandWords, fmt, intentLabel, multiply, normalize, parseInput,
   parseMinus, prepare, process, splitMinus, stem, structureRows, toCsv,
   type Intent, type MatchType, type RawRow, type Row, type Status, type Structure,
 } from "@/lib/semantics";
@@ -77,7 +77,15 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-export function SemanticsTool() {
+export type SemanticsProjectContext = {
+  id: number;
+  host: string;
+  name?: string | null;
+  queries?: { query: string; impressions: number }[];
+};
+
+export function SemanticsTool({ projectContext }: { projectContext?: SemanticsProjectContext }) {
+  const storeKey = projectContext?.id ? `${STORE}:p:${projectContext.id}` : STORE;
   const [source, setSource] = useState<Source>("paste");
   const [text, setText] = useState("");
   const [masks, setMasks] = useState("");
@@ -97,38 +105,43 @@ export function SemanticsTool() {
   const [structure, setStructure] = useState<Structure | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [isDemo, setIsDemo] = useState(false); // первый визит: сразу показываем пример результата
   const [api, setApi] = useState<{ enabled: boolean; left?: number; error?: string }>({ enabled: false });
   const [run, setRun] = useState<{ done: number; total: number; phrase: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   // Генератор фраз
-  const [cols, setCols] = useState<string[]>(["купить\nцена\nзаказать", "натяжной потолок\nнатяжные потолки", "москва\n"]);
+  const [cols, setCols] = useState<string[]>(["", "", ""]);
   const [match, setMatch] = useState<MatchType>("broad");
 
-  // Черновик хранится только в этом браузере
+  // Черновик хранится только в этом браузере (отдельно для каждого проекта)
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(STORE) || "null");
+      const s = JSON.parse(localStorage.getItem(storeKey) || "null");
       if (s && (s.raw?.length || s.text)) {
         setText(s.text ?? ""); setMasks(s.masks ?? ""); setRegion(s.region ?? "213"); setMinusText(s.minusText ?? "");
         setRemoved(s.removed ?? []); setOff(s.off ?? []); setProduct(s.product ?? ""); setRaw(s.raw ?? []); setDepth(s.depth ?? 50);
         if (s.cols) setCols(s.cols);
+      } else if (projectContext?.queries?.length) {
+        const lines = projectContext.queries.map((item) => `${item.query}\t${item.impressions}`).join("\n");
+        setText(lines);
+        setMasks(projectContext.queries.slice(0, 5).map((item) => item.query).join("\n"));
+        setProduct(projectContext.name || projectContext.host || "");
+        setRaw(parseInput(lines));
       } else {
-        setText(DEMO); setMasks(DEMO_MASKS.join("\n")); setProduct("натяжные потолки"); setRaw(parseInput(DEMO)); setIsDemo(true);
+        setProduct(projectContext?.name || "");
       }
     } catch {}
     setReady(true);
-    fetch(`${API}?status`).then((r) => (r.ok ? r.json() : null)).then((d) => d && setApi({ enabled: !!d.enabled })).catch(() => {});
-  }, []);
+    fetch(`${API}?status`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setApi({ enabled: !!d.enabled })).catch(() => {});
+  }, [storeKey]);
   useEffect(() => {
-    if (!ready || isDemo) return;
+    if (!ready) return;
     const t = setTimeout(() => {
-      try { localStorage.setItem(STORE, JSON.stringify({ text: text.length < 1_500_000 ? text : "", masks, region, minusText, removed, off, product, raw: raw.length < 30000 ? raw : [], depth, cols })); } catch {}
+      try { localStorage.setItem(storeKey, JSON.stringify({ text: text.length < 1_500_000 ? text : "", masks, region, minusText, removed, off, product, raw: raw.length < 30000 ? raw : [], depth, cols })); } catch {}
     }, 400);
     return () => clearTimeout(t);
-  }, [ready, isDemo, text, masks, region, minusText, removed, off, product, raw, depth, cols]);
+  }, [ready, storeKey, text, masks, region, minusText, removed, off, product, raw, depth, cols]);
 
   const minus = useMemo(() => splitMinus(minusText), [minusText]);
   const prepared = useMemo(() => prepare(raw), [raw]);
@@ -163,23 +176,11 @@ export function SemanticsTool() {
 
   function parse(from = text) {
     const r = parseInput(from);
-    setIsDemo(false);
     setRaw(r);
     setRemoved([]);
     setTab("work");
     goal("semantics_run", { mode: "paste", rows: r.length });
     setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-  }
-
-  function loadDemo() {
-    setSource("paste");
-    setText(DEMO);
-    setMasks(DEMO_MASKS.join("\n"));
-    setProduct("натяжные потолки");
-    setRegion("213");
-    setMinusText("");
-    setOff([]);
-    parse(DEMO);
   }
 
   async function onFile(f: File | undefined) {
@@ -217,7 +218,7 @@ export function SemanticsTool() {
   }
 
   const post = useCallback(async (body: Record<string, unknown>, signal?: AbortSignal) => {
-    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+    const r = await fetch(API, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(d.error || `Ошибка ${r.status}`), { status: r.status, left: d.left });
     return d;
@@ -306,9 +307,8 @@ export function SemanticsTool() {
   }
 
   function reset() {
-    setIsDemo(false);
     setRaw([]); setText(""); setRemoved([]); setOff([]); setMinusText(""); setStructure(null); setProduct("");
-    try { localStorage.removeItem(STORE); } catch {}
+    try { localStorage.removeItem(storeKey); } catch {}
   }
 
   const multiplied = useMemo(() => multiply(cols.map((c) => c.split("\n")), match), [cols, match]);
@@ -335,12 +335,24 @@ export function SemanticsTool() {
           {source === "paste" && (
             <div className="mt-5 space-y-4">
               <Field label="Запросы и частоты" htmlFor="sem-text" hint="Строка — запрос. Частота — через табуляцию, точку с запятой или пробел в конце строки. Подходит копия таблицы из wordstat.yandex.ru, выгрузка CSV или Key Collector. Без частот тоже можно.">
-                <textarea id="sem-text" value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder={"натяжные потолки	412 000\nнатяжные потолки цена	98 000\nнатяжной потолок купить	14 200"} className={cn(areaCls, "font-mono text-[13px]")} spellCheck={false} />
+                <textarea id="sem-text" value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder={"ключевая фраза\t12 000\nключевая фраза цена\t3 400\nключевая фраза под ключ\t1 100"} className={cn(areaCls, "font-mono text-[13px]")} spellCheck={false} />
               </Field>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => parse()} disabled={!text.trim()}>Разобрать запросы</Button>
                 <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}><Upload />Загрузить CSV или TXT</Button>
-                <Button type="button" variant="ghost" onClick={loadDemo}>Пример: натяжные потолки</Button>
+                {projectContext?.queries?.length ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      const lines = projectContext.queries!.map((item) => `${item.query}\t${item.impressions}`).join("\n");
+                      setText(lines);
+                      parse(lines);
+                    }}
+                  >
+                    Подставить запросы проекта ({projectContext.queries.length})
+                  </Button>
+                ) : null}
                 <input ref={fileRef} type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
               </div>
             </div>
@@ -358,8 +370,8 @@ export function SemanticsTool() {
                   </div>
                 </div>
               )}
-              <Field label="Маски — строка на маску, до 10" htmlFor="sem-masks" hint="Маска — 1⁠–⁠3 слова, с которых начинается спрос: «натяжной потолок», «кондиционер». Инструмент соберёт хвосты каждой маски, затем хвосты самых частых фраз.">
-                <textarea id="sem-masks" value={masks} onChange={(e) => setMasks(e.target.value)} rows={4} placeholder={"натяжные потолки\nнатяжной потолок"} className={areaCls} disabled={!api.enabled} />
+              <Field label="Маски — строка на маску, до 10" htmlFor="sem-masks" hint="Маска — 1⁠–⁠3 слова, с которых начинается спрос по вашей услуге или товару. Инструмент соберёт хвосты каждой маски, затем хвосты самых частых фраз.">
+                <textarea id="sem-masks" value={masks} onChange={(e) => setMasks(e.target.value)} rows={4} placeholder={"главный запрос услуги\nвторой запрос"} className={areaCls} disabled={!api.enabled} />
               </Field>
               <fieldset className="space-y-1.5" disabled={!api.enabled}>
                 <legend className="mb-1 text-sm font-medium">Глубина сбора</legend>
@@ -388,7 +400,7 @@ export function SemanticsTool() {
 
           {source === "mult" && (
             <div className="mt-5 space-y-4">
-              <p className="text-sm text-muted-foreground">Перемножает списки слов во все сочетания: «купить» × «натяжной потолок» × «москва». Так собирают маски для Вордстата и ключи для Яндекс Директа.</p>
+              <p className="text-sm text-muted-foreground">Перемножает списки слов во все сочетания: действие × услуга × город. Так собирают маски для Вордстата и ключи для Яндекс Директа.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {cols.map((c, i) => (
                   <Field key={i} label={`Список ${i + 1}`} htmlFor={`sem-col-${i}`}>
@@ -434,12 +446,6 @@ export function SemanticsTool() {
       {/* ——— Результаты ——— */}
       {raw.length > 0 && (
         <div ref={resultsRef} className="scroll-mt-24 space-y-6">
-          {isDemo && (
-            <div className="flex flex-col gap-3 rounded-xl border border-brand/30 bg-brand-bg p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm"><span className="font-medium">Это пример</span> — запросы про натяжные потолки уже почищены и разобраны. Вставьте свои запросы выше или соберите их из Вордстата.</p>
-              <Button type="button" variant="outline" size="sm" onClick={reset} className="shrink-0">Убрать пример</Button>
-            </div>
-          )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Запросов собрано" value={fmt(rows.length)} />
             <Stat label="В работе" value={fmt(counts.c.work)} hint={counts.demand ? `${fmt(counts.demand)} показов` : undefined} />
@@ -556,7 +562,7 @@ export function SemanticsTool() {
             <p className="mt-1 text-sm text-muted-foreground">Инструмент сгруппирует запросы в работе по страницам: главная, страницы по видам и уточнениям, статьи блога для информационных запросов. Повторный сбор не нужен.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <Field label="Что продаёте" htmlFor="sem-product" hint="Главные слова ниши. Без них инструмент возьмёт два самых частых слова.">
-                <input id="sem-product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="натяжные потолки" className={inputCls} />
+                <input id="sem-product" value={product} onChange={(e) => setProduct(e.target.value)} placeholder="Название услуги или товара" className={inputCls} />
               </Field>
               <Button type="button" onClick={() => { setStructure(buildStructure(rows, product, masksList)); goal("semantics_structure"); }} disabled={!counts.c.work}>Построить структуру</Button>
             </div>

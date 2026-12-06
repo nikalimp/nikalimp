@@ -1,167 +1,203 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Check, Loader2, LogOut, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpToLine, Check, ExternalLink, Loader2, LogOut, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { accPost, accUploadAvatar, avatarUrl, initials, type AccountProject, type AccountUser } from "@/lib/account";
-import { BusinessCategorySelect } from "./business-category-select";
 import { ProjectFavicon } from "./project-favicon";
 
-function ProjectSettingsCard({
+function ProjectRow({
   project,
-  categories,
-  isActive,
-  onSelect,
-  onProjectsChange,
+  index,
+  total,
+  orderedCategories,
+  busy,
+  onCategoryChange,
+  onMove,
+  onDelete,
 }: {
   project: AccountProject;
-  categories: Record<string, string>;
-  isActive: boolean;
-  onSelect: (id: number) => void;
-  onProjectsChange: (list: AccountProject[], selectId?: number) => void;
+  index: number;
+  total: number;
+  orderedCategories: [string, string][];
+  busy: boolean;
+  onCategoryChange: (id: number, category: string) => void;
+  onMove: (index: number, targetIndex: number) => void;
+  onDelete: (id: number) => void;
 }) {
-  const [name, setName] = useState(project.name ?? "");
-  const [description, setDescription] = useState(project.description ?? "");
-  const [category, setCategory] = useState(project.category ?? "");
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [error, setError] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    setSaved(false);
-    try {
-      const res = await accPost<{ ok: boolean; projects: AccountProject[] }>("project_update", {
-        id: project.id,
-        name: name.trim(),
-        description: description.trim(),
-        category,
-      });
-      onProjectsChange(res.projects, isActive ? project.id : undefined);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove() {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await accPost<{ ok: boolean; projects: AccountProject[] }>("project_delete", { id: project.id });
-      onProjectsChange(res.projects, res.projects[0]?.id);
-    } catch (err) {
-      setError((err as Error).message);
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+        setConfirmDelete(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setConfirmDelete(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   return (
-    <form onSubmit={save} className="space-y-3 rounded-lg border bg-background p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <ProjectFavicon host={project.host} className="size-4" />
-          <span className="truncate text-sm font-medium">{project.host}</span>
-          {isActive && (
-            <span className="rounded-full bg-brand-bg px-2 py-0.5 text-[11px] font-medium text-brand">Активный</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5">
+      <a
+        href={project.url || `https://${project.host}/`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium hover:text-brand hover:underline"
+      >
+        <ProjectFavicon host={project.host} className="size-4" />
+        <span className="truncate">{project.host}</span>
+        <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+      </a>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <select
+          aria-label={`Тип бизнеса для ${project.host}`}
+          value={project.category ?? ""}
+          disabled={busy}
+          onChange={(e) => onCategoryChange(project.id, e.currentTarget.value)}
+          className="h-8 max-w-44 rounded-md border bg-card px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="">Без категории</option>
+          {orderedCategories.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            disabled={busy}
+            aria-label={`Изменить очередь ${project.host}`}
+            aria-expanded={menuOpen}
+            title="Изменить очередь"
+            onClick={() => {
+              setMenuOpen((v) => !v);
+              setConfirmDelete(false);
+            }}
+            className="inline-flex size-8 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+          >
+            <ArrowUpDown className="size-3.5" />
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full z-40 mt-1.5 w-48 rounded-lg border bg-card p-1.5 text-xs shadow-lg">
+              {total > 1 && (
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    disabled={index === 0 || busy}
+                    onClick={() => {
+                      onMove(index, 0);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ArrowUpToLine className="size-3.5 text-muted-foreground" />
+                    Поставить первым
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === 0 || busy}
+                    onClick={() => {
+                      onMove(index, index - 1);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ArrowUp className="size-3.5 text-muted-foreground" />
+                    Переместить выше
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === total - 1 || busy}
+                    onClick={() => {
+                      onMove(index, index + 1);
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ArrowDown className="size-3.5 text-muted-foreground" />
+                    Переместить ниже
+                  </button>
+                </div>
+              )}
+
+              <div className={total > 1 ? "mt-1 border-t pt-1" : ""}>
+                {confirmDelete ? (
+                  <div className="flex items-center justify-between gap-1.5 px-2 py-1">
+                    <span className="font-medium text-red-600 dark:text-red-400">Удалить?</span>
+                    <span className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          onDelete(project.id);
+                          setMenuOpen(false);
+                        }}
+                        className="rounded bg-red-600 px-1.5 py-0.5 font-medium text-white hover:bg-red-700"
+                      >
+                        Да
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        className="rounded border px-1.5 py-0.5 hover:bg-accent"
+                      >
+                        Нет
+                      </button>
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirmDelete(true)}
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Удалить проект
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </div>
-        {!isActive && (
-          <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => onSelect(project.id)}>
-            Выбрать проект
-          </Button>
-        )}
       </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <label htmlFor={`proj-name-${project.id}`} className="text-xs font-medium">Название проекта</label>
-          <input
-            id={`proj-name-${project.id}`}
-            type="text"
-            maxLength={100}
-            placeholder={project.host}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="h-9 w-full rounded-md border bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
-          />
-        </div>
-        <BusinessCategorySelect
-          categories={categories}
-          value={category}
-          disabled={busy}
-          onChange={(e) => setCategory(e.currentTarget.value)}
-        />
-      </div>
-
-      <div className="space-y-1">
-        <label htmlFor={`proj-desc-${project.id}`} className="text-xs font-medium">Краткое описание</label>
-        <textarea
-          id={`proj-desc-${project.id}`}
-          rows={2}
-          maxLength={400}
-          placeholder="Чем занимается компания — используется в генераторе JSON-LD и аудитах"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full rounded-md border bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
-        />
-      </div>
-
-      {error && (
-        <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs text-red-600 dark:text-red-400" role="alert">
-          {error}
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <Button type="submit" size="sm" disabled={busy}>
-          {busy ? <Loader2 className="size-3.5 animate-spin" /> : saved ? <Check className="size-3.5" /> : null}
-          {saved ? "Сохранено" : "Сохранить проект"}
-        </Button>
-
-        {confirmDelete ? (
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-red-600 dark:text-red-400">Удалить проект?</span>
-            <Button type="button" size="sm" className="h-7 bg-red-600 px-2.5 text-xs text-white hover:bg-red-700" disabled={busy} onClick={() => void remove()}>
-              Да, удалить
-            </Button>
-            <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" disabled={busy} onClick={() => setConfirmDelete(false)}>
-              Отмена
-            </Button>
-          </div>
-        ) : (
-          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground hover:text-red-600" disabled={busy} onClick={() => setConfirmDelete(true)}>
-            <Trash2 className="size-3.5" />
-            Удалить
-          </Button>
-        )}
-      </div>
-    </form>
+    </div>
   );
 }
 
 export function ProfileTab({
   user,
   projects,
-  activeProjectId,
   categories,
   onUpdate,
-  onSelectProject,
+  onProjectsListChange,
   onProjectsChange,
   onLogout,
 }: {
   user: AccountUser;
   projects: AccountProject[];
-  activeProjectId: number | null;
   categories: Record<string, string>;
   onUpdate: (patch: Partial<AccountUser>) => void;
-  onSelectProject: (id: number) => void;
+  onProjectsListChange: (list: AccountProject[]) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
   onLogout: () => void;
 }) {
@@ -169,12 +205,24 @@ export function ProfileTab({
   const [email, setEmail] = useState(user.email ?? "");
   const [birthday, setBirthday] = useState(user.birthday ?? "");
   const [busy, setBusy] = useState(false);
+  const [projBusy, setProjBusy] = useState(false);
+  const [projError, setProjError] = useState("");
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const img = avatarUrl(user);
+
+  const orderedCategories = useMemo(
+    () =>
+      Object.entries(categories).sort((a, b) => {
+        if (a[0] === "other") return 1;
+        if (b[0] === "other") return -1;
+        return a[1].localeCompare(b[1], "ru");
+      }),
+    [categories],
+  );
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -219,6 +267,53 @@ export function ProfileTab({
       setError((err as Error).message);
     } finally {
       setAvatarBusy(false);
+    }
+  }
+
+  async function changeCategory(id: number, category: string) {
+    setProjBusy(true);
+    setProjError("");
+    try {
+      const res = await accPost<{ category: string | null }>("project_category", { id, category });
+      onProjectsListChange(projects.map((p) => (p.id === id ? { ...p, category: res.category } : p)));
+    } catch (err) {
+      setProjError((err as Error).message);
+    } finally {
+      setProjBusy(false);
+    }
+  }
+
+  async function moveProject(fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex || toIndex < 0 || toIndex >= projects.length) return;
+    const next = [...projects];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    onProjectsListChange(next);
+    setProjBusy(true);
+    setProjError("");
+    try {
+      const res = await accPost<{ ok: boolean; projects: AccountProject[] }>("project_reorder", {
+        ids: next.map((p) => p.id),
+      });
+      onProjectsListChange(res.projects);
+    } catch (err) {
+      setProjError((err as Error).message);
+      onProjectsListChange(projects);
+    } finally {
+      setProjBusy(false);
+    }
+  }
+
+  async function deleteProject(id: number) {
+    setProjBusy(true);
+    setProjError("");
+    try {
+      const res = await accPost<{ ok: boolean; projects: AccountProject[] }>("project_delete", { id });
+      onProjectsChange(res.projects, res.projects[0]?.id);
+    } catch (err) {
+      setProjError((err as Error).message);
+    } finally {
+      setProjBusy(false);
     }
   }
 
@@ -317,25 +412,33 @@ export function ProfileTab({
         </div>
       </form>
 
-      <section className="space-y-4 rounded-xl border bg-card p-5" aria-labelledby="profile-projects">
+      <section className="space-y-3 rounded-xl border bg-card p-5" aria-labelledby="profile-projects">
         <div>
-          <h2 id="profile-projects" className="text-sm font-semibold">Проекты и настройки</h2>
+          <h2 id="profile-projects" className="text-sm font-semibold">Проекты</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Настройте название, описание и категорию бизнеса для каждого сайта — они влияют на рекомендации коллекций и разметку JSON-LD.
+            Выберите тип бизнеса для рекомендаций коллекций и настройте порядок проектов в меню.
           </p>
         </div>
+        {projError && (
+          <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
+            {projError}
+          </p>
+        )}
         {projects.length === 0 ? (
           <p className="text-xs text-muted-foreground">Проекты ещё не добавлены. Добавьте сайт через меню проектов слева.</p>
         ) : (
-          <div className="space-y-3">
-            {projects.map((p) => (
-              <ProjectSettingsCard
+          <div className="space-y-2">
+            {projects.map((p, index) => (
+              <ProjectRow
                 key={p.id}
                 project={p}
-                categories={categories}
-                isActive={p.id === activeProjectId}
-                onSelect={onSelectProject}
-                onProjectsChange={onProjectsChange}
+                index={index}
+                total={projects.length}
+                orderedCategories={orderedCategories}
+                busy={projBusy}
+                onCategoryChange={(id, cat) => void changeCategory(id, cat)}
+                onMove={(from, to) => void moveProject(from, to)}
+                onDelete={(id) => void deleteProject(id)}
               />
             ))}
           </div>

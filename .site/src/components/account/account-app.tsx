@@ -67,7 +67,7 @@ const TAB_HELP: Record<AccountTab, string> = {
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
   news: "Инструмент, который автоматически ежедневно парсит новости из выбранных источников, переводит их, переписывает в стиле бренда (TOV) и публикует на сайте.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
-  profile: "Личные данные, фотография профиля и настройки ваших проектов: название, описание и категория бизнеса для рекомендаций и разметки.",
+  profile: "Личные данные, фотография профиля и настройки проектов: тип бизнеса и порядок отображения в меню.",
 };
 
 function HeaderHelpTooltip({ title, text }: { title: string; text: string }) {
@@ -554,7 +554,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               />
             )}
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
-            {tab === "semantics" && <SemanticsTab />}
+            {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} />}
             {tab === "collections" && (
               <div className="space-y-6">
                 <CollectionCards category={activeProject?.category} />
@@ -562,15 +562,14 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               </div>
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
-            {tab === "blog" && <BlogTab items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
+            {tab === "blog" && <BlogTab key={activeProject?.id ?? 0} items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
             {tab === "profile" && (
               <ProfileTab
                 user={user}
                 projects={projects}
-                activeProjectId={activeProject?.id ?? null}
                 categories={categories}
                 onUpdate={(patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev))}
-                onSelectProject={handleSelectProject}
+                onProjectsListChange={setProjects}
                 onProjectsChange={handleProjectsChange}
                 onLogout={handleLogout}
               />

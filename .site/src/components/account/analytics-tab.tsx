@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, Check, ChevronDown, Copy, ExternalLink, ListChecks, Loader2, TrendingDown, TrendingUp, Zap } from "lucide-react";
+import { Activity, Check, Copy, ExternalLink, ListChecks, Loader2, TrendingDown, TrendingUp, Zap } from "lucide-react";
 import { OrderButton } from "./order-banner";
 import { Button } from "@/components/ui/button";
 import { accGet, accPost, numFmt, type AccessInfo, type AccountTab, type ActivityItem, type AuditRecord, type SeoReport, type SeoSource } from "@/lib/account";
@@ -222,63 +222,49 @@ function CopyBadge({ value }: { value: string }) {
   );
 }
 
-function AccessGuide({ access, open, onToggle }: { access: AccessInfo; open: boolean; onToggle: () => void }) {
+function YandexGuideCard({ access }: { access: AccessInfo }) {
   return (
-    <div className="rounded-xl border bg-card">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium hover:bg-accent/40"
-      >
-        <span>Как выдать доступ к Яндекс Вебмастеру и Google Search Console</span>
-        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="grid gap-4 border-t p-4 text-xs leading-relaxed text-muted-foreground md:grid-cols-2">
-          <div className="space-y-2 rounded-lg border bg-background p-3.5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-foreground">1. Яндекс Вебмастер</p>
-              <a href="https://webmaster.yandex.ru/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
-                Открыть <ExternalLink className="size-3" />
-              </a>
-            </div>
-            <ol className="list-decimal space-y-1 pl-4">
-              <li>Откройте нужный сайт в Яндекс Вебмастере.</li>
-              <li>Перейдите в «Настройки» → «Права доступа».</li>
-              <li>
-                Добавьте логин{" "}
-                {access.webmaster ? <CopyBadge value={access.webmaster} /> : <span className="font-medium text-foreground">уточним в Telegram после заявки</span>} и сохраните.
-              </li>
-            </ol>
-          </div>
-          <div className="space-y-2 rounded-lg border bg-background p-3.5">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold text-foreground">2. Google Search Console</p>
-              <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
-                Открыть <ExternalLink className="size-3" />
-              </a>
-            </div>
-            <ol className="list-decimal space-y-1 pl-4">
-              <li>Выберите ресурс сайта в Google Search Console.</li>
-              <li>Откройте «Настройки» → «Пользователи и разрешения».</li>
-              <li>
-                Нажмите «Добавить пользователя», укажите{" "}
-                {access.gsc ? <CopyBadge value={access.gsc} /> : <span className="font-medium text-foreground">почту пришлём в Telegram</span>} с ролью «Полный доступ» или «Ограниченный».
-              </li>
-            </ol>
-          </div>
-        </div>
-      )}
+    <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-foreground">Подключить Яндекс Вебмастер</p>
+        <a href="https://webmaster.yandex.ru/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+          Открыть <ExternalLink className="size-3" />
+        </a>
+      </div>
+      <ol className="list-decimal space-y-1 pl-4">
+        <li>Откройте нужный сайт в Яндекс Вебмастере.</li>
+        <li>Перейдите в «Настройки» → «Права доступа».</li>
+        <li>
+          Добавьте логин{" "}
+          {access.webmaster ? <CopyBadge value={access.webmaster} /> : <span className="font-medium text-foreground">уточним в Telegram после заявки</span>} и сохраните.
+        </li>
+      </ol>
     </div>
   );
 }
 
-const EMPTY_SOURCES: SeoSource[] = [
-  { source: "all", clicks: 0, impressions: 0, ctr: 0, position: 0 },
-  { source: "yandex", clicks: 0, impressions: 0, ctr: 0, position: 0 },
-  { source: "google", clicks: 0, impressions: 0, ctr: 0, position: 0 },
-];
+function GoogleGuideCard({ access }: { access: AccessInfo }) {
+  return (
+    <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-foreground">Подключить Google Search Console</p>
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+          Открыть <ExternalLink className="size-3" />
+        </a>
+      </div>
+      <ol className="list-decimal space-y-1 pl-4">
+        <li>Выберите ресурс сайта в Google Search Console.</li>
+        <li>Откройте «Настройки» → «Пользователи и разрешения».</li>
+        <li>
+          Нажмите «Добавить пользователя», укажите{" "}
+          {access.gsc ? <CopyBadge value={access.gsc} /> : <span className="font-medium text-foreground">почту пришлём в Telegram</span>} с ролью «Полный доступ» или «Ограниченный».
+        </li>
+      </ol>
+    </div>
+  );
+}
+
+const EMPTY_SOURCE = (source: "all" | "yandex" | "google"): SeoSource => ({ source, clicks: 0, impressions: 0, ctr: 0, position: 0 });
 
 export function AnalyticsTab({
   report,
@@ -312,13 +298,8 @@ export function AnalyticsTab({
   const [auditKnown, setAuditKnown] = useState(false);
   const [roadmapError, setRoadmapError] = useState("");
   const [savingStep, setSavingStep] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(!hasData);
-  const guideRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const cart = useAccountCart();
-
-  useEffect(() => {
-    setGuideOpen(!hasData);
-  }, [hasData]);
 
   useEffect(() => {
     if (!projectId) return;
@@ -333,16 +314,23 @@ export function AnalyticsTab({
     return () => { current = false; };
   }, [projectId]);
 
-  const tabs = useMemo<SeoSource[]>(() => {
-    if (!hasData || !report) return EMPTY_SOURCES;
-    if (report.sources.length > 1) {
-      return [combineSources(report.sources), ...report.sources];
-    }
-    return report.sources;
-  }, [hasData, report]);
+  const yandexSource = useMemo(() => report?.sources?.find((s) => s.source === "yandex") ?? null, [report]);
+  const googleSource = useMemo(() => report?.sources?.find((s) => s.source === "google") ?? null, [report]);
 
-  const [srcKey, setSrcKey] = useState<string>("all");
-  const src = tabs.find((t) => t.source === srcKey) ?? tabs[0] ?? EMPTY_SOURCES[0];
+  const tabs = useMemo<{ source: "all" | "yandex" | "google"; connected: boolean; data: SeoSource }[]>(() => {
+    const valid = report?.sources ?? [];
+    const allData = valid.length > 1 ? combineSources(valid) : valid.length === 1 ? { ...valid[0], source: "all" } : EMPTY_SOURCE("all");
+    return [
+      { source: "all", connected: valid.length > 0, data: allData },
+      { source: "yandex", connected: Boolean(yandexSource), data: yandexSource ?? EMPTY_SOURCE("yandex") },
+      { source: "google", connected: Boolean(googleSource), data: googleSource ?? EMPTY_SOURCE("google") },
+    ];
+  }, [report, yandexSource, googleSource]);
+
+  const [srcKey, setSrcKey] = useState<"all" | "yandex" | "google">("all");
+  const activeTab = tabs.find((t) => t.source === srcKey) ?? tabs[0];
+  const src = activeTab.data;
+  const tabHasData = activeTab.connected;
 
   const quickWins = useMemo(
     () => (src.queries ?? []).filter((q) => q.position > 10 && q.position <= 20).slice(0, 6),
@@ -390,8 +378,8 @@ export function AnalyticsTab({
       onNavigate(nextStep.targetTab);
       return;
     }
-    setGuideOpen(true);
-    guideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSrcKey(!yandexSource ? "yandex" : !googleSource ? "google" : "all");
+    tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   if (loading && projectId) {
@@ -444,7 +432,7 @@ export function AnalyticsTab({
           </>
         ) : <p className="mt-2 text-sm text-muted-foreground">Добавьте проект, чтобы получить сводку.</p>}
       </section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div ref={tabsRef} className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border bg-muted/50 p-1">
           {tabs.map((t) => (
             <button
@@ -452,11 +440,14 @@ export function AnalyticsTab({
               type="button"
               onClick={() => setSrcKey(t.source)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                src.source === t.source ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                srcKey === t.source ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {sourceLabel(t.source)}
+              {t.source !== "all" && !t.connected && (
+                <span className="size-1.5 rounded-full bg-amber-500/80" title="Не подключён" />
+              )}
             </button>
           ))}
         </div>
@@ -465,43 +456,62 @@ export function AnalyticsTab({
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Клики</p>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <p className="text-2xl font-semibold tabular-nums">{hasData ? numFmt.format(src.clicks) : "0"}</p>
-            {hasData && <Delta cur={src.clicks} prev={src.prev?.clicks} />}
+      {!tabHasData ? (
+        srcKey === "yandex" ? (
+          <YandexGuideCard access={access} />
+        ) : srcKey === "google" ? (
+          <GoogleGuideCard access={access} />
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            <YandexGuideCard access={access} />
+            <GoogleGuideCard access={access} />
           </div>
-        </div>
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Показы</p>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <p className="text-2xl font-semibold tabular-nums">{hasData ? numFmt.format(src.impressions) : "0"}</p>
-            {hasData && <Delta cur={src.impressions} prev={src.prev?.impressions} />}
-          </div>
-        </div>
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">CTR</p>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <p className="text-2xl font-semibold tabular-nums">{hasData ? pct(src.ctr) : "—"}</p>
-            {hasData && <Delta cur={src.ctr} prev={src.prev?.ctr} ratio />}
-          </div>
-        </div>
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Ср. позиция</p>
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <p className="text-2xl font-semibold tabular-nums">{hasData ? pos(src.position) : "—"}</p>
-            {hasData && <Delta cur={src.position} prev={src.prev?.position} lowerIsBetter />}
-          </div>
-        </div>
-      </div>
-
-      {hasData && src.daily && src.daily.length > 1 ? (
-        <Sparkline daily={src.daily} />
+        )
       ) : (
-        <div className="rounded-xl border bg-card p-5 text-center text-xs text-muted-foreground">
-          График кликов и показов появится после подключения Вебмастера и Search Console.
-        </div>
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border bg-card p-4">
+              <p className="text-xs text-muted-foreground">Клики</p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums">{numFmt.format(src.clicks)}</p>
+                <Delta cur={src.clicks} prev={src.prev?.clicks} />
+              </div>
+            </div>
+            <div className="rounded-xl border bg-card p-4">
+              <p className="text-xs text-muted-foreground">Показы</p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums">{numFmt.format(src.impressions)}</p>
+                <Delta cur={src.impressions} prev={src.prev?.impressions} />
+              </div>
+            </div>
+            <div className="rounded-xl border bg-card p-4">
+              <p className="text-xs text-muted-foreground">CTR</p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums">{pct(src.ctr)}</p>
+                <Delta cur={src.ctr} prev={src.prev?.ctr} ratio />
+              </div>
+            </div>
+            <div className="rounded-xl border bg-card p-4">
+              <p className="text-xs text-muted-foreground">Ср. позиция</p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <p className="text-2xl font-semibold tabular-nums">{pos(src.position)}</p>
+                <Delta cur={src.position} prev={src.prev?.position} lowerIsBetter />
+              </div>
+            </div>
+          </div>
+
+          {src.daily && src.daily.length > 1 ? (
+            <Sparkline daily={src.daily} />
+          ) : (
+            <div className="rounded-xl border bg-card p-5 text-center text-xs text-muted-foreground">
+              График кликов и показов появится после накопления данных по дням.
+            </div>
+          )}
+
+          {srcKey === "all" && (!yandexSource || !googleSource) && (
+            !yandexSource ? <YandexGuideCard access={access} /> : <GoogleGuideCard access={access} />
+          )}
+        </>
       )}
 
       {/* Чеклист запуска (Roadmap 0–100%) + Живая лента работы агентов */}
@@ -577,7 +587,7 @@ export function AnalyticsTab({
           </div>
           <span className="text-xs text-muted-foreground">Легче всего дотянуть в топ-10</span>
         </div>
-        {hasData && quickWins.length > 0 ? (
+        {tabHasData && quickWins.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -604,14 +614,14 @@ export function AnalyticsTab({
           </div>
         ) : (
           <div className="px-4 py-5 text-center text-xs text-muted-foreground">
-            {hasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных."}
+            {tabHasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных."}
           </div>
         )}
       </div>
 
       <div className="rounded-xl border bg-card">
         <div className="border-b px-4 py-3 text-sm font-medium">Топ запросов</div>
-        {hasData && src.queries && src.queries.length > 0 ? (
+        {tabHasData && src.queries && src.queries.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -637,10 +647,6 @@ export function AnalyticsTab({
         ) : (
           <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных.</div>
         )}
-      </div>
-
-      <div ref={guideRef}>
-        <AccessGuide access={access} open={guideOpen} onToggle={() => setGuideOpen((v) => !v)} />
       </div>
     </div>
   );
