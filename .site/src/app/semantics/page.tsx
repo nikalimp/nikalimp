@@ -1,16 +1,16 @@
 import { metaDesc, metaTitle } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Filter, Layers, ListTree, Megaphone, PenLine, Shuffle } from "lucide-react";
+import { ArrowRight, Filter, Layers, ListTree, Lock, Megaphone, PenLine, Shuffle, Sparkles } from "lucide-react";
 import { site } from "@/lib/site";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { JsonLd } from "@/components/json-ld";
-import { SemanticsTool } from "@/components/semantics-tool";
+import { Button } from "@/components/ui/button";
 import { breadcrumbs, faqSchema, graph, orgId } from "@/lib/schema";
 
 const path = "/semantics/";
 const title = "Сбор семантического ядра онлайн";
-const answer = `Инструмент чистит и группирует поисковые запросы ниши прямо в браузере. Вставьте выгрузку из Яндекс Вордстата или свой список — он уберёт мусор и словоформы, разделит запросы на коммерческие и информационные и построит структуру сайта. Результат скачивается в Excel и CSV. Разбор своего списка бесплатный и без регистрации, автоматический сбор из Вордстата — платная опция.`;
+const answer = `Инструмент чистит и группирует поисковые запросы ниши прямо в браузере. Вставьте выгрузку из Яндекс Вордстата или свой список — он уберёт мусор и словоформы, разделит запросы на коммерческие и информационные и построит структуру сайта. Результат скачивается в Excel и CSV. Инструмент доступен бесплатно в личном кабинете после входа через Telegram.`;
 
 const steps = [
   { n: "01", title: "Соберите запросы", text: "Вставьте копию таблицы из wordstat.yandex.ru, CSV из Key Collector или просто список фраз. Платная опция соберёт запросы сама: по маскам, региону и глубине." },
@@ -64,8 +64,30 @@ export default function SemanticsPage() {
       </Section>
 
       <Section className="hero border-t bg-card pt-10">
-        <Container className="max-w-6xl">
-          <SemanticsTool />
+        <Container className="max-w-3xl">
+          <div className="rounded-2xl border border-brand/30 bg-background p-6 text-center shadow-sm sm:p-10">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-bg px-3 py-1 text-xs font-medium text-brand">
+              <Sparkles className="size-3.5" />
+              Бесплатно в личном кабинете
+            </div>
+            <h2 className="mx-auto mt-4 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">
+              Сбор семантики переехал в личный кабинет
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              В кабинете работает полный инструмент: разбор выгрузки из Вордстата, чистка минус-словами, генератор фраз, структура сайта и экспорт в Excel. Вход по коду в Telegram занимает 15 секунд.
+            </p>
+            <div className="mt-6 flex justify-center">
+              <Button asChild size="lg">
+                <Link href="/account/#semantics">
+                  Открыть сбор семантики <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
+            <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="size-3.5 text-brand" />
+              Вход по одноразовому коду в Telegram без паролей
+            </p>
+          </div>
         </Container>
       </Section>
 

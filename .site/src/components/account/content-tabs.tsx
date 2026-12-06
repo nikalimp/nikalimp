@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar, Check, ChevronLeft, ChevronRight, ExternalLink, FolderKanban, LayoutList, Loader2, MessageSquare, Newspaper, Sparkles } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, FolderKanban, LayoutList, Loader2, MessageSquare, Newspaper, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
@@ -202,56 +202,73 @@ export function NewsTab({ items }: { items?: NewsItem[] }) {
 }
 
 function BlogReviewBar({ title, site }: { title: string; site?: string }) {
-  const [state, setState] = useState<"idle" | "comment" | "busy" | "approved" | "sent">("idle");
+  const [state, setState] = useState<"idle" | "comment" | "busy" | "sent">("idle");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
 
-  async function send(action: "approve" | "comment") {
-    const prev = state;
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = note.trim();
+    if (!trimmed) {
+      setError("Опишите, что нужно поправить.");
+      return;
+    }
     setState("busy");
     setError("");
     try {
-      await accPost("blog_review", { title, action, note: note.trim(), site: site || "" });
-      setState(action === "approve" ? "approved" : "sent");
+      await accPost("blog_review", { title, action: "comment", note: trimmed, site: site || "" });
+      setState("sent");
     } catch (err) {
       setError((err as Error).message || "Не удалось отправить. Попробуйте ещё раз.");
-      setState(prev === "comment" ? "comment" : "idle");
+      setState("comment");
     }
   }
 
-  if (state === "approved") {
-    return <p className="border-t pt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">Утверждено к публикации</p>;
-  }
   if (state === "sent") {
-    return <p className="border-t pt-3 text-xs font-medium text-brand">Комментарий отправлен редактору</p>;
+    return <p className="border-t pt-3 text-xs font-medium text-brand">Правка отправлена редактору</p>;
   }
 
   return (
     <div className="border-t pt-3 space-y-2">
-      {state === "comment" ? (
-        <div className="flex gap-1.5">
-          <input
-            type="text"
-            placeholder="Что поправить в статье?"
+      {state === "comment" || state === "busy" ? (
+        <form onSubmit={send} className="space-y-2">
+          <textarea
+            rows={2}
+            required
+            placeholder="Опишите, что поправить в статье…"
             value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            disabled={state === "busy"}
+            onChange={(e) => {
+              setNote(e.target.value);
+              if (error) setError("");
+            }}
+            className="w-full rounded-md border bg-background px-2.5 py-1.5 text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
           />
-          <Button type="button" size="sm" className="h-8 text-xs" disabled={!note.trim()} onClick={() => send("comment")}>
-            Отправить
-          </Button>
-        </div>
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm" className="h-7 text-xs" disabled={state === "busy" || !note.trim()}>
+              {state === "busy" && <Loader2 className="size-3 animate-spin" />}
+              Отправить правку
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              disabled={state === "busy"}
+              onClick={() => {
+                setError("");
+                setState("idle");
+              }}
+            >
+              Отмена
+            </Button>
+          </div>
+        </form>
       ) : (
-        <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={state === "busy"} onClick={() => send("approve")}>
-            {state === "busy" ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3" />}
-            Утвердить
-          </Button>
-          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => { setError(""); setState("comment"); }}>
-            <MessageSquare className="size-3" />
-            Правка
-          </Button>
-        </div>
+        <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setError(""); setState("comment"); }}>
+          <MessageSquare className="size-3" />
+          Внести правку
+        </Button>
       )}
       {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
@@ -377,7 +394,7 @@ export function BlogTab({
         </span>
         <h2 className="text-base font-semibold">Контент-завод пока не подключён</h2>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
-          Здесь появляется календарь контент-плана, согласование черновиков в 1 клик и статистика по каждой вышедшей статье.
+          Здесь появляется календарь контент-плана, отправка правок по материалам и статистика по каждой вышедшей статье.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <OrderButton kind="blog" label="Заказать настройку" />
