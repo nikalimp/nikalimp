@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Globe, Plus, Settings, Trash2 } from "lucide-react";
 import { accPost, type AccountProject } from "@/lib/account";
 import { cn } from "@/lib/utils";
-import { BusinessCategorySelect } from "./business-category-select";
+import { ProjectFavicon } from "./project-favicon";
 import { ProjectForm } from "./project-form";
 
 export function ProjectSwitcher({
@@ -15,7 +15,7 @@ export function ProjectSwitcher({
   suggestedUrl,
   onSelect,
   onProjectsChange,
-  onCategoryChange,
+  onOpenSettings,
 }: {
   projects: AccountProject[];
   categories: Record<string, string>;
@@ -24,11 +24,12 @@ export function ProjectSwitcher({
   suggestedUrl?: string;
   onSelect: (id: number) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
-  onCategoryChange: (id: number, category: string | null) => void;
+  onOpenSettings: () => void;
 }) {
   const unlimited = limit === 0;
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -36,35 +37,33 @@ export function ProjectSwitcher({
   const active = projects.find((p) => p.id === activeId) ?? projects[0] ?? null;
 
   useEffect(() => {
+    if (!open) return;
+    const close = () => {
+      setOpen(false);
+      setAdding(false);
+      setConfirmDeleteId(null);
+      setError("");
+    };
     const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-        setAdding(false);
-        setError("");
-      }
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
     };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, []);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-  async function changeCategory(id: number, selected: string) {
+  async function removeProject(id: number) {
     setBusy(true);
     setError("");
     try {
-      const res = await accPost<{ category: string | null }>("project_category", { id, category: selected });
-      onCategoryChange(id, res.category);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function removeProject(id: number, e: React.MouseEvent) {
-    e.stopPropagation();
-    setBusy(true);
-    try {
       const res = await accPost<{ ok: boolean; projects: AccountProject[] }>("project_delete", { id });
+      setConfirmDeleteId(null);
       onProjectsChange(res.projects, res.projects[0]?.id);
     } catch (err) {
       setError((err as Error).message);
@@ -77,18 +76,16 @@ export function ProjectSwitcher({
     <div ref={ref} className="relative w-full">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((v) => !v);
+          setConfirmDeleteId(null);
+        }}
         className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-background px-2.5 text-left text-xs font-medium transition-colors hover:bg-accent"
       >
         <span className="flex min-w-0 items-center gap-2">
           {active ? (
-            <img
-              src={`https://favicon.yandex.net/favicon/${active.host}`}
-              alt=""
-              width={16}
-              height={16}
-              className="size-4 shrink-0 rounded-xs"
-            />
+            <ProjectFavicon host={active.host} className="size-4" />
           ) : (
             <Globe className="size-4 shrink-0 text-muted-foreground" />
           )}
@@ -105,57 +102,73 @@ export function ProjectSwitcher({
             ) : (
               projects.map((p) => {
                 const isSelected = active?.id === p.id;
+                const confirming = confirmDeleteId === p.id;
                 return (
                   <div
                     key={p.id}
-                    onClick={() => {
-                      onSelect(p.id);
-                      setOpen(false);
-                    }}
                     className={cn(
-                      "group flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors",
+                      "group flex items-center justify-between gap-1 rounded-lg px-1.5 py-1 text-xs transition-colors",
                       isSelected ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                     )}
                   >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <img
-                        src={`https://favicon.yandex.net/favicon/${p.host}`}
-                        alt=""
-                        width={16}
-                        height={16}
-                        className="size-4 shrink-0 rounded-xs"
-                      />
-                      <span className="truncate" title={p.host}>{p.name || p.host}</span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {isSelected && <Check className="size-3.5 text-brand" />}
-                      <button
-                        type="button"
-                        onClick={(e) => removeProject(p.id, e)}
-                        aria-label={`Удалить ${p.host}`}
-                        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-red-600 group-hover:opacity-100"
-                      >
-                        <Trash2 className="size-3" />
-                      </button>
-                    </span>
+                    {confirming ? (
+                      <div className="flex w-full items-center justify-between gap-1.5 px-1 py-0.5">
+                        <span className="truncate text-[11px] font-medium text-red-600 dark:text-red-400">Удалить {p.host}?</span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void removeProject(p.id)}
+                            className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                          >
+                            Да
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded border px-1.5 py-0.5 text-[11px] text-foreground hover:bg-accent"
+                          >
+                            Нет
+                          </button>
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelect(p.id);
+                            setOpen(false);
+                          }}
+                          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left"
+                        >
+                          <ProjectFavicon host={p.host} className="size-4" />
+                          <span className="truncate" title={p.host}>{p.name || p.host}</span>
+                        </button>
+                        <span className="flex shrink-0 items-center gap-1 pr-0.5">
+                          {isSelected && <Check className="size-3.5 text-brand" aria-hidden="true" />}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteId(p.id)}
+                            aria-label={`Удалить ${p.host}`}
+                            className="rounded p-1 text-muted-foreground opacity-70 transition-opacity hover:text-red-600 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                          >
+                            <Trash2 className="size-3" />
+                          </button>
+                        </span>
+                      </>
+                    )}
                   </div>
                 );
               })
             )}
           </div>
 
-          {active && !adding && (
-            <div className="mt-2 border-t px-1 pt-2">
-              <BusinessCategorySelect
-                categories={categories}
-                value={active.category ?? ""}
-                disabled={busy}
-                onChange={(event) => void changeCategory(active.id, event.currentTarget.value)}
-              />
-              {error && <p role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
-            </div>
-          )}
-          <div className="mt-2 border-t pt-2">
+          {error && <p role="alert" className="mt-2 px-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+
+          <div className="mt-2 space-y-1 border-t pt-2">
             {!unlimited && projects.length >= limit ? (
               <p className="px-2 py-1 text-[11px] text-muted-foreground">
                 Лимит проектов ({limit}) исчерпан. Удалите один или напишите в Telegram для расширения.
@@ -181,6 +194,20 @@ export function ProjectSwitcher({
               >
                 <Plus className="size-3.5" />
                 {unlimited ? `Добавить проект (${projects.length} · ∞)` : `Добавить проект (${projects.length}/${limit})`}
+              </button>
+            )}
+
+            {projects.length > 0 && !adding && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenSettings();
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <Settings className="size-3.5" />
+                Настройки проектов
               </button>
             )}
           </div>

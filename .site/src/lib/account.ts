@@ -91,7 +91,9 @@ export type BlogItem = {
   date: string;
   title: string;
   url?: string;
-  status: "published" | "writing" | "scheduled";
+  status: "published" | "writing" | "scheduled" | "ready" | "refresh" | "planned";
+  role?: string;
+  cluster?: string;
   impressions?: number;
   clicks?: number;
   leads?: number;
@@ -150,6 +152,7 @@ export type AuditRecord = {
   mode: "full" | "site" | "seo" | "geo";
   score: number;
   report: {
+    prevScore?: number;
     counts?: Record<string, number>;
     sections?: { label: string; score: number }[];
     top?: { id?: string; title: string; detail: string; status: string; value?: string }[];
@@ -161,7 +164,7 @@ export type AuditRecord = {
   created_at: string;
 };
 
-export type AccountTab = "analytics" | "audit" | "geo" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "audit" | "geo" | "semantics" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 

@@ -4,13 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3010",
-    "prebuild": "node scripts/typograf.mjs && node scripts/og-tools.mjs",
+    "prebuild": "node scripts/og-tools.mjs",
     "build": "next build",
     "postbuild": "node scripts/sitemap-sections.mjs",
     "preview": "npx serve out -l 3011",
     "typograf": "node scripts/typograf.mjs",
     "typograf:check": "node scripts/typograf.mjs --check",
-    "check": "node --test scripts/account-snapshot.test.mjs && npm run build && node scripts/check.mjs",
+    "check": "node --test scripts/account-snapshot.test.mjs && npm run typograf:check && npm run build && node scripts/check.mjs",
     "compare:keep": "node scripts/compare-keep.mjs",
     "indexnow:key": "node scripts/indexnow.mjs key"
   },
