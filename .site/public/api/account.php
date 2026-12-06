@@ -492,12 +492,11 @@ switch ($a) {
     need_post($method);
     $u = need_user();
     $title = acc_clean(acc_v($in['title'], ''), 200);
-    $action = acc_v($in['action'], '') === 'comment' ? 'comment' : 'approve';
-    $note = acc_clean(acc_v($in['note'], ''), 300);
+    $note = acc_clean(acc_v($in['note'], ''), 500);
     $site = acc_clean(acc_v($in['site'], ''), 200);
     if ($title === '') out(400, array('error' => 'Не указана статья'));
-    $label = $action === 'approve' ? 'Статья утверждена к публикации' : 'Правка к статье';
-    acc_lead($u, 'account-blog-review', $site, $label . ': «' . $title . '»' . ($note ? '. Комментарий: ' . $note : ''));
+    if ($note === '') out(400, array('error' => 'Опишите, что нужно поправить в статье'));
+    acc_lead($u, 'account-blog-review', $site, 'Правка к статье: «' . $title . '». Комментарий: ' . $note);
     out(200, array('ok' => true));
 
   // --- Заказ настройки — заявка во вкладку «Заявки» ---------------------------------------------------
