@@ -1,5 +1,6 @@
 // OG-картинки 1200×630 для страниц инструментов с расширенной карточкой (раздел «## Карточка»).
 // Запускается перед сборкой; картинки — в public/og/tools/ (в .gitignore), страница подключает их, если файл есть.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import satori from "satori";
@@ -27,6 +28,9 @@ const qf = path.join(dir, "publish-queue.txt");
 const queue = new Set(fs.existsSync(qf) ? fs.readFileSync(qf, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : []);
 
 const force = process.argv.includes("--force");
+const cachePath = path.join(out, ".cache.json");
+const prevCache = !force && fs.existsSync(cachePath) ? JSON.parse(fs.readFileSync(cachePath, "utf8")) : {};
+const nextCache = {};
 
 let n = 0;
 let skipped = 0;
@@ -34,17 +38,20 @@ for (const [name, category, sub, , , slug] of csv) {
   if (queue.has(name)) continue;
   const file = path.join(dir, `${fileName(name)}.md`);
   if (!slug || !fs.existsSync(file)) continue;
-  const target = path.join(out, `${slug}.png`);
-  if (!force && fs.existsSync(target) && fs.statSync(target).mtimeMs >= fs.statSync(file).mtimeMs) {
-    skipped++;
-    continue;
-  }
   const md = fs.readFileSync(file, "utf8");
   const card = section(md, "Карточка");
   if (!card || !section(md, "Описание")) continue;
   const russia = card.match(/Россия:\s*(.+)/)?.[1]?.trim() ?? "";
   let lead = plain(section(md, "Описание").split(/\n\s*\n/)[0]);
   if (lead.length > 150) lead = lead.slice(0, lead.lastIndexOf(" ", 146)) + "…";
+  const target = path.join(out, `${slug}.png`);
+  const hash = crypto.createHash("sha1").update(JSON.stringify([name, sub || category, russia, lead])).digest("hex");
+  nextCache[slug] = hash;
+  const hasCache = Object.keys(prevCache).length > 0;
+  if (!force && fs.existsSync(target) && (prevCache[slug] === hash || (!hasCache && fs.statSync(target).mtimeMs >= fs.statSync(file).mtimeMs))) {
+    skipped++;
+    continue;
+  }
   const r = russia.toLowerCase(); const ok = !r.includes("не") && !r.includes("vpn") && !r.includes("карт") && r.includes("работ"), blocked = r.includes("не") && r.includes("работ");
   const tone = ok ? ["#e7f6ee", "#137a43"] : blocked ? ["#fdecec", "#b42318"] : ["#fff4e0", "#9a5b00"];
   const el = {
@@ -65,4 +72,5 @@ for (const [name, category, sub, , , slug] of csv) {
   fs.writeFileSync(target, new Resvg(svg).render().asPng());
   n++;
 }
+fs.writeFileSync(cachePath, JSON.stringify(nextCache));
 console.log(`og-tools: ${n} обновлено, ${skipped} из кэша`);
