@@ -50,7 +50,7 @@ function norm_project_url($raw) {
 }
 
 function user_projects($db, $u) {
-  $st = $db->prepare('SELECT id, url, host, created_at, category, name, description FROM projects WHERE user_id = ? ORDER BY id ASC');
+  $st = $db->prepare('SELECT id, url, host, created_at, category, name, description FROM projects WHERE user_id = ? ORDER BY COALESCE(sort_order, 0) ASC, id ASC');
   $st->execute(array($u['id']));
   $rows = $st->fetchAll();
   if (empty($rows) && !empty($u['onboarding'])) {
@@ -381,6 +381,18 @@ switch ($a) {
       $chk = $db->prepare('SELECT id FROM projects WHERE id = ? AND user_id = ?');
       $chk->execute(array($pid, $u['id']));
       if (!$chk->fetchColumn()) out(404, array('error' => 'Проект не найден'));
+    }
+    out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
+
+  case 'project_reorder':
+    need_post($method);
+    $u = need_user();
+    $ids = acc_v($in['ids'], array());
+    if (!is_array($ids) || empty($ids) || count($ids) > 200) out(400, array('error' => 'Некорректный порядок проектов'));
+    $st = $db->prepare('UPDATE projects SET sort_order = ? WHERE id = ? AND user_id = ?');
+    $pos = 0;
+    foreach ($ids as $rawId) {
+      $st->execute(array($pos++, (int)$rawId, $u['id']));
     }
     out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
 
