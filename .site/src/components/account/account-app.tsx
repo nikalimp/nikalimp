@@ -556,10 +556,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
             {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} />}
             {tab === "collections" && (
-              <div className="space-y-6">
-                <CollectionCards category={activeProject?.category} />
-                {Boolean(snapshot?.collections?.length) && <CollectionsTab items={snapshot?.collections} />}
-              </div>
+              <CollectionCards
+                project={activeProject}
+                syncedCollections={snapshot?.collections}
+                report={snapshot?.analytics}
+                pagesTable={
+                  Boolean(snapshot?.collections?.length) ? (
+                    <CollectionsTab items={snapshot?.collections} site={activeProject?.host} />
+                  ) : null
+                }
+              />
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
             {tab === "blog" && <BlogTab key={activeProject?.id ?? 0} items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
