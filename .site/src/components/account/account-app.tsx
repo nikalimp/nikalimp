@@ -22,7 +22,7 @@ import { LoginView } from "./login-view";
 import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
 import { AuditTab } from "./audit-tab";
-import { BlogTab, CollectionsTab, NewsTab } from "./content-tabs";
+import { BlogTab, NewsTab } from "./content-tabs";
 import { AccountCart, AccountOrderButton } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
 import { GeoWorkspace } from "./geo-workspace";
@@ -560,11 +560,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 project={activeProject}
                 syncedCollections={snapshot?.collections}
                 report={snapshot?.analytics}
-                pagesTable={
-                  Boolean(snapshot?.collections?.length) ? (
-                    <CollectionsTab items={snapshot?.collections} site={activeProject?.host} />
-                  ) : null
-                }
               />
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}

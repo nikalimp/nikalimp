@@ -1,16 +1,19 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Check, Loader2, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { accPost, numFmt, type AccountProject, type CollectionGroup, type SeoReport } from "@/lib/account";
+import { accPost, numFmt, type AccountProject, type CollectionGroup, type CollectionPage, type SeoReport } from "@/lib/account";
+import { cn } from "@/lib/utils";
 import { useAccountCart } from "./account-cart";
 import catalog from "../../../public/collection-catalog.json";
 
 type CatalogEntry = { title: string; description: string; example?: string; tags: string[] };
 const catalogMap = catalog as Record<string, CatalogEntry>;
 const catalogEntries = Object.entries(catalogMap) as [string, CatalogEntry][];
+
+type SeoFilter = "all" | "yandex" | "google";
 
 type GeneratedIdea = {
   id: string;
@@ -46,6 +49,16 @@ const PAGE_ESTIMATES: Record<string, { range: string; formula: string }> = {
 
 function formatDate(iso: string) {
   return iso.slice(2, 10).split("-").reverse().join("/");
+}
+
+function pageMetric(p: CollectionPage, source: SeoFilter): { impressions: number; clicks: number; position: number | null } {
+  if (source === "yandex") {
+    return p.yandex ? { impressions: p.yandex.impressions, clicks: p.yandex.clicks, position: p.yandex.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  if (source === "google") {
+    return p.google ? { impressions: p.google.impressions, clicks: p.google.clicks, position: p.google.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  return { impressions: p.impressions, clicks: p.clicks, position: p.position ?? null };
 }
 
 function buildProjectIdeas(
@@ -278,14 +291,16 @@ export function CollectionCards({
   project,
   syncedCollections,
   report,
-  pagesTable,
 }: {
   project?: AccountProject | null;
   syncedCollections?: CollectionGroup[];
   report?: SeoReport | null;
-  pagesTable?: ReactNode;
 }) {
   const state = useAccountCart();
+  const [source, setSource] = useState<SeoFilter>("all");
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
   const category = project?.category;
 
   const syncedTypes = useMemo(() => {
@@ -296,6 +311,26 @@ export function CollectionCards({
     }
     return set;
   }, [syncedCollections]);
+
+  const hasSplit = useMemo(
+    () => (syncedCollections ?? []).some((g) => g.pages.some((p) => Boolean(p.yandex || p.google))),
+    [syncedCollections],
+  );
+
+  const summary = useMemo(() => {
+    let pages = 0;
+    let impressions = 0;
+    let clicks = 0;
+    for (const g of syncedCollections ?? []) {
+      pages += g.pages.length;
+      for (const p of g.pages) {
+        const m = pageMetric(p, source);
+        impressions += m.impressions;
+        clicks += m.clicks;
+      }
+    }
+    return { groups: syncedCollections?.length ?? 0, pages, impressions, clicks };
+  }, [syncedCollections, source]);
 
   if (!state?.projectId || !project) {
     return <p className="text-sm text-muted-foreground">Добавьте проект, чтобы посмотреть коллекции и рекомендации.</p>;
@@ -308,6 +343,7 @@ export function CollectionCards({
     ([id, info]) => info.tags.includes("*") || (category && info.tags.includes(category)) || active.some((item) => item.item === id && item.phase),
   );
   const other = available.filter(([id]) => !recommendations.some(([matchedId]) => matchedId === id));
+  const q = query.trim().toLowerCase();
 
   function recommendationCards(list: [string, CatalogEntry][]) {
     return (
@@ -350,65 +386,236 @@ export function CollectionCards({
       <section aria-label="Добавлены" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Добавлены</h2>
-          {syncedCollections && syncedCollections.length > 0 && (
+          {summary.groups > 0 && (
             <span className="text-xs text-muted-foreground tabular-nums">
-              По паспорту проекта: {numFmt.format(syncedCollections.length)}
+              По паспорту проекта: {numFmt.format(summary.groups)} · {numFmt.format(summary.pages)} стр.
             </span>
           )}
         </div>
 
         {syncedCollections && syncedCollections.length > 0 ? (
           <>
-            <ul className="grid gap-3 lg:grid-cols-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+                <span>
+                  Коллекций: <strong className="text-foreground">{numFmt.format(summary.groups)}</strong>
+                </span>
+                <span>
+                  Внутренних страниц: <strong className="text-foreground">{numFmt.format(summary.pages)}</strong>
+                </span>
+                <span>
+                  Показы (28 дн.): <strong className="text-foreground">{numFmt.format(summary.impressions)}</strong>
+                </span>
+                <span>
+                  Клики (28 дн.): <strong className="text-foreground">{numFmt.format(summary.clicks)}</strong>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Поиск страницы или URL…"
+                  aria-label="Поиск по страницам коллекций"
+                  className="h-8 w-52 rounded-lg border bg-background px-2.5 text-xs outline-none focus:border-brand"
+                />
+                {hasSplit && (
+                  <div className="inline-flex rounded-lg border bg-background p-0.5 text-xs" role="group" aria-label="Источник статистики">
+                    {(
+                      [
+                        ["all", "Все"],
+                        ["yandex", "Яндекс"],
+                        ["google", "Google"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setSource(id)}
+                        className={cn(
+                          "rounded-md px-2.5 py-1 transition-colors",
+                          source === id ? "bg-foreground text-background font-medium" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-4">
               {syncedCollections.map((group) => {
-                const catalogKey = (group.type && catalogMap[group.type] ? group.type : group.id && catalogMap[group.id] ? group.id : null);
+                const key = group.id ?? group.name;
+                const matched = q
+                  ? group.pages.filter((p) => p.title.toLowerCase().includes(q) || p.url.toLowerCase().includes(q))
+                  : group.pages;
+                if (q && matched.length === 0) return null;
+
+                const sorted = [...matched].sort((a, b) => {
+                  const ma = pageMetric(a, source);
+                  const mb = pageMetric(b, source);
+                  return mb.clicks - ma.clicks || mb.impressions - ma.impressions || a.title.localeCompare(b.title, "ru");
+                });
+
+                let sumImp = 0;
+                let sumClicks = 0;
+                let posWeight = 0;
+                let posSum = 0;
+                for (const p of sorted) {
+                  const m = pageMetric(p, source);
+                  sumImp += m.impressions;
+                  sumClicks += m.clicks;
+                  if (m.position && m.position > 0) {
+                    const w = m.impressions > 0 ? m.impressions : 1;
+                    posWeight += w;
+                    posSum += m.position * w;
+                  }
+                }
+                const avgPos = posWeight > 0 ? Math.round((posSum / posWeight) * 10) / 10 : null;
+                const isOpen = Boolean(q) || Boolean(expanded[key]);
+                const visible = isOpen ? sorted : sorted.slice(0, 15);
+
+                const catalogKey = group.type && catalogMap[group.type] ? group.type : group.id && catalogMap[group.id] ? group.id : null;
                 const info = catalogKey ? catalogMap[catalogKey] : null;
                 const row = catalogKey ? active.find((item) => item.item === catalogKey) : undefined;
                 const canOrder = row?.phase !== "working" && row?.phase !== "selected";
-                const label =
+                const updateLabel =
                   row?.phase === "selected"
                     ? "Обновление выбрано"
                     : row?.phase === "working"
                       ? "Обновление в процессе"
                       : "Обновить";
+
                 return (
-                  <li key={group.id ?? group.name} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="font-medium">{group.name}</div>
-                      <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
-                        {numFmt.format(group.pages.length)} стр.
-                      </span>
+                  <article key={key} className="overflow-hidden rounded-xl border bg-card">
+                    <div className="flex flex-col gap-3 border-b p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base font-semibold">{group.name}</h3>
+                            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
+                              {numFmt.format(sorted.length)} стр.
+                            </span>
+                            {group.prefix && <span className="font-mono text-[11px] text-muted-foreground">{group.prefix}</span>}
+                          </div>
+                          {info?.description && <p className="text-xs text-muted-foreground">{info.description}</p>}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {catalogKey && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={!cart.loaded || cart.busy || !canOrder}
+                              onClick={() => void cart.change(catalogKey, "choose")}
+                            >
+                              {updateLabel}
+                            </Button>
+                          )}
+                          {group.prefix && (
+                            <a
+                              className="inline-flex items-center gap-1 text-xs text-brand underline underline-offset-4"
+                              href={`https://${project.host}${group.prefix}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Открыть на сайте
+                              <ExternalLink className="size-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+                        <span>
+                          Показы: <strong className="text-foreground">{numFmt.format(sumImp)}</strong>
+                        </span>
+                        <span>
+                          Клики: <strong className="text-foreground">{numFmt.format(sumClicks)}</strong>
+                        </span>
+                        {avgPos !== null && (
+                          <span>
+                            Ср. позиция: <strong className="text-foreground">{avgPos.toFixed(1)}</strong>
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {info?.description ?? `Раздел сайта ${group.prefix ?? ""} со статистикой из Вебмастера и Search Console.`}
-                    </p>
-                    <div className="mt-auto flex flex-wrap items-center gap-3">
-                      {catalogKey && (
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b bg-muted/20 text-left text-xs text-muted-foreground">
+                            <th className="px-4 py-2 font-normal">Внутренняя страница</th>
+                            <th className="px-4 py-2 text-right font-normal">Показы</th>
+                            <th className="px-4 py-2 text-right font-normal">Клики</th>
+                            <th className="px-4 py-2 text-right font-normal">Позиция</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {visible.map((p) => {
+                            const m = pageMetric(p, source);
+                            const href = `https://${project.host}${p.url}`;
+                            return (
+                              <tr key={p.url} className="border-b last:border-0 hover:bg-muted/30">
+                                <td className="px-4 py-2.5">
+                                  <a
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium hover:text-brand hover:underline"
+                                  >
+                                    <span>{p.title}</span>
+                                    <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+                                  </a>
+                                  <div className="font-mono text-[11px] text-muted-foreground">{p.url}</div>
+                                </td>
+                                <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                                  <div>{numFmt.format(m.impressions)}</div>
+                                  {source === "all" && (p.yandex || p.google) && (
+                                    <div className="text-[10px] text-muted-foreground/80">
+                                      {p.yandex ? `Я ${numFmt.format(p.yandex.impressions)}` : ""}
+                                      {p.yandex && p.google ? " · " : ""}
+                                      {p.google ? `G ${numFmt.format(p.google.impressions)}` : ""}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="px-4 py-2.5 text-right tabular-nums">
+                                  <div className="font-medium">{numFmt.format(m.clicks)}</div>
+                                  {source === "all" && (p.yandex || p.google) && (
+                                    <div className="text-[10px] text-muted-foreground/80">
+                                      {p.yandex ? `Я ${numFmt.format(p.yandex.clicks)}` : ""}
+                                      {p.yandex && p.google ? " · " : ""}
+                                      {p.google ? `G ${numFmt.format(p.google.clicks)}` : ""}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                                  {m.position && m.position > 0 ? m.position.toFixed(1) : "—"}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {!q && sorted.length > 15 && (
+                      <div className="border-t px-4 py-2 text-center">
                         <Button
+                          type="button"
                           size="sm"
-                          variant="outline"
-                          disabled={!cart.loaded || cart.busy || !canOrder}
-                          onClick={() => void cart.change(catalogKey, "choose")}
+                          variant="ghost"
+                          onClick={() => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))}
+                          className="text-xs text-muted-foreground hover:text-foreground"
                         >
-                          {label}
+                          {isOpen ? "Свернуть до топ-15" : `Показать все ${numFmt.format(sorted.length)} страниц`}
                         </Button>
-                      )}
-                      {group.prefix && (
-                        <a
-                          className="text-sm text-brand underline underline-offset-4"
-                          href={`https://${project.host}${group.prefix}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Открыть на сайте
-                        </a>
-                      )}
-                    </div>
-                  </li>
+                      </div>
+                    )}
+                  </article>
                 );
               })}
-            </ul>
-            {pagesTable}
+            </div>
           </>
         ) : (
           <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
