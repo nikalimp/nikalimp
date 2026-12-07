@@ -163,6 +163,10 @@
   "website-speed-checklist": {
    "tg": "off",
    "max": "off"
+  },
+  "search-console-audit": {
+   "tg": "off",
+   "max": "off"
   }
  }
 }
