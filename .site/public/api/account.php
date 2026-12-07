@@ -511,6 +511,23 @@ switch ($a) {
     acc_lead($u, 'account-blog-review', $site, 'Правка к статье: «' . $title . '». Комментарий: ' . $note);
     out(200, array('ok' => true));
 
+  // --- Заказ идеи новой коллекции — заявка во вкладку «Заявки» ----------------------------------------
+  case 'collection_idea':
+    need_post($method);
+    $u = need_user();
+    $title = acc_clean(acc_v($in['title'], ''), 180);
+    $note = acc_clean(acc_v($in['note'], ''), 1200);
+    $pages = acc_clean(acc_v($in['pages'], ''), 60);
+    $site = acc_clean(acc_v($in['site'], ''), 180);
+    if ($title === '' && $note === '') out(400, array('error' => 'Опишите идею коллекции'));
+    $summary = ($title !== '' ? 'Идея коллекции: «' . $title . '»' : 'Идея новой коллекции')
+      . ($pages !== '' ? ' (прогноз: ' . $pages . ')' : '')
+      . ($note !== '' ? '. ' . $note : '');
+    $db->prepare('INSERT INTO orders (user_id, kind, note, created_at) VALUES (?, ?, ?, ?)')
+      ->execute(array($u['id'], 'collections', mb_substr($summary, 0, 300), date('c')));
+    acc_lead($u, 'account-collection-idea', $site, $summary);
+    out(200, array('ok' => true));
+
   // --- Заказ настройки — заявка во вкладку «Заявки» ---------------------------------------------------
   case 'order':
     need_post($method);

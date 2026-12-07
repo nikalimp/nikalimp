@@ -154,10 +154,10 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
             Страниц: <strong className="text-foreground">{numFmt.format(summary.pages)}</strong>
           </span>
           <span>
-            Показы (28 дн.): <strong className="text-foreground">{numFmt.format(summary.impressions)}</strong>
+            Показы (28 дн.): <strong className="text-foreground">{numFmt.format(summary.impressions)}</strong>
           </span>
           <span>
-            Клики (28 дн.): <strong className="text-foreground">{numFmt.format(summary.clicks)}</strong>
+            Клики (28 дн.): <strong className="text-foreground">{numFmt.format(summary.clicks)}</strong>
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -165,8 +165,8 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск страницы или URL…"
-            aria-label="Поиск по страницам коллекций"
+            placeholder="Поиск страницы или URL…"
+            aria-label="Поиск по страницам коллекций"
             className="h-8 w-52 rounded-lg border bg-background px-2.5 text-xs outline-none focus:border-brand"
           />
           {hasSplit && (
@@ -286,7 +286,7 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
                           <div>{numFmt.format(m.impressions)}</div>
                           {source === "all" && (p.yandex || p.google) && (
                             <div className="text-[10px] text-muted-foreground/80">
-                              {p.yandex ? `Я ${numFmt.format(p.yandex.impressions)}` : ""}
+                              {p.yandex ? `Я ${numFmt.format(p.yandex.impressions)}` : ""}
                               {p.yandex && p.google ? " · " : ""}
                               {p.google ? `G ${numFmt.format(p.google.impressions)}` : ""}
                             </div>
@@ -296,7 +296,7 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
                           <div className="font-medium">{numFmt.format(m.clicks)}</div>
                           {source === "all" && (p.yandex || p.google) && (
                             <div className="text-[10px] text-muted-foreground/80">
-                              {p.yandex ? `Я ${numFmt.format(p.yandex.clicks)}` : ""}
+                              {p.yandex ? `Я ${numFmt.format(p.yandex.clicks)}` : ""}
                               {p.yandex && p.google ? " · " : ""}
                               {p.google ? `G ${numFmt.format(p.google.clicks)}` : ""}
                             </div>
@@ -320,7 +320,7 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
                   onClick={() => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))}
                   className="text-xs text-muted-foreground hover:text-foreground"
                 >
-                  {isOpen ? "Свернуть до топ-25" : `Показать все ${numFmt.format(sorted.length)} страниц`}
+                  {isOpen ? "Свернуть до топ-25" : `Показать все ${numFmt.format(sorted.length)} страниц`}
                 </Button>
               </div>
             )}
@@ -515,7 +515,7 @@ function ContentPostCard({
             <p className="font-medium">{numFmt.format(m.impressions)}</p>
             {source === "all" && (post.yandex || post.google) && (
               <p className="text-[10px] text-muted-foreground/80">
-                {post.yandex ? `Я ${numFmt.format(post.yandex.impressions)}` : ""}
+                {post.yandex ? `Я ${numFmt.format(post.yandex.impressions)}` : ""}
                 {post.yandex && post.google ? " · " : ""}
                 {post.google ? `G ${numFmt.format(post.google.impressions)}` : ""}
               </p>
@@ -526,7 +526,7 @@ function ContentPostCard({
             <p className="font-medium">{numFmt.format(m.clicks)}</p>
             {source === "all" && (post.yandex || post.google) && (
               <p className="text-[10px] text-muted-foreground/80">
-                {post.yandex ? `Я ${numFmt.format(post.yandex.clicks)}` : ""}
+                {post.yandex ? `Я ${numFmt.format(post.yandex.clicks)}` : ""}
                 {post.yandex && post.google ? " · " : ""}
                 {post.google ? `G ${numFmt.format(post.google.clicks)}` : ""}
               </p>
@@ -693,8 +693,8 @@ export function BlogTab({
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground tabular-nums">
           <span>Вышло: <strong className="text-foreground">{blogTotals.published}</strong></span>
           <span>В плане: <strong className="text-foreground">{blogTotals.planned}</strong></span>
-          <span>Показы (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.impressions)}</strong></span>
-          <span>Клики (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.clicks)}</strong></span>
+          <span>Показы (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.impressions)}</strong></span>
+          <span>Клики (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.clicks)}</strong></span>
           {hasSplit && (
             <div className="inline-flex rounded-lg border bg-background p-0.5 text-xs" role="group" aria-label="Источник статистики статей">
               {(
