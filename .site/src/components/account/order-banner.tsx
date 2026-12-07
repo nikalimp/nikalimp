@@ -25,18 +25,12 @@ export function OrderButton({
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const cart = useAccountCart();
-  const item = cart?.items.find((entry) => entry.item === `service:${kind}` && entry.projectId === cart.projectId);
-  const orderStatus = item?.phase === "selected" ? "В заказе" : item?.phase === "working" ? "В процессе" : null;
 
   async function send() {
-    if (cart) {
-      await cart.change(`service:${kind}`, "choose", cart.projectId, note);
-      return;
-    }
     setState("busy");
     setErr("");
     try {
-      await accPost("order", { kind, note });
+      await accPost("order", { kind, note, project_id: cart?.projectId ?? 0 });
       setState("done");
     } catch (e) {
       setErr((e as Error).message);
@@ -46,9 +40,9 @@ export function OrderButton({
 
   return (
     <div className="inline-flex flex-col items-start gap-1">
-      <Button type="button" variant={variant} size={size} disabled={state === "busy" || state === "done" || (cart ? !cart.loaded || cart.busy || Boolean(orderStatus) : false)} onClick={send} className={className}>
+      <Button type="button" variant={variant} size={size} disabled={state === "busy" || state === "done"} onClick={send} className={className}>
         {state === "busy" ? <Loader2 className="size-3.5 animate-spin" /> : state === "done" ? <Check className="size-3.5" /> : null}
-        {orderStatus ?? (state === "done" ? "Заявка отправлена" : label)}
+        {state === "done" ? "Заявка отправлена" : label}
       </Button>
       {state === "error" && err && <span className="text-[11px] text-red-600 dark:text-red-400">{err}</span>}
     </div>

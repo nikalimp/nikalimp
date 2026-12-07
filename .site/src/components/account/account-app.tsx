@@ -23,7 +23,7 @@ import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
 import { AuditTab } from "./audit-tab";
 import { BlogTab, NewsTab } from "./content-tabs";
-import { AccountCart, AccountOrderButton } from "./account-cart";
+import { AccountCart } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
 import { GeoWorkspace } from "./geo-workspace";
 import { ProfileTab } from "./profile-tab";
@@ -60,12 +60,12 @@ const NAV: NavItem[] = [
 ];
 
 const TAB_HELP: Record<AccountTab, string> = {
-  analytics: "Сводка по кликам, показам, CTR и позициям сайта из Яндекс Вебмастера и Google Search Console, чеклист запуска и лента действий агентов.",
+  analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
   audit: "Автоматическая проверка технических и SEO-параметров сайта (скорость, индексация, мета-теги, редиректы, мобильная версия) без траты ИИ-токенов. Запускается раз в неделю.",
-  geo: "Проверка готовности сайта к ответам нейросетей (Алиса, ChatGPT, Perplexity, DeepSeek): технический GEO-аудит, замеры упоминаний бренда и генераторы JSON-LD.",
-  semantics: "Сбор поисковых запросов и частотности через Яндекс Вордстат, чтобы находить спрос клиентов и планировать новые страницы и статьи.",
+  geo: "Проверка технической готовности сайта к ответам нейросетей (GEO-аудит) и результаты замеров упоминаний бренда в Алисе, ChatGPT, Perplexity и DeepSeek.",
+  semantics: "Сбор и чистка поисковых запросов ниши, минус-слова, построение структуры страниц и выгрузка в Excel.",
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
-  news: "Инструмент, который автоматически ежедневно парсит новости из выбранных источников, переводит их, переписывает в стиле бренда (TOV) и публикует на сайте.",
+  news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
   profile: "Личные данные, фотография профиля и настройки проектов: тип бизнеса и порядок отображения в меню.",
 };
@@ -233,7 +233,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
-  const [roadmap, setRoadmap] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
@@ -244,19 +243,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     const requestId = ++dataRequest.current;
     setDataLoading(Boolean(projectId));
     setSnapshot(null);
-    setRoadmap({});
     try {
-      const res = await accGet<{ snapshot: AccountSnapshotResponse | null; roadmap?: Record<string, boolean> }>(
+      const res = await accGet<{ snapshot: AccountSnapshotResponse | null }>(
         "data",
         projectId ? { project_id: projectId } : undefined,
       );
       if (dataRequest.current !== requestId) return;
       setSnapshot(normalizeAccountSnapshot(res.snapshot));
-      setRoadmap(res.roadmap ?? {});
     } catch {
       if (dataRequest.current !== requestId) return;
       setSnapshot(null);
-      setRoadmap({});
     } finally {
       if (dataRequest.current === requestId) setDataLoading(false);
     }
@@ -415,7 +411,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       <div className="flex h-14 items-center gap-2 border-b px-3">
         <ProjectSwitcher
           projects={projects}
-          categories={categories}
           activeId={activeProject?.id ?? null}
           limit={user.projectLimit ?? 2}
           suggestedUrl={siteToAdd}
@@ -502,7 +497,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <AccountOrderButton />
             <button
               type="button"
               onClick={() => selectTab("profile")}
@@ -533,20 +527,12 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 loading={dataLoading}
                 access={access}
                 site={activeProject?.host}
-                projectName={activeProject?.name}
                 projectId={activeProject?.id ?? 0}
-                roadmap={roadmap}
-                activity={snapshot?.activity}
-                collectionsReady={Boolean(snapshot?.collections?.length)}
-                blogReady={Boolean(snapshot?.blog?.length)}
-                onNavigate={selectTab}
-                onRoadmapChange={setRoadmap}
               />
             )}
             {tab === "audit" && (
               <AuditTab
                 key={activeProject?.id ?? 0}
-                categories={categories}
                 project={activeProject}
                 requestedSite={siteToAdd}
                 onProjectAdded={handleProjectsChange}
@@ -562,7 +548,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 report={snapshot?.analytics}
               />
             )}
-            {tab === "news" && <NewsTab items={snapshot?.news} />}
+            {tab === "news" && <NewsTab items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
             {tab === "blog" && <BlogTab key={activeProject?.id ?? 0} items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
             {tab === "profile" && (
               <ProfileTab

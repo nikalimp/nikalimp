@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Clock, Copy, Globe, Loader2, RefreshCw, Search, Sparkles, TrendingDown, TrendingUp, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Clock, Copy, Globe, Loader2, RefreshCw, Search, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
 import { ProjectFavicon } from "./project-favicon";
@@ -33,16 +33,13 @@ function fmtShortDate(iso: string): string {
 
 function formatAuditMarkdown(record: AuditRecord): string {
   const lines: string[] = [
-    `# Аудит сайта ${record.url}`,
+    `# SEO-аудит сайта ${record.url}`,
     `Обновлено: ${fmtDate(record.created_at)}`,
     `Общая оценка: ${record.score} / 100${typeof record.report?.prevScore === "number" ? ` (прошлая: ${record.report.prevScore} / 100)` : ""}`,
   ];
   if (record.report?.sections?.length) {
     lines.push("", "## Разделы");
     for (const s of record.report.sections) lines.push(`- ${s.label}: ${s.score} / 100`);
-  }
-  if (record.summary) {
-    lines.push("", "## Краткий вывод ИИ", record.summary);
   }
   if (record.report?.top?.length) {
     lines.push("", "## Исправить в первую очередь");
@@ -63,13 +60,11 @@ function formatAuditMarkdown(record: AuditRecord): string {
 export function AuditTab({
   project,
   requestedSite,
-  categories,
   onProjectAdded,
   onOpenGeo,
 }: {
   project: AccountProject | null;
   requestedSite: string;
-  categories: Record<string, string>;
   onProjectAdded: (projects: AccountProject[], selectId: number) => void;
   onOpenGeo?: () => void;
 }) {
@@ -78,8 +73,6 @@ export function AuditTab({
   const [error, setError] = useState("");
   const [active, setActive] = useState<AuditRecord | null>(null);
   const [nextAllowedAt, setNextAllowedAt] = useState<string | null>(null);
-  const [summaryEnabled, setSummaryEnabled] = useState(false);
-  const [summaryBusy, setSummaryBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
   async function loadLatest(projectId?: number) {
@@ -91,13 +84,12 @@ export function AuditTab({
     }
     setLoading(true);
     try {
-      const res = await accGet<{ audits: AuditRecord[]; nextAllowedAt?: string | null; summaryEnabled: boolean }>(
+      const res = await accGet<{ audits: AuditRecord[]; nextAllowedAt?: string | null }>(
         "audits",
         { project_id: projectId, mode: "seo" },
       );
       const latest = res.audits[0] ?? null;
       setActive(latest);
-      setSummaryEnabled(res.summaryEnabled);
       if (res.nextAllowedAt !== undefined) {
         setNextAllowedAt(res.nextAllowedAt);
       } else if (latest?.created_at) {
@@ -132,7 +124,7 @@ export function AuditTab({
         body: JSON.stringify({ url: project.url, fresh: Boolean(active) }),
       });
       const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
-      if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
+      if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
 
       const siteGroups = audit(d.facts, "site");
       const seoGroups = audit(d.facts, "seo");
@@ -156,11 +148,6 @@ export function AuditTab({
         .slice(0, 8)
         .map((c) => ({ id: c.id, title: c.title, detail: c.fix || c.why, status: c.status, value: c.value }));
 
-      const verification = active?.report?.top?.map((item) => {
-        const result = currentChecks.find((check) => item.id ? check.id === item.id : check.title === item.title);
-        return { title: item.title, status: result?.status ?? "unknown", value: result?.value };
-      });
-
       const counts = allGroups
         .flatMap((g) => g.checks)
         .reduce((acc, c) => ({ ...acc, [c.status]: (acc[c.status] ?? 0) + 1 }), {} as Record<Status, number>);
@@ -182,7 +169,6 @@ export function AuditTab({
           sections,
           top,
           groups: compactGroups,
-          verification,
           checks: Object.fromEntries(currentChecks.map(({ id, status }) => [id, status])),
         },
       });
@@ -192,19 +178,6 @@ export function AuditTab({
       setError((e as Error).message);
     } finally {
       setRunning(false);
-    }
-  }
-
-  async function requestSummary(id: number) {
-    setSummaryBusy(true);
-    setError("");
-    try {
-      const res = await accPost<{ summary: string }>("audit_summary", { id });
-      setActive((prev) => (prev && prev.id === id ? { ...prev, summary: res.summary } : prev));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSummaryBusy(false);
     }
   }
 
@@ -230,7 +203,7 @@ export function AuditTab({
           Аудит запускается по добавленному проекту. Бесплатно можно добавить до 2 сайтов — потом их можно переключать в меню слева.
         </p>
         <div className="mt-4">
-          <ProjectForm suggestedUrl={requestedSite} categories={categories} onAdded={onProjectAdded} />
+          <ProjectForm suggestedUrl={requestedSite} onAdded={onProjectAdded} />
         </div>
       </div>
     );
@@ -322,40 +295,6 @@ export function AuditTab({
                 </div>
               ))}
             </div>
-          )}
-
-          {active.summary ? (
-            <div className="rounded-lg border border-brand/30 bg-brand-bg/40 p-4 text-sm leading-relaxed">
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-brand">
-                <Sparkles className="size-3.5" /> Краткий вывод ИИ
-              </p>
-              <p className="whitespace-pre-line text-xs leading-relaxed text-foreground">{active.summary}</p>
-            </div>
-          ) : summaryEnabled ? (
-            <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">
-              <span className="text-xs text-muted-foreground">Получите короткое резюме и 3 приоритетных шага под вашу цель.</span>
-              <Button type="button" size="sm" variant="outline" disabled={summaryBusy} onClick={() => requestSummary(active.id)}>
-                {summaryBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
-                Краткий вывод ИИ
-              </Button>
-            </div>
-          ) : null}
-
-          {Boolean(active.report?.verification?.length) && (
-            <section>
-              <h3 className="mb-2 text-sm font-semibold">Проверка исправлений</h3>
-              <ul className="divide-y rounded-lg border bg-background px-3 text-sm">
-                {active.report?.verification?.map((item) => (
-                  <li key={item.title} className="py-2">
-                    <p>{item.title}</p>
-                    <p className={cn("text-xs", item.status === "pass" ? "text-brand" : "text-muted-foreground")}>
-                      {item.status === "pass" ? "Исправлено" : item.status === "warn" || item.status === "fail" ? "Требует внимания" : "Результат пока не подтверждён"}
-                      {item.value && ` · ${item.value}`}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
 
           {active.report?.top && active.report.top.length > 0 && (
