@@ -426,6 +426,24 @@ switch ($a) {
     }
     collection_orders_db($db);
     collection_update($db, $u['id'], $pid, $item, $command, acc_clean(acc_v($in['note'], ''), 160), acc_v($in['selection'], ''));
+    if ($command === 'choose') {
+      $rows = collection_rows($db, $u['id']);
+      $sel = array();
+      $title = $isService ? $services[substr($item, 8)] : $catalog[$item]['title'];
+      $projHost = '';
+      foreach ($rows as $row) {
+        if ($row['item'] === $item && $row['projectId'] === $pid && $row['phase'] === 'selected' && !empty($row['selection'])) {
+          $sel[] = $row['selection'];
+          if (!empty($row['host'])) $projHost = $row['host'];
+        }
+      }
+      if (!empty($sel)) {
+        $db->prepare("UPDATE collection_orders SET phase = 'working', updated_at = ? WHERE user_id = ? AND project_id = ? AND item = ? AND phase = 'selected'")
+          ->execute(array(date('c'), $u['id'], $pid, $item));
+        $label = $isService ? $title : ('Коллекция «' . $title . '»');
+        acc_lead_merged($u, 'account-order', $projHost, $label . ($projHost ? ' (' . $projHost . ')' : ''));
+      }
+    }
     out(200, array('items' => collection_rows($db, $u['id'])));
 
   case 'cart_checkout':
@@ -528,7 +546,45 @@ switch ($a) {
     acc_lead($u, 'account-collection-idea', $site, $summary);
     out(200, array('ok' => true));
 
-  // --- Заказ настройки — заявка во вкладку «Заявки» ---------------------------------------------------
+  case 'semantics_request':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['project_id'], 0);
+    $query = acc_clean(acc_v($in['query'], ''), 300);
+    $goal = acc_v($in['goal'], '') === 'article' ? 'article' : 'page';
+    if ($query === '') out(400, array('error' => 'Введите запрос или тему'));
+    $site = '';
+    if ($pid > 0) {
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $site = $pr['host']; break; } }
+    }
+    if ($site === '') {
+      $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+      $site = (string)acc_v($ob['site'], '');
+    }
+    $goalLabel = $goal === 'article' ? 'статья в Контент-завод' : 'страница услуги';
+    acc_lead_merged($u, 'account-order', $site, 'Запрос в семантику (' . $goalLabel . '): «' . $query . '»' . ($site ? ' (' . $site . ')' : ''));
+    out(200, array('ok' => true));
+
+  case 'news_submit':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['project_id'], 0);
+    $title = acc_clean(acc_v($in['title'], ''), 200);
+    $body = acc_clean(acc_v($in['body'], ''), 3500);
+    if ($body === '') out(400, array('error' => 'Опишите содержание новости'));
+    $site = '';
+    if ($pid > 0) {
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $site = $pr['host']; break; } }
+    }
+    if ($site === '') {
+      $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+      $site = (string)acc_v($ob['site'], '');
+    }
+    $text = 'Новость для публикации' . ($title !== '' ? ': «' . $title . '»' : '') . '. ' . $body;
+    acc_lead($u, 'account-news-draft', $site, $text);
+    out(200, array('ok' => true));
+
+  // --- Заказ настройки — все заказы клиента за 24 часа склеиваются в одну карточку --------------------
   case 'order':
     need_post($method);
     $u = need_user();
@@ -539,9 +595,17 @@ switch ($a) {
     $st->execute(array($u['id'], $kind, date('c', time() - 86400)));
     if ((int)$st->fetchColumn() > 0) out(200, array('ok' => true, 'repeat' => true));
     $note = acc_clean(acc_v($in['note'], ''), 300);
+    $pid = (int)acc_v($in['project_id'], 0);
+    $site = '';
+    if ($pid > 0) {
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $site = $pr['host']; break; } }
+    }
+    if ($site === '') {
+      $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+      $site = (string)acc_v($ob['site'], '');
+    }
     $db->prepare('INSERT INTO orders (user_id, kind, note, created_at) VALUES (?, ?, ?, ?)')->execute(array($u['id'], $kind, $note, date('c')));
-    $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
-    acc_lead($u, 'account-' . $kind, acc_v($ob['site'], ''), $kinds[$kind] . ($note ? '. ' . $note : ''));
+    acc_lead_merged($u, 'account-order', $site, $kinds[$kind] . ($site ? ' (' . $site . ')' : '') . ($note ? ' — ' . $note : ''));
     out(200, array('ok' => true));
 
   // --- Аудиты: хранится только последний аудит проекта на режим (seo / geo), запуск раз в неделю ------

@@ -9,7 +9,6 @@ import { ProjectForm } from "./project-form";
 
 export function ProjectSwitcher({
   projects,
-  categories,
   activeId,
   limit = 2,
   suggestedUrl,
@@ -18,7 +17,6 @@ export function ProjectSwitcher({
   onOpenSettings,
 }: {
   projects: AccountProject[];
-  categories: Record<string, string>;
   activeId: number | null;
   limit?: number;
   suggestedUrl?: string;
@@ -177,7 +175,6 @@ export function ProjectSwitcher({
               <div className="p-1">
                 <ProjectForm
                   suggestedUrl={suggestedUrl}
-                  categories={categories}
                   onAdded={(list, id) => {
                     setAdding(false);
                     setOpen(false);

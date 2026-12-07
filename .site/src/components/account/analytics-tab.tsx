@@ -1,20 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, Check, Copy, ExternalLink, ListChecks, Loader2, TrendingDown, TrendingUp, Zap } from "lucide-react";
-import { OrderButton } from "./order-banner";
-import { Button } from "@/components/ui/button";
-import { accGet, accPost, numFmt, type AccessInfo, type AccountTab, type ActivityItem, type AuditRecord, type SeoReport, type SeoSource } from "@/lib/account";
+import { useMemo, useState } from "react";
+import { Check, Copy, ExternalLink, Loader2, TrendingDown, TrendingUp } from "lucide-react";
+import { numFmt, type AccessInfo, type SeoReport, type SeoSource } from "@/lib/account";
 import { cn } from "@/lib/utils";
-import { useAccountCart } from "./account-cart";
-
-const ROADMAP_STEPS: { id: string; label: string; order: string; actionLabel: string; targetTab?: AccountTab }[] = [
-  { id: "access", label: "Выдать доступ к Вебмастеру и Search Console", order: "analytics", actionLabel: "Инструкция доступа" },
-  { id: "audit", label: "Провести технический и SEO-аудит сайта", order: "audit-review", actionLabel: "Открыть SEO-аудит", targetTab: "audit" },
-  { id: "llms", label: "Внедрить llms.txt и Schema.org разметку", order: "geo", actionLabel: "Открыть GEO", targetTab: "geo" },
-  { id: "collections", label: "Запустить программные коллекции страниц", order: "collections", actionLabel: "Открыть коллекции", targetTab: "collections" },
-  { id: "blog", label: "Подключить Контент-завод", order: "blog", actionLabel: "Открыть Контент-завод", targetTab: "blog" },
-];
 
 function pct(v: number): string {
   return v > 0 ? `${(v * 100).toFixed(1)}%` : "—";
@@ -271,49 +260,14 @@ export function AnalyticsTab({
   loading = false,
   access,
   site,
-  projectName,
   projectId,
-  roadmap,
-  activity,
-  collectionsReady,
-  blogReady,
-  onNavigate,
-  onRoadmapChange,
 }: {
   report: SeoReport | null | undefined;
   loading?: boolean;
   access: AccessInfo;
   site?: string;
-  projectName?: string | null;
   projectId: number;
-  roadmap: Record<string, boolean>;
-  activity?: ActivityItem[];
-  collectionsReady: boolean;
-  blogReady: boolean;
-  onNavigate: (tab: AccountTab) => void;
-  onRoadmapChange: (next: Record<string, boolean>) => void;
 }) {
-  const hasData = Boolean(report && Array.isArray(report.sources) && report.sources.length > 0);
-  const [latest, setLatest] = useState<AuditRecord | null>(null);
-  const [auditKnown, setAuditKnown] = useState(false);
-  const [roadmapError, setRoadmapError] = useState("");
-  const [savingStep, setSavingStep] = useState(false);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const cart = useAccountCart();
-
-  useEffect(() => {
-    if (!projectId) return;
-    let current = true;
-    accGet<{ audits: AuditRecord[] }>("audits", { project_id: projectId })
-      .then((result) => {
-        if (!current) return;
-        setLatest(result.audits[0] ?? null);
-        setAuditKnown(true);
-      })
-      .catch(() => {});
-    return () => { current = false; };
-  }, [projectId]);
-
   const yandexSource = useMemo(() => report?.sources?.find((s) => s.source === "yandex") ?? null, [report]);
   const googleSource = useMemo(() => report?.sources?.find((s) => s.source === "google") ?? null, [report]);
 
@@ -332,55 +286,8 @@ export function AnalyticsTab({
   const src = activeTab.data;
   const tabHasData = activeTab.connected;
 
-  const quickWins = useMemo(
-    () => (src.queries ?? []).filter((q) => q.position > 10 && q.position <= 20).slice(0, 6),
-    [src.queries],
-  );
-
-  const doneCount = ROADMAP_STEPS.filter((s) => roadmap[s.id]).length;
-  const pctDone = Math.round((doneCount / ROADMAP_STEPS.length) * 100);
-  const checks = latest?.report?.checks;
-  const verified: Record<string, boolean> = {
-    access: hasData,
-    audit: Boolean(latest),
-    llms: checks?.llms === "pass" && checks.jsonld === "pass",
-    collections: collectionsReady || Boolean(cart?.items.some((item) => item.projectId === projectId && !item.item.startsWith("service:") && item.ready)),
-    blog: blogReady,
-  };
-  const nextStep = ROADMAP_STEPS.find((step) => !verified[step.id]);
-
-  async function toggleStep(stepId: string) {
-    const nextVal = !roadmap[stepId];
-    setSavingStep(true);
-    setRoadmapError("");
-    try {
-      await accPost("roadmap_toggle", { project_id: projectId, step_id: stepId, done: nextVal });
-      onRoadmapChange({ ...roadmap, [stepId]: nextVal });
-    } catch (e) {
-      setRoadmapError((e as Error).message);
-    } finally {
-      setSavingStep(false);
-    }
-  }
-
   const sourceLabel = (s: string) =>
     s === "all" ? "Общее" : s === "yandex" ? "Яндекс Вебмастер" : s === "google" ? "Google Search Console" : s;
-
-  const latestPrev = typeof latest?.report?.prevScore === "number" ? latest.report.prevScore : null;
-  const latestDiff = latest && latestPrev !== null ? latest.score - latestPrev : null;
-
-  function handleNextStepAction() {
-    if (!nextStep) {
-      onNavigate("audit");
-      return;
-    }
-    if (nextStep.targetTab) {
-      onNavigate(nextStep.targetTab);
-      return;
-    }
-    setSrcKey(!yandexSource ? "yandex" : !googleSource ? "google" : "all");
-    tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
 
   if (loading && projectId) {
     return (
@@ -400,39 +307,7 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border bg-card p-4" aria-labelledby="project-overview">
-        <h2 id="project-overview" className="text-lg font-semibold">Сводка проекта</h2>
-        {projectId ? (
-          <>
-            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-              <div><dt className="text-muted-foreground">Проект</dt><dd className="font-medium">{projectName || site}</dd></div>
-              <div><dt className="text-muted-foreground">Данные SEO</dt><dd>{hasData ? (report?.fetchedAt ? new Date(report.fetchedAt).toLocaleDateString("ru-RU") : "Подключены") : "Пока нет данных"}</dd></div>
-              <div>
-                <dt className="text-muted-foreground">Последний аудит</dt>
-                <dd className="flex flex-wrap items-center gap-1.5">
-                  {latest ? (
-                    <>
-                      <span>{latest.score}/100 · {new Date(latest.created_at).toLocaleDateString("ru-RU")}</span>
-                      {latestDiff !== null && latestDiff !== 0 && (
-                        <span className={cn("text-xs font-medium tabular-nums", latestDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
-                          ({latestDiff > 0 ? `+${latestDiff}` : latestDiff})
-                        </span>
-                      )}
-                    </>
-                  ) : auditKnown ? "Аудит ещё не запускали" : "Нет свежего результата"}
-                </dd>
-              </div>
-            </dl>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
-              <p>{nextStep ? <><strong>Следующий шаг</strong><span className="block text-muted-foreground">{nextStep.label}</span></> : "Основные шаги подтверждены."}</p>
-              <Button size="sm" variant="outline" onClick={handleNextStepAction}>
-                {nextStep ? nextStep.actionLabel : "Открыть аудит"}
-              </Button>
-            </div>
-          </>
-        ) : <p className="mt-2 text-sm text-muted-foreground">Добавьте проект, чтобы получить сводку.</p>}
-      </section>
-      <div ref={tabsRef} className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-lg border bg-muted/50 p-1">
           {tabs.map((t) => (
             <button
@@ -511,143 +386,38 @@ export function AnalyticsTab({
           {srcKey === "all" && (!yandexSource || !googleSource) && (
             !yandexSource ? <YandexGuideCard access={access} /> : <GoogleGuideCard access={access} />
           )}
+
+          <div className="rounded-xl border bg-card">
+            <div className="border-b px-4 py-3 text-sm font-medium">Топ запросов</div>
+            {src.queries && src.queries.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-left text-xs text-muted-foreground">
+                      <th className="px-4 py-2.5 font-normal">Запрос</th>
+                      <th className="px-4 py-2.5 text-right font-normal">Показы</th>
+                      <th className="px-4 py-2.5 text-right font-normal">Клики</th>
+                      <th className="px-4 py-2.5 text-right font-normal">Позиция</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {src.queries.map((q) => (
+                      <tr key={q.query} className="border-b last:border-0 hover:bg-muted/30">
+                        <td className="px-4 py-2.5 font-medium">{q.query}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{numFmt.format(q.impressions)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{numFmt.format(q.clicks)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{pos(q.position)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных.</div>
+            )}
+          </div>
         </>
       )}
-
-      {/* Чеклист запуска (Roadmap 0–100%) + Живая лента работы агентов */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border bg-card p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <ListChecks className="size-4 text-brand" />
-              Чеклист запуска
-            </div>
-            <span className="font-mono text-xs font-semibold tabular-nums text-brand">{pctDone}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-brand transition-all duration-200" style={{ width: `${pctDone}%` }} />
-          </div>
-          <ul className="space-y-1.5 pt-1">
-            {ROADMAP_STEPS.map((st) => {
-              const checked = Boolean(roadmap[st.id]);
-              return (
-                <li key={st.id} className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2 text-xs">
-                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!projectId || savingStep}
-                      onChange={() => toggleStep(st.id)}
-                      className="size-3.5 shrink-0 accent-brand"
-                    />
-                    <span className={cn("min-w-0", checked && "text-muted-foreground")}>
-                      {st.label}
-                      {checked && <span className="block text-[11px]">{verified[st.id] ? "Подтверждено данными проекта" : "Ожидает подтверждения данными"}</span>}
-                    </span>
-                  </label>
-                  {!checked && <OrderButton kind={st.order} label="Заказать" variant="ghost" size="sm" className="h-6 px-2 text-[11px]" />}
-                </li>
-              );
-            })}
-          </ul>
-          {roadmapError && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{roadmapError}</p>}
-        </div>
-
-        <div className="rounded-xl border bg-card p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Activity className="size-4 text-brand" />
-            Лента работы агентов
-          </div>
-          {activity && activity.length > 0 ? (
-            <ul className="space-y-2">
-              {activity.slice(0, 6).map((ev, idx) => (
-                <li key={idx} className="flex items-start justify-between gap-3 rounded-lg border bg-background px-3 py-2 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-medium text-foreground">{ev.text}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{ev.agent}</p>
-                  </div>
-                  <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{ev.date}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex min-h-[150px] flex-col items-center justify-center rounded-lg border border-dashed bg-background p-4 text-center text-xs text-muted-foreground">
-              <p>Здесь будет живая лента: публикации статей, обновления sitemap и проверки индексации.</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Быстрые победы (позиции 11–20) */}
-      <div className="rounded-xl border bg-card">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Zap className="size-4 text-amber-500" />
-            Быстрые победы (позиции 11⁠–⁠20)
-          </div>
-          <span className="text-xs text-muted-foreground">Легче всего дотянуть в топ-10</span>
-        </div>
-        {tabHasData && quickWins.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2 font-normal">Запрос</th>
-                  <th className="px-4 py-2 text-right font-normal">Показы</th>
-                  <th className="px-4 py-2 text-right font-normal">Клики</th>
-                  <th className="px-4 py-2 text-right font-normal">Позиция</th>
-                </tr>
-              </thead>
-              <tbody>
-                {quickWins.map((q) => (
-                  <tr key={q.query} className="border-b last:border-0 hover:bg-muted/30">
-                    <td className="px-4 py-2 font-medium">{q.query}</td>
-                    <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">{numFmt.format(q.impressions)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{numFmt.format(q.clicks)}</td>
-                    <td className="px-4 py-2 text-right font-mono text-xs tabular-nums text-amber-600 dark:text-amber-400">
-                      {pos(q.position)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-4 py-5 text-center text-xs text-muted-foreground">
-            {tabHasData ? "Нет запросов на позициях 11⁠–⁠20 за последние 28 дней." : "Пока нет данных."}
-          </div>
-        )}
-      </div>
-
-      <div className="rounded-xl border bg-card">
-        <div className="border-b px-4 py-3 text-sm font-medium">Топ запросов</div>
-        {tabHasData && src.queries && src.queries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2.5 font-normal">Запрос</th>
-                  <th className="px-4 py-2.5 text-right font-normal">Показы</th>
-                  <th className="px-4 py-2.5 text-right font-normal">Клики</th>
-                  <th className="px-4 py-2.5 text-right font-normal">Позиция</th>
-                </tr>
-              </thead>
-              <tbody>
-                {src.queries.map((q) => (
-                  <tr key={q.query} className="border-b last:border-0 hover:bg-muted/30">
-                    <td className="px-4 py-2.5 font-medium">{q.query}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{numFmt.format(q.impressions)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{numFmt.format(q.clicks)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{pos(q.position)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-4 py-6 text-center text-xs text-muted-foreground">Пока нет данных.</div>
-        )}
-      </div>
     </div>
   );
 }

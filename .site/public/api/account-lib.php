@@ -99,10 +99,63 @@ function acc_lead($user, $offer, $site, $task) {
   $name = $user['name'] ? $user['name'] : ($user['tg_name'] ? $user['tg_name'] : 'Без имени');
   $lead = array(
     'time' => date('c'), 'name' => acc_clean($name, 80), 'contact' => $contact,
-    'site' => acc_clean($site, 200), 'task' => acc_clean('ЛК #' . $user['id'] . '. ' . $task, 500),
+    'site' => acc_clean($site, 200), 'task' => acc_clean('ЛК #' . $user['id'] . '. ' . $task, 4000),
     'offer' => preg_replace('/[^a-z0-9_-]/', '', $offer), 'page' => '/account/',
     'ip' => acc_v($_SERVER['HTTP_X_REAL_IP'], acc_v($_SERVER['REMOTE_ADDR'], '')),
   );
   @mkdir(LEADS_DIR, 0700, true);
   @file_put_contents(LEADS_DIR . '/leads.jsonl', json_encode($lead, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+/** Склеивает заказы одного пользователя за последние 24 часа в одну карточку в leads.jsonl. */
+function acc_lead_merged($user, $offer, $site, $itemText) {
+  @mkdir(LEADS_DIR, 0700, true);
+  $file = LEADS_DIR . '/leads.jsonl';
+  $cleanOffer = preg_replace('/[^a-z0-9_-]/', '', $offer);
+  $cleanItem = acc_clean($itemText, 400);
+  $prefix = 'ЛК #' . $user['id'] . '. ';
+  $cutoff = time() - 86400;
+
+  $fp = @fopen($file, 'c+');
+  if (!$fp) { acc_lead($user, $cleanOffer, $site, $cleanItem); return; }
+  flock($fp, LOCK_EX);
+  $raw = stream_get_contents($fp);
+  $lines = $raw === '' ? array() : explode("\n", rtrim($raw, "\n"));
+  $merged = false;
+
+  for ($i = count($lines) - 1; $i >= 0; $i--) {
+    $row = json_decode($lines[$i], true);
+    if (!is_array($row)) continue;
+    $ts = isset($row['time']) ? strtotime($row['time']) : 0;
+    if ($ts < $cutoff) break;
+    if (acc_v($row['offer'], '') === $cleanOffer && strpos((string)acc_v($row['task'], ''), $prefix) === 0) {
+      $task = (string)$row['task'];
+      if (strpos($task, $cleanItem) === false) {
+        $row['task'] = acc_clean($task . '; ' . $cleanItem, 4000);
+      }
+      if ($site && empty($row['site'])) $row['site'] = acc_clean($site, 200);
+      $row['time'] = date('c');
+      $lines[$i] = json_encode($row, JSON_UNESCAPED_UNICODE);
+      $merged = true;
+      break;
+    }
+  }
+
+  if (!$merged) {
+    $contact = $user['tg_username'] ? '@' . $user['tg_username'] : 'tg://user?id=' . $user['tg_id'];
+    $name = $user['name'] ? $user['name'] : ($user['tg_name'] ? $user['tg_name'] : 'Без имени');
+    $lines[] = json_encode(array(
+      'time' => date('c'), 'name' => acc_clean($name, 80), 'contact' => $contact,
+      'site' => acc_clean($site, 200), 'task' => acc_clean($prefix . $cleanItem, 4000),
+      'offer' => $cleanOffer, 'page' => '/account/',
+      'ip' => acc_v($_SERVER['HTTP_X_REAL_IP'], acc_v($_SERVER['REMOTE_ADDR'], '')),
+    ), JSON_UNESCAPED_UNICODE);
+  }
+
+  ftruncate($fp, 0);
+  rewind($fp);
+  fwrite($fp, implode("\n", $lines) . "\n");
+  fflush($fp);
+  flock($fp, LOCK_UN);
+  fclose($fp);
 }

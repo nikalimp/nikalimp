@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, ExternalLink, FolderKanban, LayoutList, Loader2, MessageSquare, Newspaper, Sparkles } from "lucide-react";
+import { Calendar, Check, ChevronLeft, ChevronRight, ExternalLink, FolderKanban, LayoutList, Loader2, MessageSquare, Newspaper, Send, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
@@ -331,51 +331,139 @@ export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; sit
   );
 }
 
-export function NewsTab({ items }: { items?: NewsItem[] }) {
-  if (!items || items.length === 0) {
-    return (
-      <EmptyState
-        icon={Newspaper}
-        title="Контент-план новостей пока пуст"
-        description="Здесь будут отображаться запланированные и опубликованные новости сайта и каналов со статусами."
-        kind="news"
-      />
-    );
+export function NewsTab({ items, projectId }: { items?: NewsItem[]; projectId?: number }) {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submitNews(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanBody = body.trim();
+    if (!cleanBody) {
+      setError("Опишите событие, факты или вставьте черновик новости.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setSent(false);
+    try {
+      await accPost("news_submit", { project_id: projectId ?? 0, title: title.trim(), body: cleanBody });
+      setTitle("");
+      setBody("");
+      setSent(true);
+    } catch (err) {
+      setError((err as Error).message || "Не удалось отправить новость. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <div className="rounded-xl border bg-card divide-y">
-      {items.map((item, i) => {
-        const st = STATUS_LABEL[item.status] ?? STATUS_LABEL.draft;
-        const d = fmtDay(item.date);
-        return (
-          <div key={i} className="flex flex-wrap items-center gap-4 p-4">
-            <div className="flex w-12 shrink-0 flex-col items-center rounded-lg border bg-background py-1.5 text-center">
-              <span className="text-sm font-semibold tabular-nums leading-none">{d.day}</span>
-              <span className="mt-0.5 text-[10px] uppercase text-muted-foreground">{d.month}</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              {item.url ? (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-brand hover:underline"
-                >
-                  <span>{item.title}</span>
-                  <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-                </a>
-              ) : (
-                <p className="text-sm font-medium">{item.title}</p>
-              )}
-              {item.channel && <p className="mt-0.5 text-xs text-muted-foreground">Канал: {item.channel}</p>}
-            </div>
-            <Badge variant="outline" className={cn("text-[11px]", st.cls)}>
-              {st.label}
-            </Badge>
-          </div>
-        );
-      })}
+    <div className="space-y-5">
+      <form onSubmit={submitNews} className="space-y-3 rounded-xl border bg-card p-5">
+        <div>
+          <h2 className="text-sm font-semibold">Отправить новость на публикацию</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Опишите событие, факты, цифры или вставьте черновик — мы доработаем текст в стиле вашего бренда и опубликуем на сайте.
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="news-title" className="text-xs font-medium">Заголовок или тема (необязательно)</label>
+          <input
+            id="news-title"
+            type="text"
+            maxLength={200}
+            placeholder="Например: открыли новый филиал или запустили акцию"
+            value={title}
+            disabled={busy}
+            onChange={(e) => setTitle(e.target.value)}
+            className="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="news-body" className="text-xs font-medium">Текст, факты и подробности</label>
+          <textarea
+            id="news-body"
+            rows={4}
+            required
+            maxLength={3500}
+            placeholder="Расскажите максимально подробно: что произошло, для кого это важно, даты, цены, ссылки или комментарии…"
+            value={body}
+            disabled={busy}
+            onChange={(e) => {
+              setBody(e.target.value);
+              if (error) setError("");
+              if (sent) setSent(false);
+            }}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+          />
+        </div>
+
+        {error && (
+          <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
+
+        {sent && (
+          <p role="status" className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <Check className="size-3.5" />
+            Новость получена — доработаем и опубликуем на сайте.
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <Button type="submit" size="sm" disabled={busy || !body.trim()}>
+            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+            Отправить на публикацию
+          </Button>
+          <OrderButton kind="news" label="Подключить автосбор новостей" variant="outline" />
+        </div>
+      </form>
+
+      {items && items.length > 0 ? (
+        <div className="rounded-xl border bg-card divide-y">
+          {items.map((item, i) => {
+            const st = STATUS_LABEL[item.status] ?? STATUS_LABEL.draft;
+            const d = fmtDay(item.date);
+            return (
+              <div key={i} className="flex flex-wrap items-center gap-4 p-4">
+                <div className="flex w-12 shrink-0 flex-col items-center rounded-lg border bg-background py-1.5 text-center">
+                  <span className="text-sm font-semibold tabular-nums leading-none">{d.day}</span>
+                  <span className="mt-0.5 text-[10px] uppercase text-muted-foreground">{d.month}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-brand hover:underline"
+                    >
+                      <span>{item.title}</span>
+                      <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+                    </a>
+                  ) : (
+                    <p className="text-sm font-medium">{item.title}</p>
+                  )}
+                  {item.channel && <p className="mt-0.5 text-xs text-muted-foreground">Канал: {item.channel}</p>}
+                </div>
+                <Badge variant="outline" className={cn("text-[11px]", st.cls)}>
+                  {st.label}
+                </Badge>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="rounded-xl border bg-card p-6 text-center text-xs text-muted-foreground">
+          Опубликованных новостей пока нет. Отправьте инфоповод через форму выше или подключите ежедневный автосбор новостей.
+        </div>
+      )}
     </div>
   );
 }
