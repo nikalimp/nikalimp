@@ -1,7 +1,7 @@
 ---
 title: "Как провести SEO-аудит в Search Console за 7 шагов"
 description: "Разбираю аудит в Google Search Console на примере nikalimp.ru. Показываю, как выбрать период, найти просадки и проверить адреса перед правками."
-date: "2026-12-07"
+date: 2026-12-07
 cover: "/blog/search-console-audit/cover.jpg"
 coverAlt: "Семь шагов аудита сайта в Search Console"
 rubric: "AI-ready сайт"
