@@ -546,6 +546,25 @@ switch ($a) {
     acc_lead($u, 'account-collection-idea', $site, $summary);
     out(200, array('ok' => true));
 
+  case 'semantics_request':
+    need_post($method);
+    $u = need_user();
+    $pid = (int)acc_v($in['project_id'], 0);
+    $query = acc_clean(acc_v($in['query'], ''), 300);
+    $goal = acc_v($in['goal'], '') === 'article' ? 'article' : 'page';
+    if ($query === '') out(400, array('error' => 'Введите запрос или тему'));
+    $site = '';
+    if ($pid > 0) {
+      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $site = $pr['host']; break; } }
+    }
+    if ($site === '') {
+      $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
+      $site = (string)acc_v($ob['site'], '');
+    }
+    $goalLabel = $goal === 'article' ? 'статья в Контент-завод' : 'страница услуги';
+    acc_lead_merged($u, 'account-order', $site, 'Запрос в семантику (' . $goalLabel . '): «' . $query . '»' . ($site ? ' (' . $site . ')' : ''));
+    out(200, array('ok' => true));
+
   case 'news_submit':
     need_post($method);
     $u = need_user();

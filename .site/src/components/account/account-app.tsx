@@ -63,7 +63,7 @@ const TAB_HELP: Record<AccountTab, string> = {
   analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
   audit: "Автоматическая проверка технических и SEO-параметров сайта (скорость, индексация, мета-теги, редиректы, мобильная версия) без траты ИИ-токенов. Запускается раз в неделю.",
   geo: "Проверка технической готовности сайта к ответам нейросетей (GEO-аудит) и результаты замеров упоминаний бренда в Алисе, ChatGPT, Perplexity и DeepSeek.",
-  semantics: "Сбор и чистка поисковых запросов ниши, минус-слова, построение структуры страниц и выгрузка в Excel.",
+  semantics: "Запросы, по которым клиенты ищут ваш бизнес: коммерческие (под страницы услуг) и вопросы (под статьи Контент-завода). Можно добавить свои темы в работу.",
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
@@ -540,7 +540,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               />
             )}
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
-            {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} />}
+            {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} blog={snapshot?.blog} />}
             {tab === "collections" && (
               <CollectionCards
                 project={activeProject}
