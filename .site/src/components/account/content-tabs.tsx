@@ -5,7 +5,7 @@ import { Calendar, ChevronLeft, ChevronRight, ExternalLink, FolderKanban, Layout
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
-import { accPost, numFmt, type BlogItem, type CollectionGroup, type NewsItem } from "@/lib/account";
+import { accPost, numFmt, type BlogItem, type CollectionGroup, type CollectionPage, type NewsItem } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, { label: string; cls: string; dot: string }> = {
@@ -92,32 +92,162 @@ function EmptyState({
   );
 }
 
-export function CollectionsTab({ items }: { items?: CollectionGroup[] }) {
+type SeoFilter = "all" | "yandex" | "google";
+
+function pageMetric(p: CollectionPage, source: SeoFilter): { impressions: number; clicks: number; position: number | null } {
+  if (source === "yandex") {
+    return p.yandex ? { impressions: p.yandex.impressions, clicks: p.yandex.clicks, position: p.yandex.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  if (source === "google") {
+    return p.google ? { impressions: p.google.impressions, clicks: p.google.clicks, position: p.google.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  return { impressions: p.impressions, clicks: p.clicks, position: p.position ?? null };
+}
+
+export function CollectionsTab({ items, site }: { items?: CollectionGroup[]; site?: string }) {
+  const [source, setSource] = useState<SeoFilter>("all");
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const hasSplit = useMemo(
+    () => (items ?? []).some((g) => g.pages.some((p) => Boolean(p.yandex || p.google))),
+    [items],
+  );
+
+  const summary = useMemo(() => {
+    let pages = 0;
+    let impressions = 0;
+    let clicks = 0;
+    for (const g of items ?? []) {
+      pages += g.pages.length;
+      for (const p of g.pages) {
+        const m = pageMetric(p, source);
+        impressions += m.impressions;
+        clicks += m.clicks;
+      }
+    }
+    return { groups: items?.length ?? 0, pages, impressions, clicks };
+  }, [items, source]);
+
   if (!items || items.length === 0) {
     return (
       <EmptyState
         icon={FolderKanban}
         title="Коллекции страниц пока не настроены"
-        description="Здесь появится список внедрённых страниц с разделением по коллекциям и статистикой по каждой странице: показы, клики и заявки."
+        description="Здесь появится список внедрённых страниц с разделением по коллекциям и статистикой по каждой странице: показы, клики и позиции из Яндекс Вебмастера и Google Search Console."
         kind="collections"
       />
     );
   }
 
+  const q = query.trim().toLowerCase();
+  const cleanSite = site?.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+          <span>
+            Коллекций: <strong className="text-foreground">{numFmt.format(summary.groups)}</strong>
+          </span>
+          <span>
+            Страниц: <strong className="text-foreground">{numFmt.format(summary.pages)}</strong>
+          </span>
+          <span>
+            Показы (28 дн.): <strong className="text-foreground">{numFmt.format(summary.impressions)}</strong>
+          </span>
+          <span>
+            Клики (28 дн.): <strong className="text-foreground">{numFmt.format(summary.clicks)}</strong>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск страницы или URL…"
+            aria-label="Поиск по страницам коллекций"
+            className="h-8 w-52 rounded-lg border bg-background px-2.5 text-xs outline-none focus:border-brand"
+          />
+          {hasSplit && (
+            <div className="inline-flex rounded-lg border bg-background p-0.5 text-xs" role="group" aria-label="Источник статистики">
+              {(
+                [
+                  ["all", "Все"],
+                  ["yandex", "Яндекс"],
+                  ["google", "Google"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSource(id)}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 transition-colors",
+                    source === id ? "bg-foreground text-background font-medium" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {items.map((group) => {
-        const sumImp = group.pages.reduce((s, p) => s + p.impressions, 0);
-        const sumClicks = group.pages.reduce((s, p) => s + p.clicks, 0);
-        const sumLeads = group.pages.reduce((s, p) => s + p.leads, 0);
+        const key = group.id ?? group.name;
+        const matched = q
+          ? group.pages.filter((p) => p.title.toLowerCase().includes(q) || p.url.toLowerCase().includes(q))
+          : group.pages;
+        if (q && matched.length === 0) return null;
+
+        const sorted = [...matched].sort((a, b) => {
+          const ma = pageMetric(a, source);
+          const mb = pageMetric(b, source);
+          return mb.clicks - ma.clicks || mb.impressions - ma.impressions || a.title.localeCompare(b.title, "ru");
+        });
+
+        let sumImp = 0;
+        let sumClicks = 0;
+        let posWeight = 0;
+        let posSum = 0;
+        for (const p of sorted) {
+          const m = pageMetric(p, source);
+          sumImp += m.impressions;
+          sumClicks += m.clicks;
+          if (m.position && m.position > 0) {
+            const w = m.impressions > 0 ? m.impressions : 1;
+            posWeight += w;
+            posSum += m.position * w;
+          }
+        }
+        const avgPos = posWeight > 0 ? Math.round((posSum / posWeight) * 10) / 10 : null;
+        const isOpen = Boolean(q) || Boolean(expanded[key]);
+        const visible = isOpen ? sorted : sorted.slice(0, 25);
+
         return (
-          <div key={group.name} className="rounded-xl border bg-card">
+          <div key={key} className="rounded-xl border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-              <h3 className="text-sm font-semibold">{group.name}</h3>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground tabular-nums">
-                <span>Показы: <strong className="text-foreground">{numFmt.format(sumImp)}</strong></span>
-                <span>Клики: <strong className="text-foreground">{numFmt.format(sumClicks)}</strong></span>
-                <span>Заявки: <strong className="text-foreground">{numFmt.format(sumLeads)}</strong></span>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold">{group.name}</h3>
+                <Badge variant="outline" className="text-[11px] tabular-nums">
+                  {numFmt.format(sorted.length)} стр.
+                </Badge>
+                {group.prefix && <span className="font-mono text-[11px] text-muted-foreground">{group.prefix}</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+                <span>
+                  Показы: <strong className="text-foreground">{numFmt.format(sumImp)}</strong>
+                </span>
+                <span>
+                  Клики: <strong className="text-foreground">{numFmt.format(sumClicks)}</strong>
+                </span>
+                {avgPos !== null && (
+                  <span>
+                    Ср. позиция: <strong className="text-foreground">{avgPos.toFixed(1)}</strong>
+                  </span>
+                )}
               </div>
             </div>
             <div className="overflow-x-auto">
@@ -127,24 +257,73 @@ export function CollectionsTab({ items }: { items?: CollectionGroup[] }) {
                     <th className="px-4 py-2 font-normal">Страница</th>
                     <th className="px-4 py-2 text-right font-normal">Показы</th>
                     <th className="px-4 py-2 text-right font-normal">Клики</th>
-                    <th className="px-4 py-2 text-right font-normal">Заявки</th>
+                    <th className="px-4 py-2 text-right font-normal">Позиция</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {group.pages.map((p) => (
-                    <tr key={p.url} className="border-b last:border-0 hover:bg-muted/30">
-                      <td className="px-4 py-2.5">
-                        <div className="font-medium">{p.title}</div>
-                        <div className="font-mono text-[11px] text-muted-foreground">{p.url}</div>
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{numFmt.format(p.impressions)}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{numFmt.format(p.clicks)}</td>
-                      <td className="px-4 py-2.5 text-right font-medium tabular-nums text-brand">{numFmt.format(p.leads)}</td>
-                    </tr>
-                  ))}
+                  {visible.map((p) => {
+                    const m = pageMetric(p, source);
+                    const href = cleanSite ? `https://${cleanSite}${p.url}` : undefined;
+                    return (
+                      <tr key={p.url} className="border-b last:border-0 hover:bg-muted/30">
+                        <td className="px-4 py-2.5">
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium hover:text-brand hover:underline"
+                            >
+                              <span>{p.title}</span>
+                              <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+                            </a>
+                          ) : (
+                            <div className="font-medium">{p.title}</div>
+                          )}
+                          <div className="font-mono text-[11px] text-muted-foreground">{p.url}</div>
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                          <div>{numFmt.format(m.impressions)}</div>
+                          {source === "all" && (p.yandex || p.google) && (
+                            <div className="text-[10px] text-muted-foreground/80">
+                              {p.yandex ? `Я ${numFmt.format(p.yandex.impressions)}` : ""}
+                              {p.yandex && p.google ? " · " : ""}
+                              {p.google ? `G ${numFmt.format(p.google.impressions)}` : ""}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">
+                          <div className="font-medium">{numFmt.format(m.clicks)}</div>
+                          {source === "all" && (p.yandex || p.google) && (
+                            <div className="text-[10px] text-muted-foreground/80">
+                              {p.yandex ? `Я ${numFmt.format(p.yandex.clicks)}` : ""}
+                              {p.yandex && p.google ? " · " : ""}
+                              {p.google ? `G ${numFmt.format(p.google.clicks)}` : ""}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                          {m.position && m.position > 0 ? m.position.toFixed(1) : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+            {!q && sorted.length > 25 && (
+              <div className="border-t px-4 py-2.5 text-center">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  {isOpen ? "Свернуть до топ-25" : `Показать все ${numFmt.format(sorted.length)} страниц`}
+                </Button>
+              </div>
+            )}
           </div>
         );
       })}
@@ -275,9 +454,30 @@ function BlogReviewBar({ title, site }: { title: string; site?: string }) {
   );
 }
 
-function ContentPostCard({ post, site, isDemo }: { post: BlogItem; site?: string; isDemo?: boolean }) {
+function blogMetric(post: BlogItem, source: SeoFilter): { impressions: number; clicks: number; position: number | null } {
+  if (source === "yandex") {
+    return post.yandex ? { impressions: post.yandex.impressions, clicks: post.yandex.clicks, position: post.yandex.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  if (source === "google") {
+    return post.google ? { impressions: post.google.impressions, clicks: post.google.clicks, position: post.google.position || null } : { impressions: 0, clicks: 0, position: null };
+  }
+  return { impressions: post.impressions ?? 0, clicks: post.clicks ?? 0, position: post.position ?? null };
+}
+
+function ContentPostCard({
+  post,
+  site,
+  isDemo,
+  source,
+}: {
+  post: BlogItem;
+  site?: string;
+  isDemo?: boolean;
+  source: SeoFilter;
+}) {
   const st = STATUS_LABEL[post.status] ?? STATUS_LABEL.scheduled;
   const d = fmtDay(post.date);
+  const m = blogMetric(post, source);
   return (
     <div className="flex flex-col justify-between gap-3 rounded-xl border bg-card p-4">
       <div className="flex items-start gap-3">
@@ -312,15 +512,29 @@ function ContentPostCard({ post, site, isDemo }: { post: BlogItem; site?: string
         <div className="grid grid-cols-3 gap-2 border-t pt-3 text-center text-xs tabular-nums">
           <div>
             <p className="text-[11px] text-muted-foreground">Показы</p>
-            <p className="font-medium">{numFmt.format(post.impressions ?? 0)}</p>
+            <p className="font-medium">{numFmt.format(m.impressions)}</p>
+            {source === "all" && (post.yandex || post.google) && (
+              <p className="text-[10px] text-muted-foreground/80">
+                {post.yandex ? `Я ${numFmt.format(post.yandex.impressions)}` : ""}
+                {post.yandex && post.google ? " · " : ""}
+                {post.google ? `G ${numFmt.format(post.google.impressions)}` : ""}
+              </p>
+            )}
           </div>
           <div>
             <p className="text-[11px] text-muted-foreground">Клики</p>
-            <p className="font-medium">{numFmt.format(post.clicks ?? 0)}</p>
+            <p className="font-medium">{numFmt.format(m.clicks)}</p>
+            {source === "all" && (post.yandex || post.google) && (
+              <p className="text-[10px] text-muted-foreground/80">
+                {post.yandex ? `Я ${numFmt.format(post.yandex.clicks)}` : ""}
+                {post.yandex && post.google ? " · " : ""}
+                {post.google ? `G ${numFmt.format(post.google.clicks)}` : ""}
+              </p>
+            )}
           </div>
           <div>
-            <p className="text-[11px] text-muted-foreground">Заявки</p>
-            <p className="font-medium text-brand">{numFmt.format(post.leads ?? 0)}</p>
+            <p className="text-[11px] text-muted-foreground">Позиция</p>
+            <p className="font-medium text-brand">{m.position && m.position > 0 ? m.position.toFixed(1) : "—"}</p>
           </div>
         </div>
       ) : !isDemo ? (
@@ -360,8 +574,29 @@ export function BlogTab({
   }, [activeItems]);
 
   const [view, setView] = useState<"calendar" | "list">("calendar");
+  const [source, setSource] = useState<SeoFilter>("all");
   const [month, setMonth] = useState<string>(initialMonth);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  const hasSplit = useMemo(
+    () => activeItems.some((p) => Boolean(p.yandex || p.google)),
+    [activeItems],
+  );
+
+  const blogTotals = useMemo(() => {
+    let published = 0;
+    let impressions = 0;
+    let clicks = 0;
+    for (const p of activeItems) {
+      if (p.status === "published") {
+        published++;
+        const m = blogMetric(p, source);
+        impressions += m.impressions;
+        clicks += m.clicks;
+      }
+    }
+    return { published, planned: activeItems.length - published, impressions, clicks };
+  }, [activeItems, source]);
 
   const byDate = useMemo(() => {
     const map = new Map<string, BlogItem[]>();
@@ -455,8 +690,34 @@ export function BlogTab({
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
-          <span>Всего материалов: <strong className="text-foreground">{activeItems.length}</strong></span>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground tabular-nums">
+          <span>Вышло: <strong className="text-foreground">{blogTotals.published}</strong></span>
+          <span>В плане: <strong className="text-foreground">{blogTotals.planned}</strong></span>
+          <span>Показы (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.impressions)}</strong></span>
+          <span>Клики (28 дн.): <strong className="text-foreground">{numFmt.format(blogTotals.clicks)}</strong></span>
+          {hasSplit && (
+            <div className="inline-flex rounded-lg border bg-background p-0.5 text-xs" role="group" aria-label="Источник статистики статей">
+              {(
+                [
+                  ["all", "Все"],
+                  ["yandex", "Яндекс"],
+                  ["google", "Google"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSource(id)}
+                  className={cn(
+                    "rounded-md px-2 py-0.5 transition-colors",
+                    source === id ? "bg-foreground text-background font-medium" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -569,7 +830,7 @@ export function BlogTab({
             {selectedPosts.length > 0 ? (
               <div className="grid gap-3 md:grid-cols-2">
                 {selectedPosts.map((post, i) => (
-                  <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} />
+                  <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} source={source} />
                 ))}
               </div>
             ) : (
@@ -582,7 +843,7 @@ export function BlogTab({
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {[...activeItems].reverse().map((post, i) => (
-            <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} />
+            <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} source={source} />
           ))}
         </div>
       )}

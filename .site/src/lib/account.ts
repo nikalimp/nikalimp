@@ -66,15 +66,28 @@ export type SeoReport = {
   sources: SeoSource[];
 };
 
+export type CollectionPageMetric = {
+  impressions: number;
+  clicks: number;
+  position: number;
+};
+
 export type CollectionPage = {
   title: string;
   url: string;
   impressions: number;
   clicks: number;
   leads: number;
+  position?: number;
+  ctr?: number;
+  google?: CollectionPageMetric;
+  yandex?: CollectionPageMetric;
 };
 
 export type CollectionGroup = {
+  id?: string;
+  type?: string;
+  prefix?: string;
   name: string;
   pages: CollectionPage[];
 };
@@ -97,6 +110,10 @@ export type BlogItem = {
   impressions?: number;
   clicks?: number;
   leads?: number;
+  position?: number;
+  ctr?: number;
+  google?: CollectionPageMetric;
+  yandex?: CollectionPageMetric;
 };
 
 export type ActivityItem = {

@@ -557,8 +557,10 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} />}
             {tab === "collections" && (
               <div className="space-y-6">
-                <CollectionCards category={activeProject?.category} />
-                {Boolean(snapshot?.collections?.length) && <CollectionsTab items={snapshot?.collections} />}
+                <CollectionCards category={activeProject?.category} syncedCollections={snapshot?.collections} />
+                {Boolean(snapshot?.collections?.length) && (
+                  <CollectionsTab items={snapshot?.collections} site={activeProject?.host} />
+                )}
               </div>
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} />}
