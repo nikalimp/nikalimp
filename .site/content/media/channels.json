@@ -167,6 +167,10 @@
   "search-console-audit": {
    "tg": "off",
    "max": "off"
+  },
+  "alice-ai-intents": {
+   "tg": "off",
+   "max": "off"
   }
  }
 }
