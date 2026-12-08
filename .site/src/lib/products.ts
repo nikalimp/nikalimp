@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, ClipboardCheck, FileSearch, FileSignature, Gauge, Layers, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
+import { Blocks, BookOpen, Bot, ClipboardCheck, FileSearch, FileSignature, Gauge, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
 
 // Общий список продуктов: шапка, подвал, страница /products/ и главная берут его отсюда
 export type Product = {
@@ -9,7 +9,7 @@ export type Product = {
   about: string; // подробнее — для страницы продуктов
   icon: LucideIcon;
   free: boolean;
-  group?: "audit" | "marketing" | "docs"; // раздел на странице /products/
+  group?: "audit" | "marketing" | "docs" | "guides"; // раздел на странице /products/
 };
 
 export const products: Product[] = [
@@ -91,6 +91,16 @@ export const products: Product[] = [
     icon: QrCode,
     free: true,
     group: "marketing",
+  },
+  {
+    href: "/recommendations/",
+    label: "Рекомендации",
+    title: "Рекомендации: лайфхаки и инструкции",
+    text: "Короткие пошаговые руководства и промпты по SEO, GEO и сайтам",
+    about: "Коллекция проверенных лайфхаков с пошаговыми инструкциями на 5⁠–⁠15 минут: поиск идей страниц в Search Console, проверка бренда в ИИ, llms.txt, FAQ и ускорение сайта.",
+    icon: Lightbulb,
+    free: true,
+    group: "guides",
   },
 ];
 
