@@ -323,7 +323,7 @@ export default function Home() {
           <Eyebrow className="text-center">Ежедневный обзор</Eyebrow>
           <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Новостной дайджест</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
-            Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
+            Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
           </p>
           {digests.length > 0 && (
             <div className="mt-10 grid gap-6 sm:grid-cols-3">
