@@ -30,13 +30,18 @@ export default function DigestIndex() {
             <ul className="mt-10 divide-y border-y">
               {all.map((d) => (
                 <li key={d.slug}>
-                  <Link href={`/digest/${d.slug}/`} className="group block py-5">
-                    <p className="text-sm text-muted-foreground">
-                      {formatDate(d.date)}
-                      {d.count > 0 && <> · {d.count} сюж.</>}
-                    </p>
-                    <h2 className="mt-1 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h2>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
+                  <Link href={`/digest/${d.slug}/`} className="group flex flex-col gap-4 py-5 sm:flex-row sm:items-center">
+                    {d.cover && (
+                      <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[16/9] w-full shrink-0 rounded-lg border object-cover sm:w-44" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-muted-foreground">
+                        {formatDate(d.date)}
+                        {d.count > 0 && <> · {d.count} сюж.</>}
+                      </p>
+                      <h2 className="mt-1 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h2>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
+                    </div>
                   </Link>
                 </li>
               ))}
@@ -58,7 +63,8 @@ export default function DigestIndex() {
               <li><strong>Веб, дизайн и SEO/GEO</strong> — новости веб-платформ, поиска, AI Overviews и интерфейсов.</li>
               <li><strong>Гаджеты и роботы</strong> — устройства, носимая электроника и робототехника.</li>
               <li><strong>Венчур и стартапы</strong> — раунды, фонды и тренды продуктового рынка.</li>
-              <li><strong>Китай и Россия / СНГ</strong> — отдельный региональный срез, чтобы локальный контекст не терялся в общем потоке.</li>
+              <li><strong>Китай</strong> — модели, чипы и технологический рынок Китая отдельно от западной повестки.</li>
+              <li><strong>Россия и СНГ</strong> — локальные компании, сервисы, сделки и стартапы региона.</li>
             </ul>
             <h2>Откуда берутся новости</h2>
             <p>

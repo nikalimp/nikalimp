@@ -328,13 +328,16 @@ export default function Home() {
           {digests.length > 0 && (
             <div className="mt-10 grid gap-6 sm:grid-cols-3">
               {digests.map((d) => (
-                <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background p-5 hover:bg-accent">
-                  <p className="text-sm text-muted-foreground">
-                    {formatDate(d.date)}
-                    {d.count > 0 && <> · {d.count} сюж.</>}
-                  </p>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
+                <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
+                  {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[40/21] w-full border-b object-cover" />}
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-sm text-muted-foreground">
+                      {formatDate(d.date)}
+                      {d.count > 0 && <> · {d.count} сюж.</>}
+                    </p>
+                    <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
+                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
+                  </div>
                 </Link>
               ))}
             </div>

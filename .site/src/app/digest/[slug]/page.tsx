@@ -25,7 +25,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: metaTitle(d.title),
     description: metaDesc(d.description),
     alternates: { canonical: `/digest/${d.slug}/` },
-    openGraph: { type: "article", title: d.title, description: metaDesc(d.description), publishedTime: d.date },
+    openGraph: {
+      type: "article",
+      title: d.title,
+      description: metaDesc(d.description),
+      publishedTime: d.date,
+      ...(d.cover ? { images: [{ url: d.cover }] } : {}),
+    },
   };
 }
 
@@ -38,7 +44,7 @@ export default async function DigestPage({ params }: { params: Promise<{ slug: s
     <>
       <JsonLd
         data={graph(
-          { "@type": "NewsArticle", headline: d.title, description: d.description, datePublished: d.date, dateModified: d.date, inLanguage: "ru-RU", url: `${site.url}${path}`, mainEntityOfPage: `${site.url}${path}`, author: { "@id": personId }, publisher: { "@id": orgId } },
+          { "@type": "NewsArticle", headline: d.title, description: d.description, datePublished: d.date, dateModified: d.date, inLanguage: "ru-RU", url: `${site.url}${path}`, mainEntityOfPage: `${site.url}${path}`, ...(d.cover ? { image: d.cover } : {}), author: { "@id": personId }, publisher: { "@id": orgId } },
           breadcrumbs([{ name: "Главная", path: "/" }, { name: "Новостной дайджест", path: "/digest/" }, { name: d.title, path }]),
         )}
       />
@@ -53,7 +59,14 @@ export default async function DigestPage({ params }: { params: Promise<{ slug: s
             {d.count > 0 && <> · {d.count} сюж.</>}
           </p>
           <article className="prose-site mt-10">
-            <Markdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children }) => <a href={href} {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{children}</a> }}>
+            <Markdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                a: ({ href, children }) => <a href={href} {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{children}</a>,
+                img: ({ src, alt }) =>
+                  src ? <img src={src} alt={alt ?? ""} loading="lazy" referrerPolicy="no-referrer" className="my-4 aspect-[16/9] w-full rounded-xl border object-cover" /> : null,
+              }}
+            >
               {d.body}
             </Markdown>
           </article>

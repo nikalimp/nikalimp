@@ -7,7 +7,7 @@ import { typograf } from "./typograf.mjs";
  * Файлы content/digest/<год>-w<неделя>.md собирает scripts/digest-build.mjs из .dashboard/news/picks.json
  * (GitHub Actions, понедельник). Файл можно править руками: сборщик не перезаписывает готовый выпуск.
  */
-export type Digest = { slug: string; title: string; description: string; date: string; week: string; count: number; body: string };
+export type Digest = { slug: string; title: string; description: string; date: string; week: string; count: number; cover?: string; body: string };
 
 const dir = path.join(process.cwd(), "content/digest");
 
@@ -27,6 +27,7 @@ function parse(file: string): Digest {
     date: meta.date,
     week: meta.week ?? "",
     count: Number(meta.count ?? 0),
+    ...(meta.cover ? { cover: meta.cover } : {}),
     body: typograf(m[2].trim()),
   };
 }
