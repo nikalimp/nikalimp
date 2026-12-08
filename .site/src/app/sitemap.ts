@@ -9,7 +9,7 @@ import { getArtDirections } from "@/lib/art-direction";
 import { getAgents } from "@/lib/agents";
 import { getPlugins } from "@/lib/plugins";
 import { getSystems, getUiLibraries } from "@/lib/design-systems";
-import { getFonts } from "@/lib/fonts";
+import { getFonts, isFontIndexed } from "@/lib/fonts";
 import { getGalleryBase, getGalleryCategoryPages, getGallerySites, galleryCatPath, isGallerySiteIndexed } from "@/lib/sites";
 import { getStartupBase, getStartupCategoryPages, getStartupsWithPages } from "@/lib/startups";
 import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
@@ -72,7 +72,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getSystems().map((x) => ({ url: `${site.url}/design-systems/${x.slug}/`, lastModified: x.checked, priority: 0.6 })),
     ...getUiLibraries().map((x) => ({ url: `${site.url}/ui-libraries/${x.slug}/`, lastModified: x.checked, priority: 0.5 })),
     ...(getFonts().length ? [{ url: `${site.url}/fonts/`, priority: 0.7 }] : []),
-    ...getFonts().map((f) => ({ url: `${site.url}/fonts/${f.s}/`, priority: 0.5 })),
+    ...getFonts().filter((f) => isFontIndexed(f.s)).map((f) => ({ url: `${site.url}/fonts/${f.s}/`, priority: 0.5 })),
     ...(getStartupsWithPages().length ? [{ url: `${site.url}/startups/`, lastModified: getStartupBase().updated, priority: 0.8 }] : []),
     ...getStartupCategoryPages().map((c) => ({ url: `${site.url}/startups/c/${c.slug}/`, lastModified: getStartupBase().updated, priority: 0.6 })),
     ...(getGallerySites().length ? [{ url: `${site.url}/sites/`, lastModified: getGalleryBase().updated, priority: 0.8 }] : []),

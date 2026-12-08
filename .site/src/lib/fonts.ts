@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { typograf } from "./typograf.mjs";
+import fontsKeep from "./fonts-keep.json";
+
+const FONTS_KEEP = new Set<string>(fontsKeep);
+/** Индексируем только карточки шрифтов с живыми показами/кликами (GSC 90д + Вебмастер); остальные — noindex, follow и вне sitemap. */
+export const isFontIndexed = (slug: string) => FONTS_KEEP.has(slug);
 
 // Библиотека шрифтов: Library/Fonts/fonts.json в vault NikitOS (собирает Library/Fonts/source/build.py).
 // Превью названия — public/font-previews/<slug>.svg, образец текста — public/font-files/<slug>/<вес>[i].woff2 (подмножество глифов).

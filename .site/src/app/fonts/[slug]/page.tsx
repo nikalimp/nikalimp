@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Download } from "lucide-react";
-import { fileName, getFont, getFonts, getFontsMeta, styleName, type FontFamily } from "@/lib/fonts";
+import { fileName, getFont, getFonts, getFontsMeta, isFontIndexed, styleName, type FontFamily } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import { metaDesc, metaTitle } from "@/lib/utils";
 import { Container, Section } from "@/components/container";
@@ -26,7 +26,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const f = getFont(slug);
   if (!f) return {};
   const desc = `Шрифт ${f.n} с кириллицей: ${f.st.length} ${word(f.st.length)}, ${use(f)}. Образец, автор, лицензия, CSS для сайта и пары для сочетания.`;
-  return { title: metaTitle(f.n.length > 24 ? `Шрифт ${f.n}` : `Шрифт ${f.n}: скачать бесплатно, кириллица`), description: metaDesc(desc), alternates: { canonical: `/fonts/${f.s}/` } };
+  return {
+    title: metaTitle(f.n.length > 24 ? `Шрифт ${f.n}` : `Шрифт ${f.n}: скачать бесплатно, кириллица`),
+    description: metaDesc(desc),
+    alternates: { canonical: `/fonts/${f.s}/` },
+    ...(!isFontIndexed(f.s) ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 const card = (f: FontFamily) => ({ s: f.s, n: f.n, c: f.c, k: f.st.length, a: f.a.map((x) => x.n).join(", "), svg: f.svg });
