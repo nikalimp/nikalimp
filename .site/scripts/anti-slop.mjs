@@ -167,7 +167,7 @@ export function checkCollection(dirName, { failSim = 0.4, warnSim = 0.25, minFac
   return { dirName, files: files.length, errors, warnings, maxSim, maxPair };
 }
 
-export const STRICT_COLLECTIONS = ["BusinessClubs", "Recommendations"];
+export const STRICT_COLLECTIONS = ["BusinessClubs", "Platforms", "Recommendations"];
 
 export function runAntiSlop(collections = STRICT_COLLECTIONS) {
   return collections.map((c) => checkCollection(c));

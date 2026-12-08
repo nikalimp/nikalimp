@@ -563,7 +563,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               />
             )}
             {tab === "news" && <NewsTab items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
-            {tab === "blog" && <BlogTab key={activeProject?.id ?? 0} items={snapshot?.blog} fallbackPlan={contentPlan} site={activeProject?.host} />}
+            {tab === "blog" && (
+              <BlogTab
+                key={activeProject?.id ?? 0}
+                items={snapshot?.blog}
+                fallbackPlan={contentPlan}
+                site={activeProject?.host}
+                channels={snapshot?.channels}
+                projectId={activeProject?.id ?? 0}
+              />
+            )}
             {tab === "profile" && (
               <ProfileTab
                 user={user}
