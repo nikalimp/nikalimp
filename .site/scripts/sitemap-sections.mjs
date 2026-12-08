@@ -12,6 +12,7 @@ if (!fs.existsSync(src)) { console.log("sitemap-sections: out/sitemap.xml нет
 // Раздел → файл. Всё, что не попало в список, — в pages.xml (главная, услуги, генераторы, кейсы).
 const GROUPS = {
   blog: ["blog"], glossary: ["glossary"], tools: ["tools"], startups: ["startups"], fonts: ["fonts"], sites: ["sites"],
+  clubs: ["business-clubs"],
   design: ["art-direction", "design-systems", "ui-libraries", "libraries"],
   agents: ["agents", "plugins"],
 };

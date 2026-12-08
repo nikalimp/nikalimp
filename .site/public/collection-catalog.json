@@ -465,5 +465,25 @@
       }
     ],
     "example": "https://uraldoma.ru/tools/"
+  },
+  "business-clubs": {
+    "title": "Бизнес-клубы и деловые сообщества",
+    "description": "Каталог бизнес-клубов и предпринимательских объединений с фильтрами по стране, городу, порогу входа и форматам встреч.",
+    "example": "/business-clubs/",
+    "tags": [
+      "it",
+      "marketing",
+      "finance-law",
+      "education",
+      "events",
+      "industry"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/business-clubs/"
+      }
+    ]
   }
 }
