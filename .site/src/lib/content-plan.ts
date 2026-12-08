@@ -1,8 +1,33 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { BlogItem } from "./account";
+import type { BlogDistribution, BlogItem } from "./account";
 
 const PLAN_PATH = path.join(process.cwd(), "content", "factory", "plan.md");
+const DISTRIBUTIONS_PATH = path.join(process.cwd(), "content", "factory", "distributions.json");
+
+type DistributionsFile = {
+  posts?: Record<string, BlogDistribution[]>;
+};
+
+function readDistributions(): Record<string, BlogDistribution[]> {
+  if (!fs.existsSync(DISTRIBUTIONS_PATH)) return {};
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DISTRIBUTIONS_PATH, "utf8")) as DistributionsFile;
+    if (!parsed || typeof parsed !== "object" || !parsed.posts) return {};
+    const out: Record<string, BlogDistribution[]> = {};
+    for (const [slug, list] of Object.entries(parsed.posts)) {
+      if (!Array.isArray(list)) continue;
+      const valid = list.filter(
+        (d): d is BlogDistribution =>
+          Boolean(d && typeof d.platform === "string" && typeof d.label === "string" && typeof d.url === "string" && /^https?:\/\//i.test(d.url)),
+      );
+      if (valid.length > 0) out[slug] = valid;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 function parseNum(raw: string | undefined): number | undefined {
   if (!raw) return undefined;
@@ -57,6 +82,7 @@ export function getContentPlan(): BlogItem[] {
 
   if (lines.length < 3) return [];
 
+  const distributionsBySlug = readDistributions();
   const items: BlogItem[] = [];
   for (const line of lines.slice(2)) {
     const cols = splitMarkdownRow(line);
@@ -75,16 +101,19 @@ export function getContentPlan(): BlogItem[] {
 
     const impressions = parseNum(cols[14]);
     const clicks = parseNum(cols[15]);
+    const distributions = slug ? distributionsBySlug[slug] : undefined;
 
     items.push({
       date,
       title,
       status,
+      ...(slug ? { slug } : {}),
       ...(role ? { role } : {}),
       ...(cluster ? { cluster } : {}),
       ...(slug && status === "published" ? { url: `/blog/${slug}/` } : {}),
       ...(impressions !== undefined ? { impressions } : {}),
       ...(clicks !== undefined ? { clicks } : {}),
+      ...(distributions ? { distributions } : {}),
     });
   }
 

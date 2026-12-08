@@ -101,9 +101,17 @@ export type NewsItem = {
   url?: string;
 };
 
+export type BlogDistribution = {
+  platform: string;
+  label: string;
+  url: string;
+  publishedAt?: string;
+};
+
 export type BlogItem = {
   date: string;
   title: string;
+  slug?: string;
   url?: string;
   status: "published" | "writing" | "scheduled" | "ready" | "refresh" | "planned";
   role?: string;
@@ -115,6 +123,7 @@ export type BlogItem = {
   ctr?: number;
   google?: CollectionPageMetric;
   yandex?: CollectionPageMetric;
+  distributions?: BlogDistribution[];
 };
 
 export type ActivityItem = {
