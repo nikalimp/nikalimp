@@ -12,6 +12,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Network,
   Newspaper,
   SearchCheck,
   Radar,
@@ -29,6 +30,7 @@ import { GeoWorkspace } from "./geo-workspace";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
 import { SemanticsTab } from "./semantics-tab";
+import { SitemapTab } from "./sitemap-tab";
 import {
   accGet,
   accPost,
@@ -54,6 +56,7 @@ const NAV: NavItem[] = [
   { id: "audit", label: "SEO-аудит", icon: SearchCheck },
   { id: "geo", label: "GEO-замеры", icon: Radar },
   { id: "semantics", label: "Семантика", icon: KeyRound },
+  { id: "sitemap", label: "Карта сайта", icon: Network },
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
   { id: "blog", label: "Контент-завод", icon: Calendar },
@@ -64,6 +67,7 @@ const TAB_HELP: Record<AccountTab, string> = {
   audit: "Автоматическая проверка технических и SEO-параметров сайта (скорость, индексация, мета-теги, редиректы, мобильная версия) без траты ИИ-токенов. Запускается раз в неделю.",
   geo: "Проверка технической готовности сайта к ответам нейросетей (GEO-аудит) и результаты замеров упоминаний бренда в Алисе, ChatGPT, Perplexity и DeepSeek.",
   semantics: "Запросы, по которым клиенты ищут ваш бизнес: коммерческие (под страницы услуг) и вопросы (под статьи Контент-завода). Можно добавить свои темы в работу.",
+  sitemap: "Все страницы сайта списком и\u00A0на\u00A0графе со\u00A0статусами index, noindex, draft и\u00A0archive. Внешняя окружность на\u00A0графе показывает показы, внутренний круг\u00A0— клики.",
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
@@ -541,6 +545,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             )}
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
             {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} blog={snapshot?.blog} />}
+            {tab === "sitemap" && (
+              <SitemapTab
+                key={activeProject?.id ?? 0}
+                project={activeProject}
+                sitemap={snapshot?.sitemap}
+                collections={snapshot?.collections}
+                blog={snapshot?.blog}
+                news={snapshot?.news}
+              />
+            )}
             {tab === "collections" && (
               <CollectionCards
                 project={activeProject}
