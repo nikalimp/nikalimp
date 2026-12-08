@@ -10,6 +10,7 @@
     "preview": "npx serve out -l 3011",
     "typograf": "node scripts/typograf.mjs",
     "typograf:check": "node scripts/typograf.mjs --check",
+    "anti-slop": "node scripts/anti-slop.mjs",
     "check": "node --test scripts/account-snapshot.test.mjs && npm run typograf:check && npm run build && node scripts/check.mjs",
     "compare:keep": "node scripts/compare-keep.mjs",
     "indexnow:key": "node scripts/indexnow.mjs key"
