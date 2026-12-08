@@ -124,11 +124,48 @@ export type ActivityItem = {
   url?: string;
 };
 
+export type SiteMapStatus = "index" | "noindex" | "draft" | "archive";
+
+export type SiteMapPage = {
+  path: string;
+  url: string;
+  title: string;
+  section: string;
+  status: SiteMapStatus;
+  impressions: number;
+  clicks: number;
+  position?: number;
+  ctr?: number;
+  google?: CollectionPageMetric;
+  yandex?: CollectionPageMetric;
+};
+
+export type SiteMapSection = {
+  name: string;
+  prefix: string;
+  total: number;
+  index: number;
+  noindex: number;
+  draft: number;
+  archive: number;
+  impressions: number;
+  clicks: number;
+};
+
+export type SiteMapData = {
+  updatedAt: string;
+  total: number;
+  counts: Record<SiteMapStatus, number>;
+  sections: SiteMapSection[];
+  pages: SiteMapPage[];
+};
+
 export type AccountSnapshot = {
   site: string;
   updatedAt: string;
   analytics?: SeoReport | null;
   collections?: CollectionGroup[];
+  sitemap?: SiteMapData | null;
   news?: NewsItem[];
   blog?: BlogItem[];
   activity?: ActivityItem[];
@@ -182,7 +219,7 @@ export type AuditRecord = {
   created_at: string;
 };
 
-export type AccountTab = "analytics" | "audit" | "geo" | "semantics" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "audit" | "geo" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 
