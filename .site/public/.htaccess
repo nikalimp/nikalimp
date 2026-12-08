@@ -147,4 +147,10 @@ RedirectMatch 301 ^/process/?$ https://nikalimp.ru/services/#process
 # 7.11.2026: старая страница Tilda, 57 показов в Google за октябрь
 RedirectMatch 301 ^/page23901716\.html$ https://nikalimp.ru/
 
+# 8.12.2026: удалённые страницы сравнений инструментов из индекса Google Search Console
+RedirectMatch 301 ^/tools/compare/retailcrm-vs-twenty/?$ https://nikalimp.ru/tools/retailcrm/
+RedirectMatch 301 ^/tools/compare/folk-vs-retailcrm/?$ https://nikalimp.ru/tools/retailcrm/
+RedirectMatch 301 ^/tools/compare/cloudflare-vs-cloudflare-turnstile/?$ https://nikalimp.ru/tools/cloudflare/
+RedirectMatch 301 ^/tools/compare/click-ru-vs-yandeks-direkt/?$ https://nikalimp.ru/tools/yandeks-direkt/
+
 ErrorDocument 404 /404.html
