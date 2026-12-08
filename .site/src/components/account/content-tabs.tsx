@@ -598,33 +598,56 @@ function ContentPostCard({
       </div>
 
       {post.status === "published" ? (
-        <div className="grid grid-cols-3 gap-2 border-t pt-3 text-center text-xs tabular-nums">
-          <div>
-            <p className="text-[11px] text-muted-foreground">Показы</p>
-            <p className="font-medium">{numFmt.format(m.impressions)}</p>
-            {source === "all" && (post.yandex || post.google) && (
-              <p className="text-[10px] text-muted-foreground/80">
-                {post.yandex ? `Я ${numFmt.format(post.yandex.impressions)}` : ""}
-                {post.yandex && post.google ? " · " : ""}
-                {post.google ? `G ${numFmt.format(post.google.impressions)}` : ""}
-              </p>
-            )}
+        <div className="space-y-2.5 border-t pt-3">
+          <div className="grid grid-cols-3 gap-2 text-center text-xs tabular-nums">
+            <div>
+              <p className="text-[11px] text-muted-foreground">Показы</p>
+              <p className="font-medium">{numFmt.format(m.impressions)}</p>
+              {source === "all" && (post.yandex || post.google) && (
+                <p className="text-[10px] text-muted-foreground/80">
+                  {post.yandex ? `Я ${numFmt.format(post.yandex.impressions)}` : ""}
+                  {post.yandex && post.google ? " · " : ""}
+                  {post.google ? `G ${numFmt.format(post.google.impressions)}` : ""}
+                </p>
+              )}
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground">Клики</p>
+              <p className="font-medium">{numFmt.format(m.clicks)}</p>
+              {source === "all" && (post.yandex || post.google) && (
+                <p className="text-[10px] text-muted-foreground/80">
+                  {post.yandex ? `Я ${numFmt.format(post.yandex.clicks)}` : ""}
+                  {post.yandex && post.google ? " · " : ""}
+                  {post.google ? `G ${numFmt.format(post.google.clicks)}` : ""}
+                </p>
+              )}
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground">Позиция</p>
+              <p className="font-medium text-brand">{m.position && m.position > 0 ? m.position.toFixed(1) : "—"}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] text-muted-foreground">Клики</p>
-            <p className="font-medium">{numFmt.format(m.clicks)}</p>
-            {source === "all" && (post.yandex || post.google) && (
-              <p className="text-[10px] text-muted-foreground/80">
-                {post.yandex ? `Я ${numFmt.format(post.yandex.clicks)}` : ""}
-                {post.yandex && post.google ? " · " : ""}
-                {post.google ? `G ${numFmt.format(post.google.clicks)}` : ""}
-              </p>
-            )}
-          </div>
-          <div>
-            <p className="text-[11px] text-muted-foreground">Позиция</p>
-            <p className="font-medium text-brand">{m.position && m.position > 0 ? m.position.toFixed(1) : "—"}</p>
-          </div>
+
+          {post.distributions && post.distributions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 border-t pt-2.5">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Площадки:
+              </span>
+              {post.distributions.map((dist) => (
+                <a
+                  key={`${dist.platform}-${dist.url}`}
+                  href={dist.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={dist.publishedAt ? `${dist.label} · ${dist.publishedAt}` : dist.label}
+                  className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand"
+                >
+                  {dist.label}
+                  <ExternalLink className="size-2.5 text-muted-foreground" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       ) : !isDemo ? (
         <BlogReviewBar title={post.title} site={site} />
@@ -651,7 +674,23 @@ export function BlogTab({
   const [showDemo, setShowDemo] = useState(false);
 
   const activeItems = useMemo(() => {
-    if (hasOwn && items) return items;
+    if (hasOwn && items) {
+      if (!isNikalimp || !fallbackPlan?.length) return items;
+      const distByKey = new Map<string, BlogItem["distributions"]>();
+      for (const fp of fallbackPlan) {
+        if (!fp.distributions?.length) continue;
+        if (fp.url) distByKey.set(fp.url.replace(/\/+$/, ""), fp.distributions);
+        if (fp.slug) distByKey.set(fp.slug, fp.distributions);
+      }
+      if (distByKey.size === 0) return items;
+      return items.map((item) => {
+        if (item.distributions?.length) return item;
+        const urlKey = item.url?.replace(/^https?:\/\/[^/]+/i, "").replace(/\/+$/, "");
+        const slugMatch = urlKey?.match(/\/blog\/([^/]+)$/)?.[1] ?? item.slug;
+        const matched = (urlKey ? distByKey.get(urlKey) : undefined) ?? (slugMatch ? distByKey.get(slugMatch) : undefined);
+        return matched ? { ...item, distributions: matched } : item;
+      });
+    }
     if ((isNikalimp || showDemo) && fallbackPlan?.length) return fallbackPlan;
     return [];
   }, [hasOwn, items, isNikalimp, showDemo, fallbackPlan]);

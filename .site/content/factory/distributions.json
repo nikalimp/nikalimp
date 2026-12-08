@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08T16:45:00+08:00",
+  "platforms": {
+    "vc": {
+      "label": "VC.ru",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://vc.ru"
+    },
+    "dzen": {
+      "label": "Дзен",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://dzen.ru"
+    },
+    "habr": {
+      "label": "Хабр",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://habr.com"
+    },
+    "tenchat": {
+      "label": "TenChat",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://tenchat.ru"
+    },
+    "devto": {
+      "label": "Dev.to",
+      "mode": "api",
+      "lang": "en",
+      "url": "https://dev.to"
+    },
+    "hashnode": {
+      "label": "Hashnode",
+      "mode": "api",
+      "lang": "en",
+      "url": "https://hashnode.com"
+    }
+  },
+  "posts": {}
+}
