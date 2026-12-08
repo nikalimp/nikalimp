@@ -14,6 +14,7 @@ import { getGalleryBase, getGalleryCategoryPages, getGallerySites, galleryCatPat
 import { getStartupBase, getStartupCategoryPages, getStartupsWithPages } from "@/lib/startups";
 import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
 import { getRecommendations } from "@/lib/recommendations";
+import { getBusinessClubs } from "@/lib/business-clubs";
 
 export const dynamic = "force-static";
 
@@ -54,6 +55,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/seo-audit/`, priority: 0.8 },
     ...(getRecommendations().length ? [{ url: `${site.url}/recommendations/`, lastModified: getRecommendations().map((r) => r.updated ?? r.date).sort().at(-1), priority: 0.8 }] : []),
     ...getRecommendations().map((r) => ({ url: `${site.url}/recommendations/${r.slug}/`, lastModified: r.updated ?? r.date, priority: 0.7 })),
+    ...(getBusinessClubs().length ? [{ url: `${site.url}/business-clubs/`, lastModified: getBusinessClubs().map((c) => c.updated ?? c.date).sort().at(-1), priority: 0.8 }] : []),
+    ...getBusinessClubs().map((c) => ({ url: `${site.url}/business-clubs/${c.slug}/`, lastModified: c.updated ?? c.date, priority: 0.6 })),
     ...getTerms().map((t) => ({ url: `${site.url}/glossary/${t.slug}/`, priority: 0.5 })),
     ...(getTools().length ? [{ url: `${site.url}/tools/`, priority: 0.7 }] : []),
     ...getTools().map((t) => ({ url: `${site.url}/tools/${t.slug}/`, priority: t.rich ? 0.7 : 0.5 })),

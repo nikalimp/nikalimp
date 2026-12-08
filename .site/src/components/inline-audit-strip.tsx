@@ -6,14 +6,18 @@ type InlineAuditStripProps = {
   eyebrow?: string;
   title?: string;
   text?: string;
+  placeholder?: string;
+  buttonLabel?: string;
   className?: string;
 };
 
 /** Компактная полоса захвата трафика из справочников и блога: переводит на бесплатный аудит сайта в ЛК. */
 export function InlineAuditStrip({
-  eyebrow = "Бесплатный аудит в личном кабинете",
-  title = "Проверьте свой сайт на ошибки SEO и готовность к нейросетям",
-  text = "За 10 секунд покажем скорость, индексацию, доступ для ChatGPT и Алисы AI и список приоритетных правок.",
+  eyebrow = "Бесплатный аудит в\u00A0личном кабинете",
+  title = "Проверьте свой сайт на\u00A0ошибки SEO и\u00A0готовность к\u00A0нейросетям",
+  text = "За\u00A010\u00A0секунд покажем скорость, индексацию, доступ для\u00A0ChatGPT и\u00A0Алисы AI и\u00A0список приоритетных правок.",
+  placeholder = "nikalimp.ru",
+  buttonLabel = "Проверить сайт",
   className,
 }: InlineAuditStripProps) {
   return (
@@ -32,8 +36,8 @@ export function InlineAuditStrip({
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
       <HeroSiteForm
         animated={false}
-        buttonLabel="Проверить сайт"
-        placeholder="nikalimp.ru"
+        buttonLabel={buttonLabel}
+        placeholder={placeholder}
         className="mt-4 max-w-none"
       />
     </aside>

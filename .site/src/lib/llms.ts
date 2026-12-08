@@ -5,6 +5,7 @@ import { getDigests } from "./digests";
 import { getTerms } from "./glossary";
 import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
+import { getBusinessClubs } from "./business-clubs";
 import { processAnswer, processSteps } from "./process";
 import { methodAnswer, methodLimits, methodPath, methodReport, methodSteps, methodTitle } from "./method";
 
@@ -52,6 +53,10 @@ ${getDigests().map((d) => `- [${d.title}](${site.url}/digest/${d.slug}/): ${d.de
 ## Рекомендации
 - [Рекомендации: лайфхаки и инструкции](${site.url}/recommendations/): короткие пошаговые руководства по SEO, GEO, ИИ и ускорению сайтов с готовыми промптами.
 ${getRecommendations().map((r) => `- [${r.title}](${site.url}/recommendations/${r.slug}/): ${r.short}`).join("\n")}
+
+## Бизнес-клубы России и СНГ
+- [Бизнес-клубы России и СНГ](${site.url}/business-clubs/): каталог деловых сообществ России, Казахстана, Беларуси, Узбекистана, Армении и Кыргызстана с условиями вступления, порогом по обороту и форматами встреч.
+${getBusinessClubs().map((c) => `- [${c.title}](${site.url}/business-clubs/${c.slug}/): ${c.short}`).join("\n")}
 
 ## Глоссарий
 - [Глоссарий GEO, AEO и SEO](${site.url}/glossary/): термины продвижения в нейросетях и поиске простыми словами.

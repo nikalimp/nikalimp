@@ -12,6 +12,7 @@ const fonts: CollectionLink = { href: "/fonts/", title: "Шрифты с кир
 const agents: CollectionLink = { href: "/agents/", title: "ИИ-агенты NikAlimp", text: "14 ролей от брифа до заявок" };
 const plugins: CollectionLink = { href: "/plugins/", title: "Плагины и MCP", text: "инструкции по установке для ИИ-агентов" };
 const recommendations: CollectionLink = { href: "/recommendations/", title: "Рекомендации", text: "лайфхаки и пошаговые инструкции по SEO, GEO и сайтам" };
+const businessClubs: CollectionLink = { href: "/business-clubs/", title: "Бизнес-клубы России и\u00A0СНГ", text: "каталог деловых сообществ с\u00A0условиями входа и\u00A0форматами" };
 
 const bySubcategory: Record<string, CollectionLink[]> = {
   "Конструкторы сайтов": [sites, styles],
@@ -33,8 +34,8 @@ const byCategory: Record<string, CollectionLink[]> = {
   "No-code и CMS": [sites, styles],
   "AI и LLM": [agents, plugins, recommendations],
   "Веб-разработка": [plugins, agents, systems],
-  "SEO": [recommendations, sites],
-  "GEO и AI-поиск": [recommendations, agents],
+  "SEO": [recommendations, businessClubs, sites],
+  "GEO и AI-поиск": [recommendations, agents, businessClubs],
 };
 
 /** Для карточки инструмента: своя страница в коллекции (если есть) + подборки по подкатегории */
