@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { anatomy, findGalleryCategory, getGalleryBase, getGallerySite, getGallerySites, host, NICHE_FOR, NICHE_TIPS, similarGallerySites, siteFaq, sourceOf, galleryCatPath } from "@/lib/sites";
+import { anatomy, findGalleryCategory, getGalleryBase, getGallerySite, getGallerySites, host, isGallerySiteIndexed, NICHE_FOR, NICHE_TIPS, similarGallerySites, siteFaq, sourceOf, galleryCatPath } from "@/lib/sites";
 import { services } from "@/lib/services";
 import { site } from "@/lib/site";
 import { metaDesc, metaTitle } from "@/lib/utils";
@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: metaTitle(pageTitle(it.n, niche)),
     description: metaDesc(`Сайт ${it.n} (${host(it.u)}) в коллекции примеров NikAlimp, ниша «${niche.toLowerCase()}». Скриншот главной, разбор структуры и что взять для своего сайта.`),
     alternates: { canonical: `/sites/${it.s}/` },
+    ...(!isGallerySiteIndexed(it.s) ? { robots: { index: false, follow: true } } : {}),
     openGraph: { type: "article", title: pageTitle(it.n, niche), images: [{ url: it.img }] },
   };
 }

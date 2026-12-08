@@ -10,7 +10,7 @@ import { getAgents } from "@/lib/agents";
 import { getPlugins } from "@/lib/plugins";
 import { getSystems, getUiLibraries } from "@/lib/design-systems";
 import { getFonts } from "@/lib/fonts";
-import { getGalleryBase, getGalleryCategoryPages, getGallerySites, galleryCatPath } from "@/lib/sites";
+import { getGalleryBase, getGalleryCategoryPages, getGallerySites, galleryCatPath, isGallerySiteIndexed } from "@/lib/sites";
 import { getStartupBase, getStartupCategoryPages, getStartupsWithPages } from "@/lib/startups";
 import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
 import { getRecommendations } from "@/lib/recommendations";
@@ -77,7 +77,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getStartupCategoryPages().map((c) => ({ url: `${site.url}/startups/c/${c.slug}/`, lastModified: getStartupBase().updated, priority: 0.6 })),
     ...(getGallerySites().length ? [{ url: `${site.url}/sites/`, lastModified: getGalleryBase().updated, priority: 0.8 }] : []),
     ...getGalleryCategoryPages().map((c) => ({ url: `${site.url}${galleryCatPath(c)}`, lastModified: getGalleryBase().updated, priority: 0.6 })),
-    ...getGallerySites().map((i) => ({ url: `${site.url}/sites/${i.s}/`, priority: 0.4 })),
+    ...getGallerySites().filter((i) => isGallerySiteIndexed(i.s)).map((i) => ({ url: `${site.url}/sites/${i.s}/`, priority: 0.4 })),
     ...getStartupsWithPages().map((i) => ({ url: `${site.url}/startups/${i.s}/`, lastModified: getStartupBase().updated, priority: 0.5 })),
     ...getComparePairs().map((x) => ({ url: `${site.url}/tools/compare/${x.slug}/`, priority: 0.6 })),
   ];
