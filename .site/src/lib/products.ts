@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, ClipboardCheck, FileSearch, FileSignature, Gauge, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
+import { Blocks, BookOpen, Bot, ClipboardCheck, FileSearch, FileSignature, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
 
 // Общий список продуктов: шапка, подвал, страница /products/ и главная берут его отсюда
 export type Product = {
@@ -106,6 +106,15 @@ export const products: Product[] = [
 
 // Библиотеки — справочные базы сайта: отдельный пункт меню после «Продуктов» и страница /libraries/
 export const libraries: Product[] = [
+  {
+    href: "/platforms/",
+    label: "Внешние площадки",
+    title: "Внешние площадки и\u00A0соцсети для\u00A0SEO",
+    text: "Дзен, Хабр, VC.ru, Zenodo, Wikipedia, Telegram, YouTube, Reddit: форматы и\u00A0страны",
+    about: "Каталог внешних площадок и\u00A0соцсетей для\u00A0дистрибуции контента, SEO и\u00A0цитирования нейросетями: фильтры по\u00A0формату контента, странам и\u00A0автопостингу.",
+    icon: Globe,
+    free: true,
+  },
   {
     href: "/business-clubs/",
     label: "Бизнес-клубы",

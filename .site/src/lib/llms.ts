@@ -6,6 +6,7 @@ import { getTerms } from "./glossary";
 import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
+import { getPlatforms } from "./platforms";
 import { processAnswer, processSteps } from "./process";
 import { methodAnswer, methodLimits, methodPath, methodReport, methodSteps, methodTitle } from "./method";
 
@@ -57,6 +58,10 @@ ${getRecommendations().map((r) => `- [${r.title}](${site.url}/recommendations/${
 ## Бизнес-клубы России и СНГ
 - [Бизнес-клубы России и СНГ](${site.url}/business-clubs/): каталог деловых сообществ России, Казахстана, Беларуси, Узбекистана, Армении и Кыргызстана с условиями вступления, порогом по обороту и форматами встреч.
 ${getBusinessClubs().map((c) => `- [${c.title}](${site.url}/business-clubs/${c.slug}/): ${c.short}`).join("\n")}
+
+## Внешние площадки и соцсети для SEO и GEO
+- [Внешние площадки для дистрибуции контента](${site.url}/platforms/): база из 26 площадок и соцсетей (Дзен, Хабр, VC.ru, Zenodo, Wikipedia, Telegram, YouTube, Reddit и др.) с тегами форматов контента и стран.
+${getPlatforms().map((p) => `- [${p.title}](${site.url}/platforms/${p.slug}/): ${p.short}`).join("\n")}
 
 ## Глоссарий
 - [Глоссарий GEO, AEO и SEO](${site.url}/glossary/): термины продвижения в нейросетях и поиске простыми словами.

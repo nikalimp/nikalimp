@@ -5,7 +5,8 @@ import { Calendar, Check, ChevronLeft, ChevronRight, ExternalLink, FolderKanban,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OrderButton } from "./order-banner";
-import { accPost, numFmt, type BlogItem, type CollectionGroup, type CollectionPage, type NewsItem } from "@/lib/account";
+import { SocialChannelsPanel } from "./social-channels";
+import { accPost, numFmt, type BlogItem, type CollectionGroup, type CollectionPage, type NewsItem, type SocialChannel } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, { label: string; cls: string; dot: string }> = {
@@ -636,10 +637,14 @@ export function BlogTab({
   items,
   fallbackPlan,
   site,
+  channels,
+  projectId = 0,
 }: {
   items?: BlogItem[];
   fallbackPlan?: BlogItem[];
   site?: string;
+  channels?: SocialChannel[];
+  projectId?: number;
 }) {
   const isNikalimp = site?.toLowerCase() === "nikalimp.ru";
   const hasOwn = Boolean(items && items.length > 0);
@@ -711,7 +716,9 @@ export function BlogTab({
 
   if (!activeItems.length) {
     return (
-      <div className="rounded-xl border bg-card p-8 text-center">
+      <div className="space-y-4">
+        <SocialChannelsPanel channels={channels} projectId={projectId} site={site} />
+        <div className="rounded-xl border bg-card p-8 text-center">
         <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-lg border bg-background text-muted-foreground">
           <Calendar className="size-5" />
         </span>
@@ -728,6 +735,7 @@ export function BlogTab({
             </Button>
           )}
         </div>
+      </div>
       </div>
     );
   }
@@ -935,6 +943,7 @@ export function BlogTab({
           ))}
         </div>
       )}
+      <SocialChannelsPanel channels={channels} projectId={projectId} site={site} />
     </div>
   );
 }

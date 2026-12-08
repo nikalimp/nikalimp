@@ -160,12 +160,23 @@ export type SiteMapData = {
   pages: SiteMapPage[];
 };
 
+export type SocialChannel = {
+  id: string;
+  name: string;
+  handle?: string;
+  status: "connected" | "pending" | "disconnected";
+  posts?: number;
+  clicks?: number;
+  url?: string;
+};
+
 export type AccountSnapshot = {
   site: string;
   updatedAt: string;
   analytics?: SeoReport | null;
   collections?: CollectionGroup[];
   sitemap?: SiteMapData | null;
+  channels?: SocialChannel[];
   news?: NewsItem[];
   blog?: BlogItem[];
   activity?: ActivityItem[];

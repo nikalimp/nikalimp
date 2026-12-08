@@ -485,5 +485,24 @@
         "url": "https://nikalimp.ru/business-clubs/"
       }
     ]
+  },
+  "platforms": {
+    "title": "Внешние площадки и соцсети",
+    "description": "Каталог внешних источников и соцсетей для дистрибуции контента с тегами по форматам, странам, SEO/GEO и автопостингу.",
+    "example": "/platforms/",
+    "tags": [
+      "marketing",
+      "media",
+      "it",
+      "education",
+      "design"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/platforms/"
+      }
+    ]
   }
 }

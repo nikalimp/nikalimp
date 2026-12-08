@@ -10,6 +10,7 @@ import { getAgents } from "./agents";
 import { getPlugins } from "./plugins";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
+import { getPlatforms } from "./platforms";
 import { getSystems, getUiLibraries } from "./design-systems";
 import { getFonts } from "./fonts";
 import { processAnswer } from "./process";
@@ -61,6 +62,7 @@ const pages: SearchDoc[] = [
   { t: "Сбор семантического ядра", u: "/semantics/", s: "Продукты", d: "Чистка запросов из Яндекс Вордстата: минус-слова, словоформы, типы запросов и структура сайта. Выгрузка в Excel и CSV.", k: "семантика семантическое ядро вордстат wordstat ключевые слова запросы минус-слова кластеризация группировка перемножитель директ" },
   { t: "Рекомендации: лайфхаки и инструкции", u: "/recommendations/", s: "Продукты", d: "Коллекция практических лайфхаков и пошаговых инструкций по SEO, GEO, нейросетям и ускорению сайтов.", k: "рекомендации лайфхаки инструкции гайды промпты seo geo search console llms.txt" },
   { t: "Бизнес-клубы России и\u00A0СНГ", u: "/business-clubs/", s: "Продукты", d: "Каталог бизнес-клубов России, Казахстана, Беларуси, Узбекистана, Армении и\u00A0Кыргызстана: условия вступления, оборот и\u00A0форматы.", k: "бизнес клубы россии снг нетворкинг атланты эквиум клуб 500 деловар терра предприниматели" },
+  { t: "Внешние площадки и\u00A0соцсети для\u00A0SEO", u: "/platforms/", s: "Продукты", d: "Каталог из\u00A026\u00A0площадок и\u00A0соцсетей для\u00A0дистрибуции контента: Дзен, Хабр, VC.ru, Zenodo, Wikipedia, Telegram, YouTube, Reddit.", k: "внешние площадки соцсети дистрибуция дзен хабр vc zenodo wikipedia telegram youtube reddit linkedin threads автопостинг" },
   { t: "Партнёрская программа", u: "/partners/", s: "Страницы", d: "От 5 до 10 % с каждого оплаченного договора приведённого клиента. Ставка растёт слоями, калькулятор вознаграждения.", k: "партнёрка реферальная программа вознаграждение рекомендация комиссия" },
   { t: "Этапы разработки сайта", u: "/services/#process", s: "Страницы", d: plain(processAnswer), k: "как работаю процесс этапы сроки" },
   { t: methodTitle, u: methodPath, s: "Страницы", d: plain(methodAnswer), k: "методика замер отчёт доля упоминаний" },
@@ -93,6 +95,7 @@ export function buildSearchIndex(): SearchDoc[] {
     ...getPlugins().map((p) => ({ t: p.name, u: `/plugins/${p.slug}/`, s: "Плагины и MCP", d: plain(p.short), k: `${p.kind} ${p.category} ${p.worksWith.join(" ")}`, b: cut(plain(p.body)) })),
     ...getRecommendations().map((r) => ({ t: plain(r.title), u: `/recommendations/${r.slug}/`, s: "Рекомендации", d: plain(r.short), k: `${r.category} ${r.tools.join(" ")}`, b: cut(plain(r.body)) })),
     ...getBusinessClubs().map((c) => ({ t: plain(c.title), u: `/business-clubs/${c.slug}/`, s: "Бизнес-клубы", d: plain(c.short), k: `${c.country} ${c.cities.join(" ")} ${c.segment} ${c.formats.join(" ")}`, b: cut(plain(c.body)) })),
+    ...getPlatforms().map((p) => ({ t: plain(p.title), u: `/platforms/${p.slug}/`, s: "Площадки", d: plain(p.short), k: `${p.category} ${p.formats.join(" ")} ${p.regions.join(" ")} ${p.geoValue}`, b: cut(plain(p.body)) })),
     ...getSystems().map((x) => ({ t: x.name, u: `/design-systems/${x.slug}/`, s: "Дизайн-системы", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),
     ...getUiLibraries().map((x) => ({ t: x.name, u: `/ui-libraries/${x.slug}/`, s: "UI-библиотеки", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),
     ...getFonts().map((f) => ({ t: `Шрифт ${f.n}`, u: `/fonts/${f.s}/`, s: "Шрифты", d: f.c ? "Для коммерции" : "Для личного использования", k: f.a.map((a) => a.n).join(" ") })),
