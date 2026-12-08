@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
+import { getDigests } from "@/lib/digests";
 import { formatDate, getPosts } from "@/lib/posts";
 import { cases, casesCount } from "@/lib/cases";
 import { offers, support } from "@/lib/offers";
@@ -77,6 +78,7 @@ const NOT_FOR = [
 const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
 const posts = getPosts().slice(0, 3);
+const digests = getDigests().slice(0, 3);
 const agentCount = officeFloors.reduce((count, floor) => count + floor.employees.length, 0);
 
 export default function Home() {
@@ -315,7 +317,39 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 6. Лид-магнит с формой заявки */}
+      {/* 7. Новостной дайджест */}
+      <Section id="digest" className="border-t">
+        <Container>
+          <Eyebrow className="text-center">Ежедневный обзор</Eyebrow>
+          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Новостной дайджест</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
+          </p>
+          {digests.length > 0 && (
+            <div className="mt-10 grid gap-6 sm:grid-cols-3">
+              {digests.map((d) => (
+                <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background p-5 hover:bg-accent">
+                  <p className="text-sm text-muted-foreground">
+                    {formatDate(d.date)}
+                    {d.count > 0 && <> · {d.count} сюж.</>}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+          <div className="mt-10 text-center">
+            <Button asChild variant="outline">
+              <Link href="/digest/">
+                Все выпуски <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 8. Лид-магнит с формой заявки */}
       <Cta offer="site" center />
     </>
   );
