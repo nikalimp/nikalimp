@@ -3,6 +3,7 @@ import { metaTitle } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { audit } from "@/lib/services";
 import { products } from "@/lib/products";
+import { getRecommendations } from "@/lib/recommendations";
 import { site } from "@/lib/site";
 import { Container, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
@@ -26,11 +27,13 @@ const groups = [
   { id: "audit", title: "Аудиты сайта", text: "Проверка за минуту: что мешает сайту в поиске и как его видят роботы." },
   { id: "marketing", title: "Семантика и маркетинг", text: "Запросы для структуры сайта, ссылки с метками для рекламы и QR-коды для офлайна." },
   { id: "docs", title: "Документы для сайта", text: "Политика конфиденциальности по 152-ФЗ и договор с актом — по шаблону, который можно отдать юристу." },
+  { id: "guides", title: "Рекомендации и лайфхаки", text: "Короткие пошаговые инструкции с готовыми промптами для быстрого роста сайта в поиске и нейросетях." },
 ] as const;
 
 export default function Products() {
   const [main, ...free] = products;
   const MainIcon = main.icon;
+  const recommendationsCount = getRecommendations().length;
   return (
     <>
       <JsonLd
@@ -74,6 +77,11 @@ export default function Products() {
                           {p.group === "audit" && (
                             <span className="rounded-full border border-brand/30 bg-brand-bg px-2 py-0.5 text-[11px] font-medium text-brand">
                               В личном кабинете
+                            </span>
+                          )}
+                          {p.group === "guides" && recommendationsCount > 0 && (
+                            <span className="rounded-full border border-brand/30 bg-brand-bg px-2 py-0.5 font-mono text-[11px] font-medium text-brand">
+                              {recommendationsCount} инструкций
                             </span>
                           )}
                         </div>

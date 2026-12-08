@@ -4,6 +4,7 @@ import { getPosts } from "./posts";
 import { getDigests } from "./digests";
 import { getTerms } from "./glossary";
 import { getTools } from "./tools";
+import { getRecommendations } from "./recommendations";
 import { processAnswer, processSteps } from "./process";
 import { methodAnswer, methodLimits, methodPath, methodReport, methodSteps, methodTitle } from "./method";
 
@@ -48,6 +49,10 @@ ${posts.map((p) => `- [${p.title}](${site.url}/blog/${p.slug}/): ${p.description
 - [Дайджест недели](${site.url}/digest/): главные сюжеты об ИИ, бизнесе, трендах и маркетинге в США, Китае и России с выводами Никиты Алимпиева.
 ${getDigests().map((d) => `- [${d.title}](${site.url}/digest/${d.slug}/): ${d.description}`).join("\n")}
 
+## Рекомендации
+- [Рекомендации: лайфхаки и инструкции](${site.url}/recommendations/): короткие пошаговые руководства по SEO, GEO, ИИ и ускорению сайтов с готовыми промптами.
+${getRecommendations().map((r) => `- [${r.title}](${site.url}/recommendations/${r.slug}/): ${r.short}`).join("\n")}
+
 ## Глоссарий
 - [Глоссарий GEO, AEO и SEO](${site.url}/glossary/): термины продвижения в нейросетях и поиске простыми словами.
 - [Генератор политики конфиденциальности](${site.url}/privacy-generator/): бесплатный конструктор политики обработки персональных данных и отдельного согласия по 152-ФЗ для сайта, копирование в Tilda и HTML.
@@ -83,5 +88,6 @@ export function llmsFullTxt() {
     (s) => `## ${s.h1}\nURL: ${site.url}/services/${s.slug}/\n\n${s.answer}\n\nКому подходит:\n${s.forWhom.map((f) => `- ${f}`).join("\n")}\n\nЧто входит:\n${s.includes.map((i) => `- ${i.title}: ${i.text}`).join("\n")}\n\nСтоимость:\n${s.prices.map((p) => `- ${p.name}: ${p.value}${p.note ? ` (${p.note})` : ""}`).join("\n")}\n\nСроки: ${s.timeline}\n${s.faq.length ? `\nВопросы:\n${s.faq.map((f) => `- ${f.q} ${f.a}`).join("\n")}\n` : ""}`,
   );
   const posts = getPosts().map((p) => `## ${p.title}\nURL: ${site.url}/blog/${p.slug}/\nДата: ${p.date}\n\n${p.body}`);
-  return plain(`${llmsTxt()}\n---\n\n## GEO-аудит\nURL: ${site.url}/geo-audit/\nСтоимость: ${audit.price}, ${audit.free}. Срок: ${audit.days}.\n${audit.steps.map((s) => `- ${s.title}: ${s.text}`).join("\n")}\n\n${blocks.join("\n\n")}\n\n---\n\n## ${methodTitle}\nURL: ${site.url}${methodPath}\n\n${methodAnswer}\n\n${methodSteps.map((m) => `- ${m.title}: ${m.text}`).join("\n")}\n\nОтчёт:\n${methodReport.map((m) => `- ${m.title}: ${m.text}`).join("\n")}\n\nОграничения:\n${methodLimits.map((m) => `- ${m}`).join("\n")}\n\n---\n\n## Этапы разработки сайта\nURL: ${site.url}/services/#process\n\n${processAnswer}\n\n${processSteps.map((s, i) => `${i + 1}. ${s.title} (${s.time}). ${s.what} От клиента: ${s.you} Результат: ${s.result}`).join("\n")}\n\n---\n\n# Статьи\n\n${posts.join("\n\n")}\n\n---\n\n# Глоссарий\n\n${getTerms().map((t) => `## ${t.term}\nURL: ${site.url}/glossary/${t.slug}/\n\n${t.body}`).join("\n\n")}\n\n---\n\n# Инструменты\n\n${getTools().map((t) => `## ${t.name}\nURL: ${site.url}/tools/${t.slug}/\nКатегория: ${t.category} · ${t.subcategory}\n\n${t.body}${t.price ? `\n\nЦена: ${t.price}` : ""}${t.russia ? `\n\nРабота из России: ${t.russia}` : ""}`).join("\n\n")}\n`);
+  const recs = getRecommendations().map((r) => `## ${r.title}\nURL: ${site.url}/recommendations/${r.slug}/\nКатегория: ${r.category} · Время: ${r.time}\n\n${r.body}`);
+  return plain(`${llmsTxt()}\n---\n\n## GEO-аудит\nURL: ${site.url}/geo-audit/\nСтоимость: ${audit.price}, ${audit.free}. Срок: ${audit.days}.\n${audit.steps.map((s) => `- ${s.title}: ${s.text}`).join("\n")}\n\n${blocks.join("\n\n")}\n\n---\n\n## ${methodTitle}\nURL: ${site.url}${methodPath}\n\n${methodAnswer}\n\n${methodSteps.map((m) => `- ${m.title}: ${m.text}`).join("\n")}\n\nОтчёт:\n${methodReport.map((m) => `- ${m.title}: ${m.text}`).join("\n")}\n\nОграничения:\n${methodLimits.map((m) => `- ${m}`).join("\n")}\n\n---\n\n## Этапы разработки сайта\nURL: ${site.url}/services/#process\n\n${processAnswer}\n\n${processSteps.map((s, i) => `${i + 1}. ${s.title} (${s.time}). ${s.what} От клиента: ${s.you} Результат: ${s.result}`).join("\n")}\n\n---\n\n# Рекомендации\n\n${recs.join("\n\n")}\n\n---\n\n# Статьи\n\n${posts.join("\n\n")}\n\n---\n\n# Глоссарий\n\n${getTerms().map((t) => `## ${t.term}\nURL: ${site.url}/glossary/${t.slug}/\n\n${t.body}`).join("\n\n")}\n\n---\n\n# Инструменты\n\n${getTools().map((t) => `## ${t.name}\nURL: ${site.url}/tools/${t.slug}/\nКатегория: ${t.category} · ${t.subcategory}\n\n${t.body}${t.price ? `\n\nЦена: ${t.price}` : ""}${t.russia ? `\n\nРабота из России: ${t.russia}` : ""}`).join("\n\n")}\n`);
 }

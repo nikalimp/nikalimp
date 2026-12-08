@@ -11,6 +11,7 @@ const styles: CollectionLink = { href: "/art-direction/", title: "Художес
 const fonts: CollectionLink = { href: "/fonts/", title: "Шрифты с кириллицей", text: "бесплатный каталог с превью" };
 const agents: CollectionLink = { href: "/agents/", title: "ИИ-агенты NikAlimp", text: "14 ролей от брифа до заявок" };
 const plugins: CollectionLink = { href: "/plugins/", title: "Плагины и MCP", text: "инструкции по установке для ИИ-агентов" };
+const recommendations: CollectionLink = { href: "/recommendations/", title: "Рекомендации", text: "лайфхаки и пошаговые инструкции по SEO, GEO и сайтам" };
 
 const bySubcategory: Record<string, CollectionLink[]> = {
   "Конструкторы сайтов": [sites, styles],
@@ -30,8 +31,10 @@ const byCategory: Record<string, CollectionLink[]> = {
   "UI/UX дизайн": [systems, styles, libraries, fonts],
   "Графический дизайн и бренд": [styles, fonts, sites],
   "No-code и CMS": [sites, styles],
-  "AI и LLM": [agents, plugins],
+  "AI и LLM": [agents, plugins, recommendations],
   "Веб-разработка": [plugins, agents, systems],
+  "SEO": [recommendations, sites],
+  "GEO и AI-поиск": [recommendations, agents],
 };
 
 /** Для карточки инструмента: своя страница в коллекции (если есть) + подборки по подкатегории */

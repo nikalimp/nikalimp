@@ -8,6 +8,7 @@ import { getGalleryBase, getGallerySites } from "./sites";
 import { getArtDirections } from "./art-direction";
 import { getAgents } from "./agents";
 import { getPlugins } from "./plugins";
+import { getRecommendations } from "./recommendations";
 import { getSystems, getUiLibraries } from "./design-systems";
 import { getFonts } from "./fonts";
 import { processAnswer } from "./process";
@@ -57,6 +58,7 @@ const pages: SearchDoc[] = [
   { t: "Генератор QR-кода", u: "/qr-generator/", s: "Продукты", d: "QR-код для ссылки, визитки, Telegram и Wi-Fi с логотипом в центре. Скачивание в SVG, PNG и JPEG." },
   { t: "Генератор договора оказания услуг", u: "/contract-generator/", s: "Продукты", d: "Договор и акт для фрилансера, студии или агентства. Бесплатно, копирование в Word.", k: "договор акт фрилансер самозанятый" },
   { t: "Сбор семантического ядра", u: "/semantics/", s: "Продукты", d: "Чистка запросов из Яндекс Вордстата: минус-слова, словоформы, типы запросов и структура сайта. Выгрузка в Excel и CSV.", k: "семантика семантическое ядро вордстат wordstat ключевые слова запросы минус-слова кластеризация группировка перемножитель директ" },
+  { t: "Рекомендации: лайфхаки и инструкции", u: "/recommendations/", s: "Продукты", d: "Коллекция практических лайфхаков и пошаговых инструкций по SEO, GEO, нейросетям и ускорению сайтов.", k: "рекомендации лайфхаки инструкции гайды промпты seo geo search console llms.txt" },
   { t: "Партнёрская программа", u: "/partners/", s: "Страницы", d: "От 5 до 10 % с каждого оплаченного договора приведённого клиента. Ставка растёт слоями, калькулятор вознаграждения.", k: "партнёрка реферальная программа вознаграждение рекомендация комиссия" },
   { t: "Этапы разработки сайта", u: "/services/#process", s: "Страницы", d: plain(processAnswer), k: "как работаю процесс этапы сроки" },
   { t: methodTitle, u: methodPath, s: "Страницы", d: plain(methodAnswer), k: "методика замер отчёт доля упоминаний" },
@@ -87,6 +89,7 @@ export function buildSearchIndex(): SearchDoc[] {
     ...getArtDirections().map((d) => ({ t: d.name, u: `/art-direction/${d.slug}/`, s: "Художественные направления", d: plain(d.short), k: d.also.join(" "), b: cut(plain(d.body)) })),
     ...getAgents().map((a) => ({ t: a.emp.name, u: `/agents/${a.slug}/`, s: "ИИ-агенты", d: plain(a.emp.speech), k: `${a.emp.tool} ${a.emp.role} ${a.floor.title}`, b: cut(plain(a.body)) })),
     ...getPlugins().map((p) => ({ t: p.name, u: `/plugins/${p.slug}/`, s: "Плагины и MCP", d: plain(p.short), k: `${p.kind} ${p.category} ${p.worksWith.join(" ")}`, b: cut(plain(p.body)) })),
+    ...getRecommendations().map((r) => ({ t: plain(r.title), u: `/recommendations/${r.slug}/`, s: "Рекомендации", d: plain(r.short), k: `${r.category} ${r.tools.join(" ")}`, b: cut(plain(r.body)) })),
     ...getSystems().map((x) => ({ t: x.name, u: `/design-systems/${x.slug}/`, s: "Дизайн-системы", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),
     ...getUiLibraries().map((x) => ({ t: x.name, u: `/ui-libraries/${x.slug}/`, s: "UI-библиотеки", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),
     ...getFonts().map((f) => ({ t: `Шрифт ${f.n}`, u: `/fonts/${f.s}/`, s: "Шрифты", d: f.c ? "Для коммерции" : "Для личного использования", k: f.a.map((a) => a.n).join(" ") })),
