@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { typograf } from "./typograf.mjs";
+import sitesKeep from "./sites-keep.json";
+
+const SITES_KEEP = new Set<string>(sitesKeep);
+/** Индексируем только карточки примеров с живыми показами/кликами (GSC 90д + Вебмастер); остальные — noindex, follow и вне sitemap. */
+export const isGallerySiteIndexed = (slug: string) => SITES_KEEP.has(slug);
 
 // Коллекция сайтов: Library/Sites/sites.json (собирает scripts/sites-import.mjs). Источник каждого сайта — поле src, справочник — sources.
 // Короткие ключи — чтобы /sites/data.json для поиска в браузере весил меньше.
