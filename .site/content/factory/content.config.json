@@ -86,10 +86,11 @@
   },
   "channels": {
     "runner": "ci",
-    "telegram": "@nikitaalimpiev",
-    "telegram_public": "https://t.me/s/nikitaalimpiev",
+    "telegram": "@nikalimpru",
+    "telegram_public": "https://t.me/s/nikalimpru",
     "max": null,
-    "enabled": false
+    "enabled": true,
+    "bot": "@nikalimpbot"
   },
   "notify": "telegram_bot",
   "analytics": {
