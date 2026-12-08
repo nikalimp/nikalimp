@@ -1,23 +1,469 @@
 {
-  "fonts": {"title":"Шрифты","description":"Страница каждого шрифта с образцами, начертаниями, лицензией и ссылкой на скачивание.","example":"/fonts/","tags":["design","marketing","media","fashion","culture"]},
-  "startups": {"title":"База стартапов","description":"Карточки проектов, сгруппированные по рынкам, с описанием продукта, стадии и сегмента клиентов.","example":"/startups/","tags":["it","industry","finance-law","education","marketing"]},
-  "tools": {"title":"Каталог инструментов","description":"Карточки инструментов с ценами, сценариями использования, ограничениями и альтернативами.","example":"/tools/","tags":["it","marketing","design","education","media","industry","finance-law"]},
-  "glossary": {"title":"Глоссарий","description":"Страница каждого термина с определением, практическим примером и ссылками на связанные понятия.","example":"/glossary/","tags":["*"]},
-  "site-examples": {"title":"Примеры сайтов","description":"Подборки по нишам с разбором страниц, блоков, форм и сценариев для клиентов.","example":"/sites/","tags":["design","marketing","it","construction","realty","interior","beauty","food","travel","events"]},
-  "design-systems": {"title":"Дизайн-системы","description":"Карточки систем с технологиями, компонентами, лицензиями и рекомендациями по выбору.","example":"/design-systems/","tags":["design","it","education"]},
-  "ui-libraries": {"title":"UI-библиотеки","description":"Каталог компонентов и библиотек с примерами, требованиями к стеку и условиями использования.","example":"/ui-libraries/","tags":["design","it","education"]},
-  "art-direction": {"title":"Художественные направления","description":"Энциклопедия направлений с характерными приёмами, примерами и вариантами применения.","example":"/art-direction/","tags":["design","interior","fashion","jewelry","culture","photo-video","media"]},
-  "plugins": {"title":"Плагины и интеграции","description":"Карточки плагинов с совместимостью, установкой и примерами задач.","example":"/plugins/","tags":["it","marketing","design","industry","education"]},
-  "comparisons": {"title":"Сравнения и альтернативы","description":"Страницы пар продуктов с одинаковыми критериями сравнения, ограничениями и данными о цене.","example":"/tools/","tags":["it","marketing","industry","auto","home-goods","finance-law","education"]},
-  "templates": {"title":"Шаблоны и примеры документов","description":"Страница шаблона со скачиваемым файлом, подсказками, условиями применения и примером заполнения.","tags":["it","education","design","marketing","finance-law","nonprofit","psychology","media"]},
-  "integrations": {"title":"Интеграции по парам продуктов","description":"Страницы рабочих связок сервисов с условиями подключения, сценариями и инструкцией по настройке.","tags":["it","industry","marketing","finance-law","media"]},
-  "service-areas": {"title":"Услуги по городам и районам","description":"Страницы реальных зон обслуживания с местными сроками, адресами, ценами или выполненными работами.","tags":["construction","realty","medicine","beauty","sport","auto","travel","food","pets","events","agro-eco"]},
-  "specialists": {"title":"Специалисты и команды","description":"Профили экспертов с опытом, услугами, портфолио, географией и способами записи.","tags":["medicine","beauty","sport","education","psychology","finance-law","design","photo-video","pets"]},
-  "product-profiles": {"title":"Каталог товаров и моделей","description":"Страницы товаров с характеристиками, совместимостью, вариантами и собственными фото или измерениями.","tags":["industry","auto","fashion","jewelry","home-goods","agro-eco","kids","pets","food"]},
-  "places": {"title":"Места, маршруты и объекты","description":"Карточки мест и маршрутов с картой, графиком работы, стоимостью и условиями посещения.","tags":["travel","culture","events","food","sport","kids","realty","agro-eco"]},
-  "scenarios": {"title":"Решения по задачам и ролям","description":"Страницы конкретных задач клиентов с примерами, ограничениями, набором функций и ожидаемым результатом.","tags":["it","marketing","industry","education","nonprofit","finance-law","psychology"]},
-  "compatibility": {"title":"Совместимость и запчасти","description":"Страницы моделей с проверенными списками совместимых деталей, допусками и инструкциями по выбору.","tags":["auto","industry","construction","home-goods","it"]},
-  "recipes": {"title":"Рецепты и технологические карты","description":"Карточки с ингредиентами, нормами, временем приготовления и заменами продуктов.","tags":["food","agro-eco","kids","sport"]},
-  "courses": {"title":"Курсы и учебные модули","description":"Отдельные страницы курсов с программой, требованиями, расписанием, стоимостью и результатом обучения.","tags":["education","it","design","sport","kids","psychology"]},
-  "calculators": {"title":"Калькуляторы и конвертеры","description":"Страницы отдельных расчётов с интерактивным результатом, формулой и примерами исходных данных.","tags":["finance-law","construction","realty","industry","sport","education","it"]}
+  "fonts": {
+    "title": "Шрифты",
+    "description": "Страница каждого шрифта с образцами, начертаниями, лицензией и ссылкой на скачивание.",
+    "example": "/fonts/",
+    "tags": [
+      "design",
+      "marketing",
+      "media",
+      "fashion",
+      "culture"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/fonts/"
+      }
+    ]
+  },
+  "startups": {
+    "title": "База стартапов",
+    "description": "Карточки проектов, сгруппированные по рынкам, с описанием продукта, стадии и сегмента клиентов.",
+    "example": "/startups/",
+    "tags": [
+      "it",
+      "industry",
+      "finance-law",
+      "education",
+      "marketing"
+    ],
+    "projects": [
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/brands/"
+      },
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/startups/"
+      }
+    ]
+  },
+  "tools": {
+    "title": "Каталог инструментов",
+    "description": "Карточки инструментов с ценами, сценариями использования, ограничениями и альтернативами.",
+    "example": "/tools/",
+    "tags": [
+      "it",
+      "marketing",
+      "design",
+      "education",
+      "media",
+      "industry",
+      "finance-law"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/tools/"
+      }
+    ]
+  },
+  "glossary": {
+    "title": "Глоссарий",
+    "description": "Страница каждого термина с определением, практическим примером и ссылками на связанные понятия.",
+    "example": "/glossary/",
+    "tags": [
+      "*"
+    ],
+    "projects": [
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/glossary/"
+      },
+      {
+        "name": "Chinana",
+        "host": "chinana.ru",
+        "url": "https://chinana.ru/wiki/"
+      },
+      {
+        "name": "Eco-Pro",
+        "host": "eco-system.pro",
+        "url": "https://eco-system.pro/glossary/"
+      },
+      {
+        "name": "HVALA",
+        "host": "hvalacloud.com",
+        "url": "https://hvalacloud.com/glossary/"
+      },
+      {
+        "name": "URALDOMA",
+        "host": "uraldoma.ru",
+        "url": "https://uraldoma.ru/glossary/"
+      },
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/glossary/"
+      }
+    ]
+  },
+  "site-examples": {
+    "title": "Примеры сайтов",
+    "description": "Подборки по нишам с разбором страниц, блоков, форм и сценариев для клиентов.",
+    "example": "/sites/",
+    "tags": [
+      "design",
+      "marketing",
+      "it",
+      "construction",
+      "realty",
+      "interior",
+      "beauty",
+      "food",
+      "travel",
+      "events"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/sites/"
+      }
+    ]
+  },
+  "design-systems": {
+    "title": "Дизайн-системы",
+    "description": "Карточки систем с технологиями, компонентами, лицензиями и рекомендациями по выбору.",
+    "example": "/design-systems/",
+    "tags": [
+      "design",
+      "it",
+      "education"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/design-systems/"
+      }
+    ]
+  },
+  "ui-libraries": {
+    "title": "UI-библиотеки",
+    "description": "Каталог компонентов и библиотек с примерами, требованиями к стеку и условиями использования.",
+    "example": "/ui-libraries/",
+    "tags": [
+      "design",
+      "it",
+      "education"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/ui-libraries/"
+      }
+    ]
+  },
+  "art-direction": {
+    "title": "Художественные направления",
+    "description": "Энциклопедия направлений с характерными приёмами, примерами и вариантами применения.",
+    "example": "/art-direction/",
+    "tags": [
+      "design",
+      "interior",
+      "fashion",
+      "jewelry",
+      "culture",
+      "photo-video",
+      "media"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/art-direction/"
+      }
+    ]
+  },
+  "plugins": {
+    "title": "Плагины и интеграции",
+    "description": "Карточки плагинов с совместимостью, установкой и примерами задач.",
+    "example": "/plugins/",
+    "tags": [
+      "it",
+      "marketing",
+      "design",
+      "industry",
+      "education"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/plugins/"
+      }
+    ]
+  },
+  "comparisons": {
+    "title": "Сравнения и альтернативы",
+    "description": "Страницы пар продуктов с одинаковыми критериями сравнения, ограничениями и данными о цене.",
+    "example": "/tools/",
+    "tags": [
+      "it",
+      "marketing",
+      "industry",
+      "auto",
+      "home-goods",
+      "finance-law",
+      "education"
+    ],
+    "projects": [
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/compare/"
+      },
+      {
+        "name": "URALDOMA",
+        "host": "uraldoma.ru",
+        "url": "https://uraldoma.ru/compare/"
+      },
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/tools/compare/"
+      }
+    ]
+  },
+  "templates": {
+    "title": "Шаблоны и примеры документов",
+    "description": "Страница шаблона со скачиваемым файлом, подсказками, условиями применения и примером заполнения.",
+    "tags": [
+      "it",
+      "education",
+      "design",
+      "marketing",
+      "finance-law",
+      "nonprofit",
+      "psychology",
+      "media"
+    ],
+    "projects": [
+      {
+        "name": "Chinana",
+        "host": "chinana.ru",
+        "url": "https://chinana.ru/library/"
+      }
+    ],
+    "example": "https://chinana.ru/library/"
+  },
+  "integrations": {
+    "title": "Интеграции по парам продуктов",
+    "description": "Страницы рабочих связок сервисов с условиями подключения, сценариями и инструкцией по настройке.",
+    "tags": [
+      "it",
+      "industry",
+      "marketing",
+      "finance-law",
+      "media"
+    ]
+  },
+  "service-areas": {
+    "title": "Услуги по городам и районам",
+    "description": "Страницы реальных зон обслуживания с местными сроками, адресами, ценами или выполненными работами.",
+    "tags": [
+      "construction",
+      "realty",
+      "medicine",
+      "beauty",
+      "sport",
+      "auto",
+      "travel",
+      "food",
+      "pets",
+      "events",
+      "agro-eco"
+    ],
+    "projects": [
+      {
+        "name": "Chinana",
+        "host": "chinana.ru",
+        "url": "https://chinana.ru/wiki/cities/"
+      }
+    ],
+    "example": "https://chinana.ru/wiki/cities/"
+  },
+  "specialists": {
+    "title": "Специалисты и команды",
+    "description": "Профили экспертов с опытом, услугами, портфолио, географией и способами записи.",
+    "tags": [
+      "medicine",
+      "beauty",
+      "sport",
+      "education",
+      "psychology",
+      "finance-law",
+      "design",
+      "photo-video",
+      "pets"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/agents/"
+      }
+    ],
+    "example": "https://nikalimp.ru/agents/"
+  },
+  "product-profiles": {
+    "title": "Каталог товаров и моделей",
+    "description": "Страницы товаров с характеристиками, совместимостью, вариантами и собственными фото или измерениями.",
+    "tags": [
+      "industry",
+      "auto",
+      "fashion",
+      "jewelry",
+      "home-goods",
+      "agro-eco",
+      "kids",
+      "pets",
+      "food"
+    ],
+    "projects": [
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/catalog/"
+      },
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/products/"
+      },
+      {
+        "name": "HVALA",
+        "host": "hvalacloud.com",
+        "url": "https://hvalacloud.com/equipment/"
+      },
+      {
+        "name": "URALDOMA",
+        "host": "uraldoma.ru",
+        "url": "https://uraldoma.ru/materials/"
+      }
+    ],
+    "example": "https://alymp.ru/catalog/"
+  },
+  "places": {
+    "title": "Места, маршруты и объекты",
+    "description": "Карточки мест и маршрутов с картой, графиком работы, стоимостью и условиями посещения.",
+    "tags": [
+      "travel",
+      "culture",
+      "events",
+      "food",
+      "sport",
+      "kids",
+      "realty",
+      "agro-eco"
+    ],
+    "projects": [
+      {
+        "name": "Chinana",
+        "host": "chinana.ru",
+        "url": "https://chinana.ru/universities/"
+      },
+      {
+        "name": "URALDOMA",
+        "host": "uraldoma.ru",
+        "url": "https://uraldoma.ru/complexes/"
+      }
+    ],
+    "example": "https://chinana.ru/universities/"
+  },
+  "scenarios": {
+    "title": "Решения по задачам и ролям",
+    "description": "Страницы конкретных задач клиентов с примерами, ограничениями, набором функций и ожидаемым результатом.",
+    "tags": [
+      "it",
+      "marketing",
+      "industry",
+      "education",
+      "nonprofit",
+      "finance-law",
+      "psychology"
+    ],
+    "projects": [
+      {
+        "name": "ALYMP",
+        "host": "alymp.ru",
+        "url": "https://alymp.ru/scenarios/"
+      },
+      {
+        "name": "Eco-Pro",
+        "host": "eco-system.pro",
+        "url": "https://eco-system.pro/industries/"
+      }
+    ],
+    "example": "https://alymp.ru/scenarios/"
+  },
+  "compatibility": {
+    "title": "Совместимость и запчасти",
+    "description": "Страницы моделей с проверенными списками совместимых деталей, допусками и инструкциями по выбору.",
+    "tags": [
+      "auto",
+      "industry",
+      "construction",
+      "home-goods",
+      "it"
+    ]
+  },
+  "recipes": {
+    "title": "Рецепты и технологические карты",
+    "description": "Карточки с ингредиентами, нормами, временем приготовления и заменами продуктов.",
+    "tags": [
+      "food",
+      "agro-eco",
+      "kids",
+      "sport"
+    ]
+  },
+  "courses": {
+    "title": "Курсы и учебные модули",
+    "description": "Отдельные страницы курсов с программой, требованиями, расписанием, стоимостью и результатом обучения.",
+    "tags": [
+      "education",
+      "it",
+      "design",
+      "sport",
+      "kids",
+      "psychology"
+    ],
+    "projects": [
+      {
+        "name": "Chinana",
+        "host": "chinana.ru",
+        "url": "https://chinana.ru/programs/"
+      }
+    ],
+    "example": "https://chinana.ru/programs/"
+  },
+  "calculators": {
+    "title": "Калькуляторы и конвертеры",
+    "description": "Страницы отдельных расчётов с интерактивным результатом, формулой и примерами исходных данных.",
+    "tags": [
+      "finance-law",
+      "construction",
+      "realty",
+      "industry",
+      "sport",
+      "education",
+      "it"
+    ],
+    "projects": [
+      {
+        "name": "URALDOMA",
+        "host": "uraldoma.ru",
+        "url": "https://uraldoma.ru/tools/"
+      }
+    ],
+    "example": "https://uraldoma.ru/tools/"
+  }
 }

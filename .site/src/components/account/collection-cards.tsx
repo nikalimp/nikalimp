@@ -9,7 +9,13 @@ import { cn } from "@/lib/utils";
 import { useAccountCart } from "./account-cart";
 import catalog from "../../../public/collection-catalog.json";
 
-type CatalogEntry = { title: string; description: string; example?: string; tags: string[] };
+type CatalogEntry = {
+  title: string;
+  description: string;
+  example?: string;
+  tags: string[];
+  projects?: { name: string; host: string; url: string }[];
+};
 const catalogMap = catalog as Record<string, CatalogEntry>;
 const catalogEntries = Object.entries(catalogMap) as [string, CatalogEntry][];
 
@@ -322,7 +328,7 @@ export function CollectionCards({
     let impressions = 0;
     let clicks = 0;
     for (const g of syncedCollections ?? []) {
-      pages += g.pages.length;
+      pages += g.totalPages ?? g.pages.length;
       for (const p of g.pages) {
         const m = pageMetric(p, source);
         impressions += m.impressions;
@@ -368,10 +374,27 @@ export function CollectionCards({
                 <Button size="sm" variant="outline" disabled={!cart.loaded || cart.busy || !canOrder} onClick={() => void cart.change(id, "choose")}>
                   {label}
                 </Button>
-                {info.example && (
-                  <a className="text-sm text-brand underline underline-offset-4" href={info.example}>
-                    Пример
-                  </a>
+                {info.projects && info.projects.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span>Примеры:</span>
+                    {info.projects.slice(0, 3).map((ex) => (
+                      <a
+                        key={ex.url}
+                        className="text-brand underline underline-offset-4"
+                        href={ex.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {ex.host}
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  info.example && (
+                    <a className="text-sm text-brand underline underline-offset-4" href={info.example}>
+                      Пример
+                    </a>
+                  )
                 )}
               </div>
             </li>
@@ -488,6 +511,8 @@ export function CollectionCards({
                       ? "Обновление в процессе"
                       : "Обновить";
 
+                const totalCount = q ? sorted.length : (group.totalPages ?? sorted.length);
+                const isTruncated = !q && Boolean(group.totalPages && group.totalPages > sorted.length);
                 return (
                   <article key={key} className="overflow-hidden rounded-xl border bg-card">
                     <div className="flex flex-col gap-3 border-b p-4">
@@ -496,7 +521,7 @@ export function CollectionCards({
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-semibold">{group.name}</h3>
                             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
-                              {numFmt.format(sorted.length)} стр.
+                              {numFmt.format(totalCount)} стр.
                             </span>
                             {group.prefix && <span className="font-mono text-[11px] text-muted-foreground">{group.prefix}</span>}
                           </div>
@@ -600,7 +625,7 @@ export function CollectionCards({
                     </div>
 
                     {!q && sorted.length > 15 && (
-                      <div className="border-t px-4 py-2 text-center">
+                      <div className="flex flex-wrap items-center justify-center gap-3 border-t px-4 py-2 text-center">
                         <Button
                           type="button"
                           size="sm"
@@ -608,8 +633,13 @@ export function CollectionCards({
                           onClick={() => setExpanded((prev) => ({ ...prev, [key]: !prev[key] }))}
                           className="text-xs text-muted-foreground hover:text-foreground"
                         >
-                          {isOpen ? "Свернуть до топ-15" : `Показать все ${numFmt.format(sorted.length)} страниц`}
+                          {isOpen ? "Свернуть до топ-15" : `Показать все ${numFmt.format(sorted.length)} страниц${isTruncated ? " с аналитикой" : ""}`}
                         </Button>
+                        {isTruncated && (
+                          <span className="text-[11px] text-muted-foreground">
+                            Всего в коллекции {numFmt.format(totalCount)} стр.
+                          </span>
+                        )}
                       </div>
                     )}
                   </article>

@@ -89,6 +89,7 @@ export type CollectionGroup = {
   type?: string;
   prefix?: string;
   name: string;
+  totalPages?: number;
   pages: CollectionPage[];
 };
 
