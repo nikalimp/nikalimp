@@ -26,6 +26,18 @@
       "lang": "ru",
       "url": "https://tenchat.ru"
     },
+    "teletype": {
+      "label": "Teletype",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://teletype.in"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "mode": "browser",
+      "lang": "ru",
+      "url": "https://www.linkedin.com"
+    },
     "devto": {
       "label": "Dev.to",
       "mode": "api",
