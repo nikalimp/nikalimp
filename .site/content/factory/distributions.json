@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08T16:45:00+08:00",
+  "updatedAt": "2026-12-09T04:15:52.935Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -51,5 +51,29 @@
       "url": "https://hashnode.com"
     }
   },
-  "posts": {}
+  "posts": {
+    "servisy-geo-monitoringa": [
+      {
+        "platform": "devto",
+        "label": "Dev.to",
+        "url": "https://dev.to/nikalimp/ai-brand-visibility-tracking-in-2026-8-geo-monitoring-tools-compared-with-hidden-caveats-2ldn",
+        "publishedAt": "2026-12-09",
+        "title": "AI Brand Visibility Tracking in 2026: 8 GEO Monitoring Tools Compared (With Hidden Caveats)"
+      },
+      {
+        "platform": "teletype",
+        "label": "Teletype",
+        "url": "https://teletype.in/@nikalimp/48r5co_z2Eq",
+        "publishedAt": "2026-12-09",
+        "title": "Как отслеживать упоминания бренда в нейросетях: гид по 8 сервисам GEO-мониторинга"
+      },
+      {
+        "platform": "dzen",
+        "label": "Дзен",
+        "url": "https://dzen.ru/a/axjVdH57OEjqFjHO",
+        "publishedAt": "2026-12-09",
+        "title": "Как узнать, советуют ли вас ChatGPT и Алиса AI: 8 сервисов для проверки бренда"
+      }
+    ]
+  }
 }
