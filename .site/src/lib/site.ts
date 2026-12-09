@@ -9,7 +9,7 @@ export const site = {
     "Создание персональных и корпоративных сайтов с продвижением в ответах ChatGPT, Perplexity, Claude, Алисы и GigaChat: индивидуальный дизайн, личный кабинет, админка, SEO, GEO и AEO.",
   telegram: "https://t.me/nikitaaalimpiev",
   booking: "https://calendar.notion.so/meet/nikitaaalimpiev/30min", // запись на 30-минутную консультацию в Zoom
-  email: "nikitaalimpiev@mail.ru",
+  email: "nikitaaalimpiev@gmail.com",
   phone: "+7 (909) 019-97-80",
   phoneHref: "+79090199780",
   legal: { name: "Алимпиев Никита", status: "самозанятый, плательщик налога на профессиональный доход", inn: "667109362983" },
