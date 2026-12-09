@@ -6,7 +6,7 @@
 // JSON-запрос (fetch) → JSON-ответ; обычный POST без JavaScript → редирект обратно на страницу с ?lead=sent.
 // Совместимо с PHP 5.4+.
 
-$MAIL_TO = 'nikitaalimpiev@mail.ru';
+$MAIL_TO = 'nikitaaalimpiev@gmail.com';
 define('PER_HOUR', 5);
 
 function v(&$x, $d = '') { return isset($x) ? $x : $d; }
