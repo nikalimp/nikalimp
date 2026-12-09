@@ -171,6 +171,10 @@
   "alice-ai-intents": {
    "tg": "off",
    "max": "off"
+  },
+  "tools-indexing-check": {
+   "tg": "https://t.me/nikalimpru/14",
+   "max": "off"
   }
  }
 }
