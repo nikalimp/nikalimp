@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T04:15:52.935Z",
+  "updatedAt": "2026-12-09T04:41:00.139Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -73,6 +73,20 @@
         "url": "https://dzen.ru/a/axjVdH57OEjqFjHO",
         "publishedAt": "2026-12-09",
         "title": "Как узнать, советуют ли вас ChatGPT и Алиса AI: 8 сервисов для проверки бренда"
+      },
+      {
+        "platform": "vc",
+        "label": "VC.ru",
+        "url": "https://vc.ru/marketing/3308371-servisy-monitoringa-brendov-v-chatgpt-i-alise-ai",
+        "publishedAt": "2026-12-09",
+        "title": "8 сервисов мониторинга бренда в ChatGPT и Алисе AI"
+      },
+      {
+        "platform": "hashnode",
+        "label": "Hashnode",
+        "url": "https://nikalimp.hashnode.dev/how-to-track-brand-mentions-in-chatgpt-perplexity-and-ai-search-8-geo-tools-reviewed",
+        "publishedAt": "2026-12-09",
+        "title": "How to Track Brand Mentions in ChatGPT, Perplexity, and AI Search: 8 GEO Tools Reviewed"
       }
     ]
   }
