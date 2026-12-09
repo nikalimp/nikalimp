@@ -29,6 +29,8 @@ const DEFAULT_PLATFORMS = {
   dzen: { label: "Дзен", mode: "browser", lang: "ru", url: "https://dzen.ru" },
   habr: { label: "Хабр", mode: "browser", lang: "ru", url: "https://habr.com" },
   tenchat: { label: "TenChat", mode: "browser", lang: "ru", url: "https://tenchat.ru" },
+  teletype: { label: "Teletype", mode: "browser", lang: "ru", url: "https://teletype.in" },
+  linkedin: { label: "LinkedIn", mode: "browser", lang: "ru", url: "https://www.linkedin.com" },
   devto: { label: "Dev.to", mode: "api", lang: "en", url: "https://dev.to" },
   hashnode: { label: "Hashnode", mode: "api", lang: "en", url: "https://hashnode.com" },
 };
