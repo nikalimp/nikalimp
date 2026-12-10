@@ -200,6 +200,8 @@ export function getSubcategories() {
 // Сравнения строятся только для пар из белого списка: те, что индексируются и набирают просмотры (решение 26.11.2026).
 // Список собирает scripts/compare-keep.mjs из выгрузок Search Console и Метрики; остальные адреса — 301 на карточку (public/.htaccess).
 const COMPARE_KEEP = new Set<string>(compareKeep.slugs);
+// Оплаченные размещения: сравнения этих инструментов со всеми аналогами строятся всегда (Smink — оплата 12.2026).
+const COMPARE_PAID = new Set(["smink"]);
 
 export function getComparePairs() {
   const rich = new Map(getTools().filter((t) => t.rich).map((t) => [t.slug, t]));
@@ -207,7 +209,7 @@ export function getComparePairs() {
   for (const a of rich.values()) for (const r of a.analogs) {
     const b = rich.get(r.slug); if (!b) continue;
     const [x, y] = [a, b].sort((p, q) => p.slug.localeCompare(q.slug)); const slug = `${x.slug}-vs-${y.slug}`;
-    if (!seen.has(slug) && COMPARE_KEEP.has(slug)) { seen.add(slug); pairs.push({ slug, a: x, b: y }); }
+    if (!seen.has(slug) && (COMPARE_KEEP.has(slug) || COMPARE_PAID.has(x.slug) || COMPARE_PAID.has(y.slug))) { seen.add(slug); pairs.push({ slug, a: x, b: y }); }
   }
   return pairs;
 }

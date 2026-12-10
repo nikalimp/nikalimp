@@ -90,4 +90,4 @@ https://www.jimdo.com
 
 ## Аналоги
 
-[[Craftum]] · [[Creatium]] · [[Dorik]] · [[Duda]] · [[Durable]] · [[Figma Sites]] · [[Flexbe]] · [[Framer]] · [[Hostinger Website Builder]] · [[LPgenerator]] · [[Mottor]] · [[Nethouse]] · [[Nordcraft]] · [[Notion Sites]] · [[Pinegrow]] · [[Readymag]] · [[Squarespace]] · [[Strikingly]] · [[Super.so]] · [[Tilda (инструмент)|Tilda]] · [[Typedream]] · [[uKit]] · [[Unicorn Platform]] · [[Webflow]] · [[Webstudio]] · [[Wix]] · [[Wix Studio]] · [[Битрикс24.Сайты]] · [[Платформа LP]]
+[[Craftum]] · [[Creatium]] · [[Dorik]] · [[Duda]] · [[Durable]] · [[Figma Sites]] · [[Flexbe]] · [[Framer]] · [[Hostinger Website Builder]] · [[LPgenerator]] · [[Mottor]] · [[Nethouse]] · [[Nordcraft]] · [[Notion Sites]] · [[Pinegrow]] · [[Readymag]] · [[Squarespace]] · [[Strikingly]] · [[Super.so]] · [[Tilda (инструмент)|Tilda]] · [[Typedream]] · [[uKit]] · [[Unicorn Platform]] · [[Webflow]] · [[Webstudio]] · [[Wix]] · [[Wix Studio]] · [[Битрикс24.Сайты]] · [[Платформа LP]] · [[Smink]]
