@@ -175,6 +175,10 @@
   "tools-indexing-check": {
    "tg": "https://t.me/nikalimpru/14",
    "max": "off"
+  },
+  "geo-report-evidence": {
+   "tg": "https://t.me/nikalimpru/17",
+   "max": "off"
   }
  }
 }
