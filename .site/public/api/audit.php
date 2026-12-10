@@ -16,7 +16,7 @@ header('X-Robots-Tag: noindex');
 
 define('UA', 'Mozilla/5.0 (compatible; NikAlimpAudit/1.0; +https://nikalimp.ru/site-audit/)');
 define('MAX_BYTES', 3 * 1024 * 1024);
-define('PER_HOUR', 30);
+define('PER_HOUR', 5);
 
 function v(&$x, $d = null) { return isset($x) ? $x : $d; }
 function out($code, $data) {
@@ -51,7 +51,7 @@ $query = isset($p['query']) ? '?' . $p['query'] : '';
 $start = strtolower($p['scheme']) . '://' . $host . $path . $query;
 $preview = v($in['preview']) === true;
 
-// --- Лимит: 30 проверок в час с одного IP -------------------------------------------------------------
+// --- Лимит: 5 проверок в час с одного IP (повтор того же адреса в течение 30 минут берётся из кэша и не считается) -------------------------------------------------------------
 $ip = v($_SERVER['REMOTE_ADDR'], '0');
 $cacheFile = $DIR . '/cache/' . md5($start) . '.json';
 if (!$preview && v($in['fresh']) !== true && is_file($cacheFile) && filemtime($cacheFile) > time() - 1800) { echo file_get_contents($cacheFile); exit; }

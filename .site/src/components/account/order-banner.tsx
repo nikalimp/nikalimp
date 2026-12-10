@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { accPost } from "@/lib/account";
 import { toast } from "@/components/ui/toast";
 import { fireConfetti, originOf } from "@/lib/confetti";
+import { refreshEvents } from "./notifications-bell";
 import { useAccountCart } from "./account-cart";
 
 export function OrderButton({
@@ -45,6 +46,7 @@ export function OrderButton({
           : "Мы напишем вам в Telegram в течение рабочего дня.",
       });
       if (celebrate && !res.repeat) fireConfetti(originOf(btn.current));
+      refreshEvents();
     } catch (e) {
       setErr((e as Error).message);
       setState("error");

@@ -9,6 +9,7 @@
 require __DIR__ . '/account-lib.php';
 require __DIR__ . '/collection-orders.php';
 require __DIR__ . '/project-geo.php';
+require __DIR__ . '/clients.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -165,7 +166,9 @@ switch ($a) {
     $secure = !preg_match('~^http://localhost~', $origin);
     setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
     $st->execute(array($row['tg_id']));
-    out(200, array('user' => public_user($st->fetch())));
+    $u = $st->fetch();
+    client_log($db, $u, 'login', $u['onboarded_at'] ? 'Вход в кабинет' : 'Регистрация в кабинете');
+    out(200, array('user' => public_user($u)));
 
   case 'tg_webapp_login':
     // Автовход из Telegram Mini App: проверяем подпись initData (HMAC-SHA256) токеном бота
@@ -213,6 +216,7 @@ switch ($a) {
     setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'None'));
     $st->execute(array($tgId));
     $u = $st->fetch();
+    client_log($db, $u, 'login', 'Вход через Telegram Mini App');
     out(200, array('user' => public_user($u), 'projects' => user_projects($db, $u), 'access' => acc_v($cfg['access'], new stdClass())));
 
   case 'tg_summary':
@@ -260,6 +264,59 @@ switch ($a) {
     setcookie(ACC_COOKIE, '', array('expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax'));
     out(200, array('ok' => true));
 
+  // --- Карточка клиента и колокольчик --------------------------------------------------------------------
+  case 'prospect':
+    // Аудит до входа: заводим карточку посетителя (cookie nk_cid) и сохраняем итог проверки. Без контакта и без IP.
+    need_post($method);
+    $norm = norm_project_url(acc_v($in['site'], ''));
+    if (!$norm) out(400, array('error' => 'Укажите адрес сайта, например example.ru'));
+    if (!client_rate($db, 'prospect', 5)) out(429, array('error' => 'Слишком много проверок с вашего адреса. Попробуйте через час.'));
+    $me = acc_user();
+    $c = $me ? client_for_user($db, $me) : client_from_cookie($db, true, 'audit');
+    if (empty($c['site'])) $db->prepare('UPDATE clients SET site = ? WHERE id = ?')->execute(array($norm['host'], $c['id']));
+    $score = max(0, min(100, (int)acc_v($in['score'], 0)));
+    $fails = max(0, min(99, (int)acc_v($in['fails'], 0)));
+    $warns = max(0, min(99, (int)acc_v($in['warns'], 0)));
+    $top = array_slice(array_map(function ($t) { return acc_clean($t, 120); }, array_filter((array)acc_v($in['top'], array()), 'is_string')), 0, 8);
+    client_event($db, $c['id'], 'audit', 'Аудит ' . $norm['host'] . ': ' . $score . ' из 100', implode('; ', $top),
+      array('score' => $score, 'fails' => $fails, 'warns' => $warns, 'site' => $norm['host'], 'guest' => !$me));
+    out(200, array('ok' => true));
+
+  case 'events':
+    $u = need_user();
+    $c = client_for_user($db, $u);
+    $items = client_events_list($db, $c['id']);
+    $unread = 0;
+    foreach ($items as $it) if ($it['author'] === 'nik' && !$it['read_at']) $unread++;
+    out(200, array('items' => $items, 'unread' => $unread));
+
+  case 'events_read':
+    need_post($method);
+    $u = need_user();
+    $c = client_for_user($db, $u);
+    $db->prepare("UPDATE client_events SET read_at = ? WHERE client_id = ? AND read_at IS NULL")->execute(array(date('c'), $c['id']));
+    out(200, array('ok' => true));
+
+  case 'client_message':
+    // Сообщение Ника в колокольчик клиента. Зовёт CRM (NikitOS) с заголовком X-Bot-Secret. Тело: {user_id | client_id, title, text}.
+    need_post($method);
+    $secret = (string)acc_v($cfg['bot_secret'], '');
+    if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
+    clients_db($db);
+    $c = null;
+    if ((int)acc_v($in['client_id'], 0) > 0) $c = client_by($db, 'id', (int)$in['client_id']);
+    elseif ((int)acc_v($in['user_id'], 0) > 0) {
+      $st = $db->prepare('SELECT * FROM users WHERE id = ?');
+      $st->execute(array((int)$in['user_id']));
+      $target = $st->fetch();
+      if ($target) $c = client_for_user($db, $target);
+    }
+    if (!$c) out(404, array('error' => 'Клиент не найден'));
+    $text = acc_clean(acc_v($in['text'], ''), 2000);
+    if ($text === '') out(400, array('error' => 'Пустое сообщение'));
+    client_event($db, $c['id'], 'message', acc_clean(acc_v($in['title'], 'Сообщение от Никиты'), 200), $text, null, 'nik');
+    out(200, array('ok' => true, 'client_id' => (int)$c['id']));
+
   // --- Профиль ----------------------------------------------------------------------------------------
   case 'me':
     $u = acc_user();
@@ -295,6 +352,7 @@ switch ($a) {
       }
     }
     if ($first) acc_lead($u, $goal === 'audit' ? 'account-audit' : 'account-site', $data['site'], $task);
+    if ($first) client_log($db, $u, 'onboarding', $goal === 'audit' ? 'Кабинет настроен для аудита ' . $data['site'] : 'Рассказали о будущем сайте', $task);
     out(200, array('ok' => true, 'projects' => user_projects($db, $u)));
 
   case 'profile':
@@ -356,6 +414,7 @@ switch ($a) {
     }
     $newId = (int)$db->lastInsertId();
     acc_lead($u, 'account-project', $norm['url'], 'Добавлен проект в ЛК: ' . $norm['host']);
+    client_log($db, $u, 'project', 'Добавлен сайт ' . $norm['host']);
     out(200, array('ok' => true, 'id' => $newId, 'projects' => user_projects($db, $u)));
 
   case 'project_category':
@@ -442,6 +501,7 @@ switch ($a) {
           ->execute(array(date('c'), $u['id'], $pid, $item));
         $label = $isService ? $title : ('Коллекция «' . $title . '»');
         acc_lead_merged($u, 'account-order', $projHost, $label . ($projHost ? ' (' . $projHost . ')' : ''));
+        client_log($db, $u, 'order', 'Заявка: ' . $label . ($projHost ? ' (' . $projHost . ')' : ''), 'Мы напишем вам в Telegram в течение рабочего дня.');
       }
     }
     out(200, array('items' => collection_rows($db, $u['id'])));
@@ -606,6 +666,7 @@ switch ($a) {
     }
     $db->prepare('INSERT INTO orders (user_id, kind, note, created_at) VALUES (?, ?, ?, ?)')->execute(array($u['id'], $kind, $note, date('c')));
     acc_lead_merged($u, 'account-order', $site, $kinds[$kind] . ($site ? ' (' . $site . ')' : '') . ($note ? ' — ' . $note : ''));
+    client_log($db, $u, 'order', 'Заявка: ' . $kinds[$kind] . ($site ? ' (' . $site . ')' : ''), 'Мы напишем вам в Telegram в течение рабочего дня.');
     out(200, array('ok' => true));
 
   // --- Аудиты: хранится только последний аудит проекта на режим (seo / geo), запуск раз в неделю ------
@@ -673,7 +734,10 @@ switch ($a) {
       ->execute(array($u['id'], $proj['id'], '%' . $proj['host'] . '%'));
     $db->prepare('INSERT INTO audits (user_id, project_id, url, mode, score, report, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       ->execute(array($u['id'], $proj['id'], $url, $mode, max(0, min(100, (int)acc_v($in['score'], 0))), $report, date('c')));
-    out(200, array('id' => (int)$db->lastInsertId()));
+    $auditId = (int)$db->lastInsertId();
+    $scoreSaved = max(0, min(100, (int)acc_v($in['score'], 0)));
+    client_log($db, $u, 'audit', ($mode === 'geo' ? 'GEO-аудит ' : 'Аудит ') . $proj['host'] . ': ' . $scoreSaved . ' из 100', '', array('score' => $scoreSaved, 'mode' => $mode, 'audit_id' => $auditId));
+    out(200, array('id' => $auditId));
 
   case 'audit_summary':
     // Краткий вывод нейросетью: один раз на аудит, не больше 5 в сутки на человека. Нет ключа — кабинет показывает
