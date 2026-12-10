@@ -7,6 +7,7 @@
 // и scripts/google-calendar-token.mjs). Без ключей — запасной путь через iCal-ссылку (booking_ics_url).
 // Каждая запись дублируется в leads.jsonl (вкладка «Заявки» NikitOS).
 require __DIR__ . '/account-lib.php';
+require __DIR__ . '/clients.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -327,6 +328,16 @@ if ($a === 'book') {
   );
   @mkdir(LEADS_DIR, 0700, true);
   @file_put_contents(LEADS_DIR . '/leads.jsonl', json_encode($lead, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+
+  // Карточка клиента: пользователь кабинета или посетитель с cookie. Контакты из формы дописываем в карточку.
+  try {
+    $me = acc_user();
+    $c = $me ? client_for_user($db, $me) : client_from_cookie($db, true, 'booking');
+    if (!$me) $db->prepare('UPDATE clients SET name = COALESCE(name, ?), contact = COALESCE(contact, ?) WHERE id = ?')->execute(array($name, $telegram, $c['id']));
+    client_event($db, $c['id'], 'booking', "Консультация {$date} в {$slot} МСК", $invite ? 'Приглашение отправлено на почту' : '', array('booking_id' => $id));
+  } catch (Throwable $e) {
+    // карточка вторична
+  }
 
   bk_out(200, array('ok' => true, 'invite' => $invite, 'booking' => array('date' => $date, 'slot' => $slot, 'name' => $name, 'email' => $email, 'meet' => $meet)));
 }

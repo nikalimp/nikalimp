@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { AuditReport } from "./audit-report";
 import { ProjectFavicon } from "./project-favicon";
 import { ProjectForm } from "./project-form";
-import { audit, priorities, score, type Status } from "@/lib/audit";
+import { buildSeoReport, fetchAuditFacts } from "@/lib/audit-run";
+import { refreshEvents } from "./notifications-bell";
 import { accGet, accPost, type AccountProject, type AuditRecord } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
@@ -126,61 +127,16 @@ export function AuditTab({
     setRunning(true);
     setError("");
     try {
-      const r = await fetch("/api/audit.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: project.url, fresh: Boolean(active) }),
-      });
-      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
-      if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
-
-      const siteGroups = audit(d.facts, "site");
-      const seoGroups = audit(d.facts, "seo");
-      const allGroups = [...siteGroups, ...seoGroups];
-      const currentChecks = allGroups.flatMap((group) => group.checks);
-
-      const sections = [
-        { label: "Техника", score: score(siteGroups) },
-        { label: "SEO", score: score(seoGroups) },
-      ];
-      const total = Math.round(sections.reduce((s, x) => s + x.score, 0) / sections.length);
-
-      const seen = new Set<string>();
-      const top = priorities(allGroups, 12)
-        .filter((c) => {
-          const k = c.title.toLowerCase();
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        })
-        .slice(0, 8)
-        .map((c) => ({ id: c.id, title: c.title, detail: c.fix || c.why, status: c.status, value: c.value }));
-
-      const counts = allGroups
-        .flatMap((g) => g.checks)
-        .reduce((acc, c) => ({ ...acc, [c.status]: (acc[c.status] ?? 0) + 1 }), {} as Record<Status, number>);
-
-      const compactGroups = allGroups.map((g) => {
-        const pass = g.checks.filter((c) => c.status === "pass").length;
-        const warn = g.checks.filter((c) => c.status === "warn").length;
-        const fail = g.checks.filter((c) => c.status === "fail").length;
-        return { title: g.title, score: score([g]), pass, warn, fail };
-      });
-
+      const facts = await fetchAuditFacts(project.url, Boolean(active));
+      const { total, report } = buildSeoReport(facts);
       await accPost<{ id: number }>("audit_save", {
         project_id: project.id,
         mode: "seo",
         score: total,
-        report: {
-          ...(active ? { prevScore: active.score } : {}),
-          counts,
-          sections,
-          top,
-          groups: compactGroups,
-          checks: Object.fromEntries(currentChecks.map(({ id, status }) => [id, status])),
-        },
+        report: { ...(active ? { prevScore: active.score } : {}), ...report },
       });
 
+      refreshEvents();
       await loadLatest(project.id);
     } catch (e) {
       setError((e as Error).message);

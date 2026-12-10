@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/toast";
+import { NotificationsBell } from "./notifications-bell";
 import { LoginView } from "./login-view";
 import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
@@ -543,7 +544,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
+        <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -558,6 +559,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationsBell key={user.id} />
             <ThemeToggle />
             <button
               type="button"

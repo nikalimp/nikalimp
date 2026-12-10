@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, Clock, Loader2, RefreshCw, Send } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Clock, Loader2, Lock, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
+import { buildSeoReport, fetchAuditFacts } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
 
 /** Сервер принимает подтверждение в боте 15 минут после создания ссылки; обновляем ссылку заранее. */
@@ -167,11 +168,7 @@ export function LoginView({ bot, requestedSite, onLogin }: { bot: string; reques
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">Вход за 3 шага</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">Без паролей и писем: код придёт от бота @{bot} в Telegram.</p>
-        {requestedSite && (
-          <p className="rounded-lg border bg-card px-3 py-2 text-left text-sm">
-            После входа сразу проверим <strong className="break-all">{requestedSite}</strong>
-          </p>
-        )}
+        {requestedSite && <AuditTeaser site={requestedSite} />}
       </div>
 
       <form onSubmit={submit} className="rounded-xl border bg-card p-6 shadow-sm sm:p-7">
@@ -263,6 +260,110 @@ export function LoginView({ bot, requestedSite, onLogin }: { bot: string; reques
           </Button>
         )}
       </form>
+    </div>
+  );
+}
+
+type Teaser = { score: number; fails: number; warns: number; titles: string[] };
+
+function plural(n: number) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return "замечание";
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "замечания";
+  return "замечаний";
+}
+
+/** Аудит до входа: проверка идёт, пока человек входит. Итог виден сразу, список проблем — после входа. */
+function AuditTeaser({ site }: { site: string }) {
+  const [state, setState] = useState<"run" | "done" | "fail">("run");
+  const [data, setData] = useState<Teaser | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const key = `nk_teaser_${site}`;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved) {
+        setData(JSON.parse(saved) as Teaser);
+        setState("done");
+        return;
+      }
+    } catch {}
+    fetchAuditFacts(site)
+      .then((facts) => {
+        const { total, report } = buildSeoReport(facts);
+        const next: Teaser = { score: total, fails: report.counts.fail ?? 0, warns: report.counts.warn ?? 0, titles: report.top.map((t) => t.title) };
+        if (!alive) return;
+        setData(next);
+        setState("done");
+        try {
+          sessionStorage.setItem(key, JSON.stringify(next));
+        } catch {}
+        // Карточка клиента: сохраняем итог проверки, без контактов
+        void accPost("prospect", { site, score: total, fails: next.fails, warns: next.warns, top: next.titles }).catch(() => {});
+      })
+      .catch(() => {
+        if (alive) setState("fail");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [site]);
+
+  if (state === "fail") {
+    return (
+      <p className="rounded-lg border bg-card px-3 py-2 text-left text-sm">
+        После входа сразу проверим <strong className="break-all">{site}</strong>
+      </p>
+    );
+  }
+
+  if (state === "run" || !data) {
+    return (
+      <div className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left" role="status">
+        <Loader2 className="size-5 shrink-0 animate-spin text-brand" />
+        <div className="min-w-0">
+          <p className="text-sm font-medium">
+            Проверяем <span className="break-all">{site}</span>…
+          </p>
+          <p className="text-xs text-muted-foreground">А вы пока войдите — это займёт меньше минуты.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const problems = data.fails + data.warns;
+  const tone =
+    data.score >= 80 ? "text-emerald-600 dark:text-emerald-400" : data.score >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400";
+  return (
+    <div className="report-row space-y-3 rounded-xl border border-brand/30 bg-card p-4 text-left" role="status">
+      <div className="flex items-center gap-3">
+        <span className={cn("text-3xl font-semibold tabular-nums", tone)}>{data.score}</span>
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">
+            <span className="break-all">{site}</span>: {data.score} из 100
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {problems > 0
+              ? `Нашли ${problems} ${plural(problems)}${data.fails ? `, из них критичных: ${data.fails}` : ""}.`
+              : "Серьёзных ошибок не нашли."}
+          </p>
+        </div>
+      </div>
+      {data.titles.length > 0 && (
+        <div className="relative">
+          <ul className="select-none space-y-1.5 blur-[5px]" aria-hidden="true">
+            {data.titles.slice(0, 3).map((t) => (
+              <li key={t} className="rounded-md border bg-background px-3 py-1.5 text-xs">
+                {t}
+              </li>
+            ))}
+          </ul>
+          <p className="absolute inset-0 flex items-center justify-center gap-1.5 px-2 text-center text-xs font-medium">
+            <Lock className="size-3.5 shrink-0 text-brand" /> Войдите, чтобы увидеть список и как исправить
+          </p>
+        </div>
+      )}
     </div>
   );
 }

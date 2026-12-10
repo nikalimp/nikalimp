@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { accGet, accPost } from "@/lib/account";
+import { toast } from "@/components/ui/toast";
+import { refreshEvents } from "./notifications-bell";
 
 type CartItem = {
   projectId: number;
@@ -68,8 +70,13 @@ export function AccountCart({ projectId, children }: { projectId: number; childr
     try {
       const result = await accPost<{ items: CartItem[] }>("cart_item", { project_id: pid, item, command, note, selection });
       setItems(result.items);
+      if (command === "choose") {
+        toast({ title: "Заявка отправлена", description: "Мы напишем вам в Telegram в течение рабочего дня." });
+        refreshEvents();
+      }
     } catch (e) {
       setError((e as Error).message);
+      toast({ title: "Не удалось отправить заявку", description: (e as Error).message, tone: "error" });
     } finally {
       mutating.current = false;
       setBusy(false);
