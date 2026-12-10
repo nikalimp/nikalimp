@@ -23,8 +23,10 @@ export function ProjectForm({
   suggestedUrl = "",
   onAdded,
   onCancel,
+  submitLabel = "Добавить проект",
 }: {
   suggestedUrl?: string;
+  submitLabel?: string;
   onAdded: (projects: AccountProject[], id: number) => void;
   onCancel?: () => void;
 }) {
@@ -69,7 +71,7 @@ export function ProjectForm({
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={busy}>
           {busy && <Loader2 className="size-3.5 animate-spin" />}
-          {busy ? "Добавляю…" : "Добавить проект"}
+          {busy ? "Добавляю…" : submitLabel}
         </Button>
         {onCancel && <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Отмена</Button>}
       </div>

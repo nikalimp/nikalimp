@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Toaster } from "@/components/ui/toast";
 import { LoginView } from "./login-view";
 import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
@@ -149,6 +150,15 @@ function initialProjectId(projects: AccountProject[], requestedSite: string) {
   return (host ? projects.find((project) => project.host === host)?.id : undefined) ?? projects[0]?.id ?? null;
 }
 
+function hasPendingSite(requested: string) {
+  if (requested.trim()) return true;
+  try {
+    return Boolean(sessionStorage.getItem("nk_pending_site")?.trim());
+  } catch {
+    return false;
+  }
+}
+
 function readTgInitData(): string {
   if (typeof window === "undefined") return "";
   try {
@@ -240,6 +250,10 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
+  // Сайт, который пришёл с главной: его аудит запускается сам один раз
+  const [autoHost, setAutoHost] = useState("");
+  const [skipping, setSkipping] = useState(false);
+  const [skipFailed, setSkipFailed] = useState(false);
 
   const dataRequest = useRef(0);
 
@@ -274,6 +288,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   useEffect(() => {
     const site = new URLSearchParams(window.location.search).get("site")?.trim() ?? "";
     setRequestedSite(site);
+    setAutoHost(siteHost(site));
     setTab(window.location.hash ? readHashTab() : site ? "audit" : "analytics");
     if (readTgInitData()) notifyTgReady();
     const onHash = () => setTab(readHashTab());
@@ -316,6 +331,40 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Новый пользователь пришёл с адресом сайта: онбординг не нужен — сразу проект и аудит.
+  useEffect(() => {
+    if (!user || user.onboardedAt || skipping || skipFailed) return;
+    let site = requestedSite;
+    if (!site) {
+      try {
+        site = sessionStorage.getItem("nk_pending_site") ?? "";
+      } catch {}
+    }
+    if (!site.trim()) return;
+    setSkipping(true);
+    accPost<{ ok: boolean; projects?: AccountProject[] }>("onboarding", { goal: "audit", site: site.trim(), target: "" })
+      .then((res) => {
+        try {
+          sessionStorage.removeItem("nk_pending_site");
+        } catch {}
+        const list = res.projects ?? [];
+        const host = siteHost(site);
+        setAutoHost(host);
+        setRequestedSite("");
+        setUser((prev) => (prev ? { ...prev, onboarding: { goal: "audit", site: site.trim(), target: "" } as OnboardingData, onboardedAt: new Date().toISOString() } : prev));
+        setProjects(list);
+        const id = list.find((p) => p.host === host)?.id ?? list[0]?.id ?? null;
+        setActiveProjectId(id);
+        loadProjectData(id);
+        selectTab("audit");
+      })
+      .catch(() => {
+        // Не вышло — покажем обычный онбординг с заполненным адресом
+        setSkipFailed(true);
+      })
+      .finally(() => setSkipping(false));
+  }, [user, requestedSite]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function selectTab(next: AccountTab) {
     setTab(next);
@@ -382,6 +431,15 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             .catch(() => loadProjectData(null));
         }}
       />
+    );
+  }
+
+  if (!user.onboardedAt && !skipFailed && (skipping || hasPendingSite(requestedSite))) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-sm text-muted-foreground" role="status">
+        <Loader2 className="size-6 animate-spin text-brand" />
+        Готовим проверку сайта…
+      </div>
     );
   }
 
@@ -541,6 +599,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 requestedSite={siteToAdd}
                 onProjectAdded={handleProjectsChange}
                 onOpenGeo={() => selectTab("geo")}
+                autoRun={Boolean(autoHost) && activeProject?.host === autoHost}
+                onAutoRan={() => setAutoHost("")}
               />
             )}
             {tab === "geo" && <GeoWorkspace project={activeProject} />}
@@ -588,6 +648,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         </div>
       </div>
       </AccountCart>
+      <Toaster />
     </div>
   );
 }

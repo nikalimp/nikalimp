@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Clock, Copy, Globe, Loader2, RefreshCw, Search, TrendingDown, TrendingUp, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Clock, Globe, Loader2, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OrderButton } from "./order-banner";
+import { AuditReport } from "./audit-report";
 import { ProjectFavicon } from "./project-favicon";
 import { ProjectForm } from "./project-form";
 import { audit, priorities, score, type Status } from "@/lib/audit";
@@ -11,9 +11,6 @@ import { accGet, accPost, type AccountProject, type AuditRecord } from "@/lib/ac
 import { cn } from "@/lib/utils";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-const tone = (n: number) =>
-  n >= 80 ? "text-emerald-600 dark:text-emerald-400" : n >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400";
 
 function fmtDate(iso: string): string {
   try {
@@ -62,9 +59,14 @@ export function AuditTab({
   requestedSite,
   onProjectAdded,
   onOpenGeo,
+  autoRun = false,
+  onAutoRan,
 }: {
   project: AccountProject | null;
   requestedSite: string;
+  /** Запустить проверку сама, если у проекта ещё нет аудита (пришли с главной с адресом сайта). */
+  autoRun?: boolean;
+  onAutoRan?: () => void;
   onProjectAdded: (projects: AccountProject[], selectId: number) => void;
   onOpenGeo?: () => void;
 }) {
@@ -110,8 +112,14 @@ export function AuditTab({
   }, [project?.id]);
 
   const cooldownActive = Boolean(nextAllowedAt && new Date(nextAllowedAt).getTime() > Date.now());
-  const prevScore = typeof active?.report?.prevScore === "number" ? active.report.prevScore : null;
-  const scoreDiff = active && prevScore !== null ? active.score - prevScore : null;
+  const autoStarted = useRef(false);
+
+  useEffect(() => {
+    if (!autoRun || autoStarted.current || loading || running || active || !project || cooldownActive) return;
+    autoStarted.current = true;
+    onAutoRan?.();
+    void runAudit();
+  }, [autoRun, loading, active, project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function runAudit() {
     if (!project || cooldownActive) return;
@@ -212,9 +220,12 @@ export function AuditTab({
   return (
     <div className="space-y-5">
       {requestedSite && (
-        <p className="rounded-xl border bg-card p-4 text-sm">
-          <strong className="break-all">{requestedSite}</strong> нужно добавить через меню проектов, чтобы запустить проверку этого сайта.
-        </p>
+        <div className="rounded-xl border border-brand/30 bg-brand-bg/40 p-4">
+          <p className="mb-3 text-sm">
+            Проверим <strong className="break-all">{requestedSite}</strong>? Добавьте сайт в проекты — проверка начнётся сама.
+          </p>
+          <ProjectForm suggestedUrl={requestedSite} submitLabel="Добавить и проверить" onAdded={onProjectAdded} />
+        </div>
       )}
       <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
@@ -244,6 +255,8 @@ export function AuditTab({
         </p>
       )}
 
+      {running && <AuditProgress />}
+
       {loading && !active && (
         <div className="flex items-center justify-center rounded-xl border bg-card p-10 text-xs text-muted-foreground">
           <Loader2 className="mr-2 size-4 animate-spin" />
@@ -251,99 +264,7 @@ export function AuditTab({
         </div>
       )}
 
-      {active && (
-        <div className="space-y-4 rounded-xl border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-            <div>
-              <p className="text-sm font-semibold">{active.url}</p>
-              <p className="mt-1 text-xs text-muted-foreground">Обновлено: {fmtDate(active.created_at)}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-baseline gap-2">
-                <div>
-                  <span className={cn("text-3xl font-semibold tabular-nums", tone(active.score))}>{active.score}</span>
-                  <span className="text-xs text-muted-foreground"> / 100</span>
-                </div>
-                {scoreDiff !== null && scoreDiff !== 0 && (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
-                      scoreDiff > 0
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                        : "bg-red-500/10 text-red-700 dark:text-red-400",
-                    )}
-                    title={`Прошлая проверка: ${prevScore}/100`}
-                  >
-                    {scoreDiff > 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                    {scoreDiff > 0 ? `+${scoreDiff}` : scoreDiff}
-                  </span>
-                )}
-              </div>
-              <Button type="button" variant="outline" size="sm" onClick={() => void copyReport()}>
-                {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
-                {copied ? "Скопировано" : "Копировать отчёт"}
-              </Button>
-            </div>
-          </div>
-
-          {active.report?.sections && active.report.sections.length > 0 && (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {active.report.sections.map((s) => (
-                <div key={s.label} className="rounded-lg border bg-background px-3.5 py-2.5">
-                  <p className="text-[11px] text-muted-foreground">{s.label}</p>
-                  <p className={cn("mt-0.5 text-lg font-semibold tabular-nums", tone(s.score))}>{s.score} / 100</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {active.report?.top && active.report.top.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Исправьте в первую очередь
-              </h3>
-              <ul className="space-y-2">
-                {active.report.top.map((item, idx) => (
-                  <li key={item.id ?? idx} className="flex items-start gap-2.5 rounded-lg border bg-background p-3 text-xs">
-                    {item.status === "fail" ? (
-                      <X className="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" />
-                    ) : (
-                      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                    )}
-                    <div>
-                      <p className="font-medium text-foreground">{item.title}</p>
-                      <p className="mt-0.5 text-muted-foreground">{item.detail}</p>
-                      {item.value && <p className="mt-1 text-muted-foreground">Результат проверки · {item.value}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {active.report?.groups && active.report.groups.length > 0 && (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {active.report.groups.map((g) => (
-                <div key={g.title} className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-xs">
-                  <span className="truncate font-medium">{g.title}</span>
-                  <span className="ml-2 flex shrink-0 items-center gap-2 tabular-nums">
-                    <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
-                      <Check className="size-3" /> {g.pass}
-                    </span>
-                    {g.warn > 0 && <span className="text-amber-600 dark:text-amber-400">! {g.warn}</span>}
-                    {g.fail > 0 && <span className="text-red-600 dark:text-red-400">× {g.fail}</span>}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-            <p className="text-xs text-muted-foreground">Нужен подробный разбор и план исправлений с оценкой сроков?</p>
-            <OrderButton kind="audit-review" label="Заказать разбор с экспертом" note={`SEO-аудит #${active.id} (${active.url}, ${active.score}/100)`} />
-          </div>
-        </div>
-      )}
+      {active && !running && <AuditReport record={active} onCopy={() => void copyReport()} copied={copied} />}
 
       {onOpenGeo && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-3.5 text-xs">
@@ -355,6 +276,39 @@ export function AuditTab({
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+const STAGES = ["Открываем сайт и замеряем скорость", "Проверяем HTTPS и редиректы", "Смотрим robots.txt и карту сайта", "Читаем заголовки и мета-теги", "Ищем разметку Schema.org", "Проверяем доступ для нейросетей"];
+
+/** Этапы проверки вместо одного спиннера: проверка идёт около 10 секунд. */
+function AuditProgress() {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setStage((s) => Math.min(STAGES.length - 1, s + 1)), 1700);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="rounded-xl border bg-card p-5" role="status" aria-live="polite">
+      <p className="text-sm font-semibold">Проверяем сайт — это займёт около 10 секунд</p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-brand transition-[width] duration-[1600ms] ease-linear" style={{ width: `${((stage + 1) / (STAGES.length + 1)) * 100}%` }} />
+      </div>
+      <ul className="mt-4 space-y-2">
+        {STAGES.map((label, i) => (
+          <li key={label} className={cn("flex items-center gap-2 text-xs transition-colors", i > stage ? "text-muted-foreground/50" : i === stage ? "font-medium text-foreground" : "text-muted-foreground")}>
+            {i < stage ? (
+              <Check className="pop-check size-3.5 text-emerald-600 dark:text-emerald-400" />
+            ) : i === stage ? (
+              <Loader2 className="size-3.5 animate-spin text-brand" />
+            ) : (
+              <span className="size-3.5 rounded-full border" />
+            )}
+            {label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

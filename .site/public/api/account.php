@@ -123,7 +123,7 @@ switch ($a) {
     $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['tg_id'], ''));
     $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
     $st->execute(array($token, time() - 900));
-    if (!$tgId || !$st->fetch()) out(404, array('error' => 'Ссылка для входа устарела. Нажмите «Войти через Telegram» на сайте ещё раз.'));
+    if (!$tgId || !$st->fetch()) out(404, array('error' => 'Ссылка для входа устарела. Вернитесь на сайт и нажмите «Получить новый код».'));
     $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $db->prepare('UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ? WHERE token = ?')
       ->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token));
@@ -276,7 +276,7 @@ switch ($a) {
       $data['site'] = acc_clean(acc_v($in['site'], ''), 200);
       $data['target'] = acc_clean(acc_v($in['target'], ''), 200);
       if ($data['site'] === '') out(400, array('error' => 'Укажите адрес сайта'));
-      $task = 'Хочет аудит. Цель продвижения: ' . $data['target'];
+      $task = 'Хочет аудит' . ($data['target'] !== '' ? '. Цель продвижения: ' . $data['target'] : '');
     } else {
       $data['sphere'] = acc_clean(acc_v($in['sphere'], ''), 200);
       $data['type'] = acc_clean(acc_v($in['type'], ''), 100);

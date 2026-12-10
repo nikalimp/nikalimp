@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { accPost } from "@/lib/account";
+import { toast } from "@/components/ui/toast";
+import { fireConfetti, originOf } from "@/lib/confetti";
 import { useAccountCart } from "./account-cart";
 
 export function OrderButton({
@@ -14,6 +16,7 @@ export function OrderButton({
   variant = "default",
   size = "sm",
   className,
+  celebrate = false,
 }: {
   kind: string;
   label?: string;
@@ -21,7 +24,10 @@ export function OrderButton({
   variant?: "default" | "outline" | "secondary" | "ghost";
   size?: "sm" | "default" | "lg";
   className?: string;
+  /** Хлопушка с конфетти после успешной заявки — для финального действия флоу. */
+  celebrate?: boolean;
 }) {
+  const btn = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const cart = useAccountCart();
@@ -30,17 +36,25 @@ export function OrderButton({
     setState("busy");
     setErr("");
     try {
-      await accPost("order", { kind, note, project_id: cart?.projectId ?? 0 });
+      const res = await accPost<{ ok: boolean; repeat?: boolean }>("order", { kind, note, project_id: cart?.projectId ?? 0 });
       setState("done");
+      toast({
+        title: res.repeat ? "Заявка уже у нас" : "Заявка отправлена",
+        description: res.repeat
+          ? "Вы отправляли её сегодня. Мы напишем в Telegram, как только возьмём в работу."
+          : "Мы напишем вам в Telegram в течение рабочего дня.",
+      });
+      if (celebrate && !res.repeat) fireConfetti(originOf(btn.current));
     } catch (e) {
       setErr((e as Error).message);
       setState("error");
+      toast({ title: "Не удалось отправить заявку", description: (e as Error).message, tone: "error" });
     }
   }
 
   return (
     <div className="inline-flex flex-col items-start gap-1">
-      <Button type="button" variant={variant} size={size} disabled={state === "busy" || state === "done"} onClick={send} className={className}>
+      <Button ref={btn} type="button" variant={variant} size={size} disabled={state === "busy" || state === "done"} onClick={send} className={className}>
         {state === "busy" ? <Loader2 className="size-3.5 animate-spin" /> : state === "done" ? <Check className="size-3.5" /> : null}
         {state === "done" ? "Заявка отправлена" : label}
       </Button>
