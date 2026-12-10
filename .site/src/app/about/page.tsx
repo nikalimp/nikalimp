@@ -88,6 +88,9 @@ export default function AboutPage() {
             {cv.education.map((e) => <li key={e}>{e}</li>)}
           </ul>
 
+          <h3 className="mt-10 text-lg font-semibold">Как развивается сайт</h3>
+          <p className="mt-3 text-muted-foreground">Что уже вышло — в <Link href="/updates/" className="text-brand hover:underline">обновлениях</Link>, что в работе — в <Link href="/backlog/" className="text-brand hover:underline">бэклоге</Link>. Как мы считаем видимость в нейросетях — в <Link href="/methodology/" className="text-brand hover:underline">методике замеров</Link>.</p>
+
           <h3 className="mt-10 text-lg font-semibold">Сертификаты и награды</h3>
           <p className="mt-2 mb-5 text-sm text-muted-foreground">Нажмите, чтобы посмотреть документы</p>
           <AchievementStories groups={achievements} />
