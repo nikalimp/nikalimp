@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 
 type DaySlot = { date: string; dow: number; slots: string[] };
 
+const inputCls = "h-9 w-full rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40";
+
 const DOW = ["", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
 function fmtDayShort(iso: string) {
@@ -56,24 +58,6 @@ function downloadIcs(date: string, slot: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Локальный фоллбек на случай, если API временно недоступен в dev-режиме. */
-function fallbackDays(): DaySlot[] {
-  const out: DaySlot[] = [];
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  while (out.length < 10) {
-    const dow = d.getDay() === 0 ? 7 : d.getDay();
-    if (dow <= 5) {
-      out.push({
-        date: d.toISOString().slice(0, 10),
-        dow,
-        slots: ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
-      });
-    }
-    d.setDate(d.getDate() + 1);
-  }
-  return out;
-}
 
 export function ConsultationModal({
   open,
@@ -87,29 +71,30 @@ export function ConsultationModal({
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedSlot, setSelectedSlot] = useState("");
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [telegram, setTelegram] = useState("");
+  const [email, setEmail] = useState("");
   const [topic, setTopic] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ date: string; slot: string } | null>(null);
+  const [done, setDone] = useState<{ date: string; slot: string; email: string; invite: boolean } | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setLoading(true);
     setError("");
+    setUnavailable(false);
     fetch("/api/booking.php?a=slots&days=12")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
-        const list: DaySlot[] = Array.isArray(d.days) && d.days.length ? d.days : fallbackDays();
+        const list: DaySlot[] = Array.isArray(d.days) ? d.days : [];
+        if (!list.length) setUnavailable(true);
         setDays(list);
         setSelectedDate((cur) => (list.some((x) => x.date === cur) ? cur : list[0]?.date ?? ""));
       })
-      .catch(() => {
-        const list = fallbackDays();
-        setDays(list);
-        setSelectedDate(list[0]?.date ?? "");
-      })
+      // Календарь недоступен: не показываем выдуманные слоты, предлагаем Telegram
+      .catch(() => setUnavailable(true))
       .finally(() => setLoading(false));
   }, [open]);
 
@@ -133,8 +118,16 @@ export function ConsultationModal({
       setError("Выберите дату и время созвона.");
       return;
     }
-    if (!name.trim() || !contact.trim()) {
-      setError("Укажите имя и Telegram или телефон.");
+    if (!name.trim()) {
+      setError("Укажите имя.");
+      return;
+    }
+    if (!/^@?[A-Za-z][A-Za-z0-9_]{4,31}$/.test(telegram.trim().replace(/^(https?:\/\/)?(t|telegram)\.me\//i, ""))) {
+      setError("Укажите Telegram в формате @username.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Укажите почту — на неё придёт приглашение на встречу.");
       return;
     }
     if (!consent) {
@@ -150,14 +143,15 @@ export function ConsultationModal({
           date: selectedDate,
           slot: selectedSlot,
           name: name.trim(),
-          contact: contact.trim(),
+          telegram: telegram.trim(),
+          email: email.trim(),
           topic: topic.trim(),
           consent: true,
         }),
       });
       const d = await r.json().catch(() => ({ error: "Сервер бронирования не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось забронировать время");
-      setDone({ date: selectedDate, slot: selectedSlot });
+      setDone({ date: selectedDate, slot: selectedSlot, email: email.trim(), invite: Boolean(d.invite) });
       try {
         (window as unknown as { ym?: (...a: unknown[]) => void }).ym?.(site.metrikaId, "reachGoal", "lead");
       } catch {}
@@ -206,7 +200,7 @@ export function ConsultationModal({
                 <Clock className="size-3.5 text-brand" /> 30 минут
               </li>
               <li className="flex items-center gap-2">
-                <Video className="size-3.5 text-brand" /> Google Meet или Telegram
+                <Video className="size-3.5 text-brand" /> Google Meet, приглашение придёт на почту
               </li>
               <li className="flex items-center gap-2">
                 <Globe className="size-3.5 text-brand" /> Часовой пояс: МСК (UTC+3)
@@ -233,7 +227,10 @@ export function ConsultationModal({
                 <div>
                   <h3 className="text-lg font-semibold">Время забронировано</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Жду вас {fmtDayFull(done.date)} в {done.slot} МСК. Ссылку на встречу пришлю в Telegram.
+                    Жду вас {fmtDayFull(done.date)} в {done.slot} МСК.{" "}
+                    {done.invite
+                      ? <>Приглашение со ссылкой на Google Meet отправили на {done.email}.</>
+                      : <>Ссылку на встречу пришлю на {done.email} и в Telegram.</>}
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">
@@ -244,6 +241,12 @@ export function ConsultationModal({
                     Готово
                   </Button>
                 </div>
+              </div>
+            ) : unavailable ? (
+              <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center">
+                <p className="text-sm font-medium">Не получилось загрузить свободное время</p>
+                <p className="max-w-xs text-xs text-muted-foreground">Напишите в Telegram — подберём удобный слот вручную.</p>
+                <Button asChild size="sm"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
               </div>
             ) : loading ? (
               <div className="flex min-h-[280px] items-center justify-center">
@@ -299,29 +302,47 @@ export function ConsultationModal({
                   </div>
                 )}
 
-                <div className="grid gap-2.5 pt-1 sm:grid-cols-2">
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  aria-label="Ваше имя"
+                  placeholder="Ваше имя"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputCls}
+                />
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <input
                     type="text"
-                    placeholder="Ваше имя"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-9 rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                    name="telegram"
+                    autoComplete="off"
+                    aria-label="Telegram"
+                    placeholder="Telegram, @username"
+                    value={telegram}
+                    onChange={(e) => setTelegram(e.target.value)}
+                    className={inputCls}
                   />
                   <input
-                    type="text"
-                    placeholder="Telegram (@username) или телефон"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    className="h-9 rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    aria-label="Почта для приглашения"
+                    placeholder="Почта — пришлём приглашение"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={inputCls}
                   />
                 </div>
 
                 <input
                   type="text"
+                  aria-label="Сайт или задача"
                   placeholder="Ссылка на сайт или коротко о задаче (необязательно)"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="h-9 w-full rounded-md border bg-background px-3 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                  className={inputCls}
                 />
 
                 <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
@@ -384,6 +405,28 @@ export function ConsultationBanner() {
           Получить план и смету за 30 мин
         </Button>
       </div>
+      <ConsultationModal open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+// Кнопка, которая открывает форму записи (шапка, мобильное меню)
+export function ConsultationButton({ children, ...props }: React.ComponentProps<typeof Button>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        {...props}
+        onClick={() => {
+          setOpen(true);
+          try {
+            (window as unknown as { ym?: (...a: unknown[]) => void }).ym?.(site.metrikaId, "reachGoal", "click_booking", { page: location.pathname });
+          } catch {}
+        }}
+      >
+        {children}
+      </Button>
       <ConsultationModal open={open} onClose={() => setOpen(false)} />
     </>
   );

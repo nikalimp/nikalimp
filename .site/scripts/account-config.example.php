@@ -15,7 +15,16 @@ return array(
     'gsc' => '',       // почта Google Search Console (например, hello@nikalimp.ru)
   ),
 
-  // Приватная iCal-ссылка Google Календаря (.ics) для проверки занятых слотов в pop-up записи на консультацию
+  // Google Календарь для записи на консультацию (api/booking.php): занятость через freeBusy,
+  // событие с Google Meet и приглашение клиенту на почту. Ключи — node scripts/google-calendar-token.mjs.
+  'google' => array(
+    'client_id' => '',
+    'client_secret' => '',
+    'refresh_token' => '',
+    'calendar_id' => 'primary',
+  ),
+
+  // Запасной путь, если google не заполнен: приватная iCal-ссылка (.ics). Повторяющиеся встречи не учитывает.
   'booking_ics_url' => '',
 
   // Нейросеть для краткого вывода по аудиту (OpenAI-совместимый /chat/completions).

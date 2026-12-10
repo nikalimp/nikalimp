@@ -5,6 +5,7 @@ import { services } from "@/lib/services";
 import { Container } from "./container";
 import { Button } from "./ui/button";
 import { SiteSearch } from "./site-search";
+import { ConsultationButton } from "./booking-modal";
 import { NavLink } from "./nav-link";
 import { libraries, products, type Product } from "@/lib/products";
 
@@ -117,7 +118,7 @@ function MobileMenu() {
         {group("Бесплатные продукты", products, { href: "/products/", label: "Все продукты" })}
         {group("Библиотеки", libraries, { href: "/libraries/", label: "Все библиотеки" })}
         <div className="mt-5 flex flex-col gap-2">
-          <Button asChild size="lg"><a href={site.booking} target="_blank" rel="noopener">Обсудить проект (30 мин)</a></Button>
+          <ConsultationButton size="lg">Обсудить проект (30 мин)</ConsultationButton>
           <Button asChild size="lg" variant="outline"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
           <Button asChild size="lg" variant="secondary"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
         </div>
@@ -151,9 +152,7 @@ export function Header() {
             <User className="size-4" />
             <span className="hidden xl:inline">Кабинет</span>
           </Link>
-          <Button asChild size="sm" className="hidden md:inline-flex">
-            <a href={site.booking} target="_blank" rel="noopener">Обсудить проект</a>
-          </Button>
+          <ConsultationButton size="sm" className="hidden md:inline-flex">Обсудить проект</ConsultationButton>
           <MobileMenu />
         </div>
       </Container>
