@@ -18,8 +18,10 @@
 
 - 2026-11-30: контакт сайта — @nikitaaalimpiev (`site.telegram`, канал остаётся @nikitaalimpiev); тексты формы и офферов — по новому Tone of Voice; заявки из Telegram — плагин bb «Telegram CRM» (vault, `.bb-telegram/`).
 - 2026-12-01: услуги «ИИ-агенты и автоматизация» и «Telegram-боты и Mini Apps» (`src/lib/services.ts`), офферы `agents` и `telegram` (`src/lib/lead-offers.ts`), хаб `/services/` — шесть услуг.
+- 2026-12-10: навигация — 4 пункта в шапке, мега-меню «Инструменты», подвал-карта сайта (PR #69). Кнопка «Обсудить проект» открывает форму записи. Запись (`public/api/booking.php`): занятость через Google Calendar freeBusy, событие с Google Meet и приглашение клиенту на почту; поля формы — имя, Telegram, почта, задача.
 
 ## Долги
+- Запись на консультацию: положить ключи `google` в `/var/www/u3672757/data/account/config.php` (образец — `scripts/account-config.example.php`, токен — `node scripts/google-calendar-token.mjs`). До этого форма не видит занятость в Google Календаре и не создаёт встречи (Ник).
 - Заявки в Telegram: положить на сервер `/var/www/u3672757/data/leads/config.php` с bot_token и chat_id (до этого заявки идут на почту и в `data/leads/leads.jsonl`). В Метрике завести цели-события lead, click_telegram, click_booking (Ник).
 - FTP-секреты для запасного пути заведены Ником 23.10.2026.
 - Хлебные крошки — только со второго уровня (решение Ника 23.10.2026); исключение — /semantics/ (двойная вложенность «Продукты → Сбор семантики»), `crumbsOk` в check.local.mjs.
