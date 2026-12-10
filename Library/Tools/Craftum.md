@@ -117,4 +117,4 @@ https://craftum.com
 
 ## Аналоги
 
-[[Creatium]] · [[Dorik]] · [[Duda]] · [[Durable]] · [[Figma Sites]] · [[Flexbe]] · [[Framer]] · [[Hostinger Website Builder]] · [[Jimdo]] · [[LPgenerator]] · [[Mottor]] · [[Nethouse]] · [[Nordcraft]] · [[Notion Sites]] · [[Pinegrow]] · [[Readymag]] · [[Squarespace]] · [[Strikingly]] · [[Super.so]] · [[Tilda (инструмент)|Tilda]] · [[Typedream]] · [[uKit]] · [[Unicorn Platform]] · [[Webflow]] · [[Webstudio]] · [[Wix]] · [[Wix Studio]] · [[Битрикс24.Сайты]] · [[Платформа LP]]
+[[Creatium]] · [[Dorik]] · [[Duda]] · [[Durable]] · [[Figma Sites]] · [[Flexbe]] · [[Framer]] · [[Hostinger Website Builder]] · [[Jimdo]] · [[LPgenerator]] · [[Mottor]] · [[Nethouse]] · [[Nordcraft]] · [[Notion Sites]] · [[Pinegrow]] · [[Readymag]] · [[Squarespace]] · [[Strikingly]] · [[Super.so]] · [[Tilda (инструмент)|Tilda]] · [[Typedream]] · [[uKit]] · [[Unicorn Platform]] · [[Webflow]] · [[Webstudio]] · [[Wix]] · [[Wix Studio]] · [[Битрикс24.Сайты]] · [[Платформа LP]] · [[Smink]]
