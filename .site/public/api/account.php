@@ -10,6 +10,7 @@ require __DIR__ . '/account-lib.php';
 require __DIR__ . '/collection-orders.php';
 require __DIR__ . '/project-geo.php';
 require __DIR__ . '/clients.php';
+require __DIR__ . '/brief.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -334,6 +335,101 @@ switch ($a) {
     if ($text === '') out(400, array('error' => 'Пустое сообщение'));
     client_event($db, $c['id'], 'message', acc_clean(acc_v($in['title'], 'Сообщение от Никиты'), 200), $text, null, 'nik');
     out(200, array('ok' => true, 'client_id' => (int)$c['id']));
+
+  // --- Бриф на новый сайт ------------------------------------------------------------------------------
+  case 'brief':
+    need_post($method);
+    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Поставьте галочку согласия на обработку персональных данных'));
+    list($d, $err) = brief_clean($in);
+    if ($err) out(400, array('error' => $err));
+    if (!client_rate($db, 'brief', 3)) out(429, array('error' => 'Слишком много брифов подряд. Попробуйте через час.'));
+    clients_db($db);
+    brief_db($db);
+    $me = acc_user();
+    if ($me) {
+      // Пользователь кабинета: бриф сразу в его карточку и онбординг, активация не нужна
+      if (!$me['onboarded_at']) $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(brief_onboarding($d), date('c'), $me['id']));
+      acc_lead($me, 'brief-site', $d['current'], brief_task($d));
+      client_log($db, $me, 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d));
+      out(200, array('ok' => true, 'activated' => true, 'projects' => user_projects($db, $me)));
+    }
+    if (!preg_match('/^[A-Za-z0-9_]{5,32}$/', $d['telegram'])) out(400, array('error' => 'Укажите ник в Telegram, например @nikalimp'));
+    $c = client_from_cookie($db, true, 'brief');
+    $db->prepare('UPDATE clients SET name = COALESCE(name, ?), contact = COALESCE(contact, ?), site = COALESCE(site, ?), updated_at = ? WHERE id = ?')
+      ->execute(array($d['name'] !== '' ? $d['name'] : null, '@' . $d['telegram'], $d['current'] !== '' ? $d['current'] : null, date('c'), $c['id']));
+    client_event($db, $c['id'], 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d));
+    brief_lead($d);
+    $token = bin2hex(random_bytes(12));
+    $db->prepare('INSERT INTO briefs (token, client_id, data, tg_username, created_at) VALUES (?, ?, ?, ?, ?)')
+      ->execute(array($token, $c['id'], json_encode($d, JSON_UNESCAPED_UNICODE), $d['telegram'], time()));
+    out(200, array('ok' => true, 'activated' => false, 'link' => 'https://t.me/' . $bot . '?start=brief_' . $token));
+
+  case 'brief_activate':
+    // Зовёт воркер бота: X-Bot-Secret, тело {token, tg_id, username, name}. Ответ — одноразовая ссылка входа для человека.
+    need_post($method);
+    $secret = (string)acc_v($cfg['bot_secret'], '');
+    if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
+    clients_db($db);
+    brief_db($db);
+    $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
+    $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['tg_id'], ''));
+    $st = $db->prepare('SELECT * FROM briefs WHERE token = ? AND created_at > ?');
+    $st->execute(array($token, time() - 30 * 86400));
+    $b = $st->fetch();
+    if (!$tgId || !$b) out(404, array('error' => 'Ссылка устарела. Заполните бриф на nikalimp.ru/brief/ ещё раз или войдите в кабинет на сайте.'));
+    if ($b['user_id']) {
+      $st = $db->prepare('SELECT tg_id FROM users WHERE id = ?');
+      $st->execute(array($b['user_id']));
+      if ((string)$st->fetchColumn() !== $tgId) out(403, array('error' => 'Этот бриф уже привязан к другому аккаунту Telegram.'));
+    }
+    $d = json_decode($b['data'], true);
+    $username = acc_clean(acc_v($in['username'], ''), 64);
+    $name = acc_clean(acc_v($in['name'], ''), 80);
+    $now = date('c');
+    $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
+    $st->execute(array($tgId));
+    $u = $st->fetch();
+    if ($u) {
+      $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($username, $name, $now, $u['id']));
+      if (!$u['onboarded_at']) $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(brief_onboarding($d), $now, $u['id']));
+    } else {
+      // Согласие дано в форме брифа
+      $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, name, email, onboarding, onboarded_at, consent_at, created_at, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute(array($tgId, $username, $name, $d['name'] !== '' ? $d['name'] : null, $d['email'] !== '' ? $d['email'] : null, brief_onboarding($d), $now, $now, $now, $now));
+    }
+    $st->execute(array($tgId));
+    $u = $st->fetch();
+    // Карточка: гостевая карточка брифа становится карточкой пользователя (или сливается с уже существующей)
+    $own = client_by($db, 'user_id', $u['id']);
+    if ($own) brief_merge_cards($db, (int)$b['client_id'], (int)$own['id']);
+    else $db->prepare('UPDATE clients SET user_id = ? WHERE id = ? AND user_id IS NULL')->execute(array($u['id'], $b['client_id']));
+    $card = client_for_user($db, $u);
+    client_event($db, $card['id'], 'login', 'Кабинет активирован через Telegram');
+    $magic = bin2hex(random_bytes(16));
+    $db->prepare('UPDATE briefs SET user_id = ?, activated_at = COALESCE(activated_at, ?), magic_hash = ?, magic_expires = ? WHERE token = ?')
+      ->execute(array($u['id'], time(), hash('sha256', $magic), time() + 900, $token));
+    out(200, array('ok' => true, 'link' => 'https://nikalimp.ru/account/?magic=' . $magic));
+
+  case 'magic_login':
+    // Вход по одноразовой ссылке из бота (15 минут, один раз).
+    need_post($method);
+    brief_db($db);
+    $magic = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
+    if (strlen($magic) !== 32) out(400, array('error' => 'Ссылка входа некорректна'));
+    $st = $db->prepare('SELECT * FROM briefs WHERE magic_hash = ? AND magic_expires > ?');
+    $st->execute(array(hash('sha256', $magic), time()));
+    $b = $st->fetch();
+    if (!$b || !$b['user_id']) out(400, array('error' => 'Ссылка входа устарела. Откройте бота и нажмите «Открыть кабинет» ещё раз или войдите по коду.'));
+    $db->prepare('UPDATE briefs SET magic_hash = NULL, magic_expires = NULL WHERE token = ?')->execute(array($b['token']));
+    $st = $db->prepare('SELECT * FROM users WHERE id = ?');
+    $st->execute(array($b['user_id']));
+    $u = $st->fetch();
+    if (!$u) out(400, array('error' => 'Пользователь не найден'));
+    $sess = bin2hex(random_bytes(32));
+    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
+    $secure = !preg_match('~^http://localhost~', $origin);
+    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
+    out(200, array('user' => public_user($u), 'projects' => user_projects($db, $u)));
 
   // --- Профиль ----------------------------------------------------------------------------------------
   case 'me':

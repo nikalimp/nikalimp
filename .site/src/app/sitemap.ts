@@ -53,6 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/contract-generator/`, priority: 0.8 },
     { url: `${site.url}/semantics/`, priority: 0.8 },
     { url: `${site.url}/site-audit/`, priority: 0.8 },
+    { url: `${site.url}/brief/`, priority: 0.8 },
     { url: `${site.url}/seo-audit/`, priority: 0.8 },
     ...(getRecommendations().length ? [{ url: `${site.url}/recommendations/`, lastModified: getRecommendations().map((r) => r.updated ?? r.date).sort().at(-1), priority: 0.8 }] : []),
     ...getRecommendations().map((r) => ({ url: `${site.url}/recommendations/${r.slug}/`, lastModified: r.updated ?? r.date, priority: 0.7 })),
