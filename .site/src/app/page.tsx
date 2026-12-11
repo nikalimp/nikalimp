@@ -129,7 +129,7 @@ export default function Home() {
           </h1>
 
           <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            NikAlimp разрабатывает сайты и помогает бизнесу появляться в ответах ChatGPT и Алисы. Введите адрес сайта, чтобы бесплатно проверить, как его читают поисковики и нейросети. Аудит покажет, какие страницы доступны для поиска и что исправить в первую очередь.
+            Проверьте свой сайт на качество SEO-оптимизации и получите список приоритетных правок бесплатно
           </p>
 
           <HeroSiteForm compact buttonLabel="Получить аудит" />

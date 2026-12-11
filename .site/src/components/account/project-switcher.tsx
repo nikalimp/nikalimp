@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, Plus, Settings, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Globe, Plus, Settings, Trash2 } from "lucide-react";
 import { accPost, type AccountProject } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { ProjectFavicon } from "./project-favicon";
@@ -15,6 +15,7 @@ export function ProjectSwitcher({
   onSelect,
   onProjectsChange,
   onOpenSettings,
+  onOpenBrief,
 }: {
   projects: AccountProject[];
   activeId: number | null;
@@ -23,6 +24,7 @@ export function ProjectSwitcher({
   onSelect: (id: number) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
   onOpenSettings: () => void;
+  onOpenBrief: (trigger: HTMLButtonElement | null) => void;
 }) {
   const unlimited = limit === 0;
   const [open, setOpen] = useState(false);
@@ -31,6 +33,7 @@ export function ProjectSwitcher({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const active = projects.find((p) => p.id === activeId) ?? projects[0] ?? null;
 
@@ -73,6 +76,7 @@ export function ProjectSwitcher({
   return (
     <div ref={ref} className="relative w-full">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
         onClick={() => {
@@ -207,6 +211,21 @@ export function ProjectSwitcher({
                 Настройки проектов
               </button>
             )}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setOpen(false);
+                setAdding(false);
+                setConfirmDeleteId(null);
+                setError("");
+                onOpenBrief(triggerRef.current);
+              }}
+              className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand transition-colors hover:bg-brand-bg/60 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+              Заказать разработку сайта
+            </button>
           </div>
         </div>
       )}
