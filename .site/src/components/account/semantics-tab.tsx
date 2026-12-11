@@ -37,8 +37,8 @@ function normWords(s: string): string[] {
 }
 
 const KIND_META: Record<QueryKind, { label: string; cls: string }> = {
-  commercial: { label: "Коммерческий", cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
-  info: { label: "Вопрос / статья", cls: "border-brand/30 bg-brand-bg text-brand" },
+  commercial: { label: "Поиск услуги", cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
+  info: { label: "Вопрос", cls: "border-brand/30 bg-brand-bg text-brand" },
   other: { label: "Бренд / ниша", cls: "border-border bg-muted text-muted-foreground" },
 };
 
@@ -152,9 +152,9 @@ export function SemanticsTab({
     <div className="space-y-5">
       <form onSubmit={submitQuery} className="space-y-3 rounded-xl border bg-card p-5">
         <div>
-          <h2 className="text-sm font-semibold">Добавить запрос или тему в работу</h2>
+          <h2 className="text-sm font-semibold">Предложить тему для сайта</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Напишите, по какому запросу клиенты должны находить ваш сайт — возьмём в план новой страницы или статьи.
+            Напишите, что ищут ваши клиенты. Мы подскажем, где раскрыть эту тему на сайте.
           </p>
         </div>
 
@@ -181,7 +181,7 @@ export function SemanticsTab({
             className="h-9 rounded-md border bg-background px-2.5 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
           >
             <option value="page">Страница услуги</option>
-            <option value="article">Статья в Контент-завод</option>
+            <option value="article">Статья для блога</option>
           </select>
           <Button type="submit" size="sm" className="h-9 shrink-0" disabled={busy || !newQuery.trim()}>
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
@@ -211,7 +211,7 @@ export function SemanticsTab({
             filter === "all" && "border-brand ring-1 ring-brand/40",
           )}
         >
-          <p className="text-xs text-muted-foreground">Все запросы проекта</p>
+          <p className="text-xs text-muted-foreground">Все запросы</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{counts.all}</p>
         </button>
         <button
@@ -222,7 +222,7 @@ export function SemanticsTab({
             filter === "commercial" && "border-brand ring-1 ring-brand/40",
           )}
         >
-          <p className="text-xs text-muted-foreground">Коммерческие (под услуги)</p>
+          <p className="text-xs text-muted-foreground">Поиск услуг</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{counts.commercial}</p>
         </button>
         <button

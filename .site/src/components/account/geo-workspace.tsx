@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { accGet, type AccountProject } from "@/lib/account";
-import { GeoAuditCard } from "./geo-audit-card";
 import { OrderButton } from "./order-banner";
 
 type Totals = { valid: number; failed: number; mentions: number; recommendations: number; citations: number };
@@ -30,12 +29,7 @@ function GeoMetrics({ totals }: { totals: Totals }) {
   );
 }
 
-export function GeoWorkspace({ project }: { project: AccountProject | null }) {
-  if (!project) return <p className="text-sm text-muted-foreground">Добавьте проект, чтобы запустить GEO-аудит и смотреть результаты замеров.</p>;
-  return <GeoProject key={project.id} project={project} />;
-}
-
-function GeoProject({ project }: { project: AccountProject }) {
+export function GeoMeasurements({ project }: { project: AccountProject }) {
   const [measurements, setMeasurements] = useState<Measure[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -75,8 +69,6 @@ function GeoProject({ project }: { project: AccountProject }) {
 
   return (
     <div className="space-y-5">
-      <GeoAuditCard project={project} />
-
       {error && (
         <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-400">
           {error}
@@ -86,7 +78,7 @@ function GeoProject({ project }: { project: AccountProject }) {
       {measure ? (
         <section className={panel}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold">Результаты замеров в нейросетях</h2>
+            <h2 className="text-base font-semibold">Упоминания в ответах нейросетей</h2>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               Замер
               <select className={field} value={measure.id} onChange={(event) => setSelected(Number(event.currentTarget.value))}>
@@ -131,15 +123,15 @@ function GeoProject({ project }: { project: AccountProject }) {
             ))}
           </ul>
         </section>
-      ) : loaded ? (
+      ) : loaded && !error ? (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-5">
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold">Результаты замеров в нейросетях</h2>
+            <h2 className="text-sm font-semibold">Упоминания в ответах нейросетей</h2>
             <p className="text-xs text-muted-foreground">
-              Замеры видимости {project.host} в Алисе, ChatGPT, Perplexity и DeepSeek появятся здесь после проведения проверки.
+              В полном замере проверим, как часто нейросети упоминают ваш бизнес и дают ссылку на сайт.
             </p>
           </div>
-          <OrderButton kind="geo" label="Заказать GEO-замер" />
+          <OrderButton kind="geo" label="Заказать полный замер" />
         </section>
       ) : null}
     </div>

@@ -469,7 +469,7 @@ export function NewsTab({ items, projectId }: { items?: NewsItem[]; projectId?: 
   );
 }
 
-function BlogReviewBar({ title, site }: { title: string; site?: string }) {
+function BlogReviewBar({ title, projectId }: { title: string; projectId: number }) {
   const [state, setState] = useState<"idle" | "comment" | "busy" | "sent">("idle");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -484,7 +484,7 @@ function BlogReviewBar({ title, site }: { title: string; site?: string }) {
     setState("busy");
     setError("");
     try {
-      await accPost("blog_review", { title, action: "comment", note: trimmed, site: site || "" });
+      await accPost("blog_review", { title, action: "comment", note: trimmed, project_id: projectId });
       setState("sent");
     } catch (err) {
       setError((err as Error).message || "Не удалось отправить. Попробуйте ещё раз.");
@@ -555,12 +555,12 @@ function blogMetric(post: BlogItem, source: SeoFilter): { impressions: number; c
 
 function ContentPostCard({
   post,
-  site,
+  projectId,
   isDemo,
   source,
 }: {
   post: BlogItem;
-  site?: string;
+  projectId: number;
   isDemo?: boolean;
   source: SeoFilter;
 }) {
@@ -650,7 +650,7 @@ function ContentPostCard({
           )}
         </div>
       ) : !isDemo ? (
-        <BlogReviewBar title={post.title} site={site} />
+        <BlogReviewBar title={post.title} projectId={projectId} />
       ) : null}
     </div>
   );
@@ -965,7 +965,7 @@ export function BlogTab({
             {selectedPosts.length > 0 ? (
               <div className="grid gap-3 md:grid-cols-2">
                 {selectedPosts.map((post, i) => (
-                  <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} source={source} />
+                  <ContentPostCard key={`${post.date}-${i}`} post={post} projectId={projectId} isDemo={isDemo} source={source} />
                 ))}
               </div>
             ) : (
@@ -978,7 +978,7 @@ export function BlogTab({
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {[...activeItems].reverse().map((post, i) => (
-            <ContentPostCard key={`${post.date}-${i}`} post={post} site={site} isDemo={isDemo} source={source} />
+            <ContentPostCard key={`${post.date}-${i}`} post={post} projectId={projectId} isDemo={isDemo} source={source} />
           ))}
         </div>
       )}

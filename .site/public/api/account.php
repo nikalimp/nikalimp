@@ -74,6 +74,24 @@ function user_projects($db, $u) {
   }, $rows);
 }
 
+function project_has_passport($userId, $project) {
+  if (!$project) return false;
+  static $grants;
+  if ($grants === null) {
+    $data = @file_get_contents(ACC_DIR . '/passport-access.json');
+    $decoded = $data === false ? null : json_decode($data, true);
+    $grants = is_array($decoded) ? $decoded : array();
+  }
+  $key = (int)$userId . '-' . (int)$project['id'];
+  return ($grants[$key] ?? null) === $project['host'];
+}
+
+function need_passport_project($db, $userId, $projectId) {
+  $project = geo_project($db, $userId, $projectId);
+  if (!project_has_passport($userId, $project)) out(403, array('error' => 'Раздел доступен клиентам с паспортом проекта'));
+  return $project;
+}
+
 function public_user($u) {
   return array(
     'id' => (int)$u['id'], 'tgUsername' => $u['tg_username'], 'tgName' => $u['tg_name'],
@@ -478,10 +496,10 @@ switch ($a) {
     $services = account_services();
     if (!is_string($item) || !($isService ? isset($services[substr($item, 8)]) : isset($catalog[$item]))) out(400, array('error' => 'Заказ не найден'));
     if (!in_array($command, $isService ? array('choose', 'remove') : array('choose', 'remove', 'ready', 'unready'), true)) out(400, array('error' => 'Неизвестное действие'));
-    if (!$isService || $pid !== 0) {
-      $st = $db->prepare('SELECT id FROM projects WHERE id = ? AND user_id = ?');
-      $st->execute(array($pid, $u['id']));
-      if (!$st->fetchColumn()) out(404, array('error' => 'Проект не найден'));
+    if (!$isService && $command !== 'remove') {
+      need_passport_project($db, $u['id'], $pid);
+    } elseif (!$isService || $pid !== 0) {
+      geo_project($db, $u['id'], $pid);
     }
     collection_orders_db($db);
     collection_update($db, $u['id'], $pid, $item, $command, acc_clean(acc_v($in['note'], ''), 160), acc_v($in['selection'], ''));
@@ -515,6 +533,12 @@ switch ($a) {
       if (!is_string($token) || !preg_match('/^[a-f0-9]{24}$/D', $token)) out(400, array('error' => 'Обновите заказ и попробуйте ещё раз'));
     }
     collection_orders_db($db);
+    foreach (collection_rows($db, $u['id']) as $row) {
+      if ($row['phase'] === 'selected' && strpos($row['item'], 'service:') !== 0 && in_array($row['selection'], $selection, true)
+          && !project_has_passport($u['id'], array('id' => $row['projectId'], 'host' => $row['host']))) {
+        out(403, array('error' => 'Коллекции доступны клиентам с паспортом проекта'));
+      }
+    }
     try {
       collection_submit($db, $u, $selection);
     } catch (Throwable $e) {
@@ -548,9 +572,9 @@ switch ($a) {
     $u = need_user();
     $pid = (int)acc_v($_GET['project_id'], 0);
     $snap = null;
-    $projHost = '';
-    if ($pid > 0) {
-      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $projHost = $pr['host']; break; } }
+    $project = $pid > 0 ? geo_project($db, $u['id'], $pid) : null;
+    $hasPassport = project_has_passport($u['id'], $project);
+    if ($project) {
       $fp = ACC_DIR . '/snapshots/' . (int)$u['id'] . '-' . $pid . '.json';
       if (is_file($fp)) $snap = json_decode(file_get_contents($fp), true);
     }
@@ -558,14 +582,17 @@ switch ($a) {
       $f = ACC_DIR . '/snapshots/' . (int)$u['id'] . '.json';
       if (is_file($f)) {
         $cand = json_decode(file_get_contents($f), true);
-        if ($projHost === '' || (is_array($cand) && strtolower((string)acc_v($cand['site'], '')) === $projHost)) $snap = $cand;
+        if (is_array($cand) && (!$project || strtolower((string)acc_v($cand['site'], '')) === $project['host'])) $snap = $cand;
       }
+    }
+    if (is_array($snap) && !$hasPassport) {
+      unset($snap['collections'], $snap['news'], $snap['blog'], $snap['channels'], $snap['activity'], $snap['sitemap']);
     }
     $st = $db->prepare('SELECT step_id, done FROM roadmap WHERE user_id = ? AND project_id = ?');
     $st->execute(array($u['id'], $pid));
     $roadmap = array();
     foreach ($st->fetchAll() as $r) $roadmap[$r['step_id']] = (bool)$r['done'];
-    out(200, array('snapshot' => $snap, 'roadmap' => empty($roadmap) ? new stdClass() : $roadmap));
+    out(200, array('snapshot' => $snap, 'hasPassport' => $hasPassport, 'roadmap' => empty($roadmap) ? new stdClass() : $roadmap));
 
   case 'roadmap_toggle':
     need_post($method);
@@ -581,9 +608,10 @@ switch ($a) {
   case 'blog_review':
     need_post($method);
     $u = need_user();
+    $project = need_passport_project($db, $u['id'], (int)acc_v($in['project_id'], 0));
     $title = acc_clean(acc_v($in['title'], ''), 200);
     $note = acc_clean(acc_v($in['note'], ''), 500);
-    $site = acc_clean(acc_v($in['site'], ''), 200);
+    $site = $project['host'];
     if ($title === '') out(400, array('error' => 'Не указана статья'));
     if ($note === '') out(400, array('error' => 'Опишите, что нужно поправить в статье'));
     acc_lead($u, 'account-blog-review', $site, 'Правка к статье: «' . $title . '». Комментарий: ' . $note);
@@ -593,10 +621,11 @@ switch ($a) {
   case 'collection_idea':
     need_post($method);
     $u = need_user();
+    $project = need_passport_project($db, $u['id'], (int)acc_v($in['project_id'], 0));
     $title = acc_clean(acc_v($in['title'], ''), 180);
     $note = acc_clean(acc_v($in['note'], ''), 1200);
     $pages = acc_clean(acc_v($in['pages'], ''), 60);
-    $site = acc_clean(acc_v($in['site'], ''), 180);
+    $site = $project['host'];
     if ($title === '' && $note === '') out(400, array('error' => 'Опишите идею коллекции'));
     $summary = ($title !== '' ? 'Идея коллекции: «' . $title . '»' : 'Идея новой коллекции')
       . ($pages !== '' ? ' (прогноз: ' . $pages . ')' : '')
@@ -628,20 +657,12 @@ switch ($a) {
   case 'news_submit':
     need_post($method);
     $u = need_user();
-    $pid = (int)acc_v($in['project_id'], 0);
+    $project = need_passport_project($db, $u['id'], (int)acc_v($in['project_id'], 0));
     $title = acc_clean(acc_v($in['title'], ''), 200);
     $body = acc_clean(acc_v($in['body'], ''), 3500);
     if ($body === '') out(400, array('error' => 'Опишите содержание новости'));
-    $site = '';
-    if ($pid > 0) {
-      foreach (user_projects($db, $u) as $pr) { if ($pr['id'] === $pid) { $site = $pr['host']; break; } }
-    }
-    if ($site === '') {
-      $ob = $u['onboarding'] ? json_decode($u['onboarding'], true) : array();
-      $site = (string)acc_v($ob['site'], '');
-    }
     $text = 'Новость для публикации' . ($title !== '' ? ': «' . $title . '»' : '') . '. ' . $body;
-    acc_lead($u, 'account-news-draft', $site, $text);
+    acc_lead($u, 'account-news-draft', $project['host'], $text);
     out(200, array('ok' => true));
 
   // --- Заказ настройки — все заказы клиента за 24 часа склеиваются в одну карточку --------------------
