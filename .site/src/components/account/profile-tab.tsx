@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpToLine, Check, ExternalLink, Loader2, LogOut, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpToLine, Check, ExternalLink, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { accPost, accUploadAvatar, avatarUrl, initials, type AccountProject, type AccountUser } from "@/lib/account";
 import { ProjectFavicon } from "./project-favicon";
@@ -191,7 +191,6 @@ export function ProfileTab({
   onUpdate,
   onProjectsListChange,
   onProjectsChange,
-  onLogout,
 }: {
   user: AccountUser;
   projects: AccountProject[];
@@ -199,7 +198,6 @@ export function ProfileTab({
   onUpdate: (patch: Partial<AccountUser>) => void;
   onProjectsListChange: (list: AccountProject[]) => void;
   onProjectsChange: (list: AccountProject[], selectId?: number) => void;
-  onLogout: () => void;
 }) {
   const [name, setName] = useState(user.name ?? user.tgName ?? "");
   const [email, setEmail] = useState(user.email ?? "");
@@ -404,10 +402,6 @@ export function ProfileTab({
           <Button type="submit" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : saved ? <Check className="size-4" /> : null}
             {saved ? "Сохранено" : "Сохранить изменения"}
-          </Button>
-          <Button type="button" variant="outline" onClick={onLogout}>
-            <LogOut className="size-4" />
-            Выйти из кабинета
           </Button>
         </div>
       </form>

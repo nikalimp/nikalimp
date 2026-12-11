@@ -102,7 +102,7 @@ function buildProjectIdeas(
   });
 }
 
-function CustomCollectionForm({ site }: { site?: string }) {
+function CustomCollectionForm({ projectId }: { projectId: number }) {
   const [idea, setIdea] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
@@ -117,7 +117,7 @@ function CustomCollectionForm({ site }: { site?: string }) {
     setState("busy");
     setError("");
     try {
-      await accPost("collection_idea", { title: "", note, site: site ?? "" });
+      await accPost("collection_idea", { title: "", note, project_id: projectId });
       setState("sent");
       setIdea("");
     } catch (err) {
@@ -218,7 +218,7 @@ function CollectionIdeaGenerator({
         title: item.title,
         pages: item.pagesRange,
         note: `${item.description} Расчёт объёма: ${item.formula}.`,
-        site: project.host,
+        project_id: project.id,
       });
       setOrdered((prev) => ({ ...prev, [item.id]: "sent" }));
     } catch (err) {
@@ -675,7 +675,7 @@ export function CollectionCards({
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <CustomCollectionForm site={project.host} />
+        <CustomCollectionForm projectId={project.id} />
         <CollectionIdeaGenerator project={project} syncedTypes={syncedTypes} report={report} />
       </div>
     </div>

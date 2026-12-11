@@ -239,7 +239,7 @@ export type AuditRecord = {
   created_at: string;
 };
 
-export type AccountTab = "analytics" | "audit" | "geo" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "audit" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 

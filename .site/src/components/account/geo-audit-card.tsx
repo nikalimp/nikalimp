@@ -163,10 +163,10 @@ export function GeoAuditCard({ project }: { project: AccountProject }) {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Radar className="size-4 text-brand" />
-            <h2 className="text-base font-semibold">Технический GEO-аудит ({project.host})</h2>
+            <h2 className="text-base font-semibold">Готовность сайта к нейросетям</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Проверяет доступ AI-ботов, <code className="rounded bg-muted px-1">llms.txt</code>, разметку Schema.org и структуру ответов. Обновление доступно раз в неделю.
+            Проверим, могут ли нейросети читать страницы сайта и находить в них ответы. Проверка бесплатная, обновление доступно раз в неделю.
           </p>
           {cooldownActive && nextAllowedAt && (
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -177,7 +177,7 @@ export function GeoAuditCard({ project }: { project: AccountProject }) {
         </div>
         <Button type="button" size="sm" disabled={running || loading || cooldownActive} onClick={runGeoAudit} className="shrink-0">
           {running ? <Loader2 className="size-3.5 animate-spin" /> : active ? <RefreshCw className="size-3.5" /> : <Radar className="size-3.5" />}
-          {running ? "Проверяем…" : active ? "Обновить GEO-аудит" : "Запустить GEO-аудит"}
+          {running ? "Проверяем…" : active ? "Обновить проверку" : "Проверить готовность"}
         </Button>
       </div>
 

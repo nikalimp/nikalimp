@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Clock, Globe, Loader2, RefreshCw, Search } from "lucide-react";
+import { Check, Clock, Globe, Loader2, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GeoAuditCard } from "./geo-audit-card";
+import { GeoMeasurements } from "./geo-workspace";
 import { AuditReport } from "./audit-report";
 import { ProjectFavicon } from "./project-favicon";
 import { ProjectForm } from "./project-form";
@@ -59,7 +61,6 @@ export function AuditTab({
   project,
   requestedSite,
   onProjectAdded,
-  onOpenGeo,
   autoRun = false,
   onAutoRan,
 }: {
@@ -69,7 +70,6 @@ export function AuditTab({
   autoRun?: boolean;
   onAutoRan?: () => void;
   onProjectAdded: (projects: AccountProject[], selectId: number) => void;
-  onOpenGeo?: () => void;
 }) {
   const [running, setRunning] = useState(false);
   const [loading, setLoading] = useState(Boolean(project?.id));
@@ -222,16 +222,8 @@ export function AuditTab({
 
       {active && !running && <AuditReport record={active} onCopy={() => void copyReport()} copied={copied} />}
 
-      {onOpenGeo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-3.5 text-xs">
-          <span className="text-muted-foreground">
-            Проверка готовности сайта к нейросетям (GEO/AEO) и замеры упоминаний вынесены в отдельный раздел.
-          </span>
-          <Button type="button" variant="outline" size="sm" onClick={onOpenGeo}>
-            Перейти в GEO-аудит <ArrowRight className="size-3.5" />
-          </Button>
-        </div>
-      )}
+      <GeoAuditCard project={project} />
+      <GeoMeasurements project={project} />
     </div>
   );
 }

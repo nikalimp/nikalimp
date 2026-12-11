@@ -3,7 +3,6 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   BarChart3,
   Calendar,
   FolderKanban,
@@ -15,11 +14,11 @@ import {
   Network,
   Newspaper,
   SearchCheck,
-  Radar,
+  Lock,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Toaster } from "@/components/ui/toast";
+import { toast, Toaster } from "@/components/ui/toast";
 import { NotificationsBell } from "./notifications-bell";
 import { LoginView } from "./login-view";
 import { OnboardingView } from "./onboarding-view";
@@ -28,7 +27,6 @@ import { AuditTab } from "./audit-tab";
 import { BlogTab, NewsTab } from "./content-tabs";
 import { AccountCart } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
-import { GeoWorkspace } from "./geo-workspace";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
 import { SemanticsTab } from "./semantics-tab";
@@ -56,19 +54,20 @@ type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ clas
 const NAV: NavItem[] = [
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
   { id: "audit", label: "SEO-аудит", icon: SearchCheck },
-  { id: "geo", label: "GEO-замеры", icon: Radar },
-  { id: "semantics", label: "Семантика", icon: KeyRound },
+  { id: "semantics", label: "Поисковые запросы", icon: KeyRound },
   { id: "sitemap", label: "Карта сайта", icon: Network },
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
   { id: "blog", label: "Контент-завод", icon: Calendar },
 ];
 
+const CLIENT_TABS = new Set<AccountTab>(["collections", "news", "blog"]);
+const SIDEBAR_ACTION = "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60";
+
 const TAB_HELP: Record<AccountTab, string> = {
   analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
-  audit: "Автоматическая проверка технических и SEO-параметров сайта (скорость, индексация, мета-теги, редиректы, мобильная версия) без траты ИИ-токенов. Запускается раз в неделю.",
-  geo: "Проверка технической готовности сайта к ответам нейросетей (GEO-аудит) и результаты замеров упоминаний бренда в Алисе, ChatGPT, Perplexity и DeepSeek.",
-  semantics: "Запросы, по которым клиенты ищут ваш бизнес: коммерческие (под страницы услуг) и вопросы (под статьи Контент-завода). Можно добавить свои темы в работу.",
+  audit: "Бесплатные проверки сайта для поиска и нейросетей. Здесь же можно заказать замер упоминаний бизнеса в ответах нейросетей.",
+  semantics: "Фразы, по которым люди уже видят ваш сайт в Яндексе и Google. Здесь также можно предложить тему для новой страницы или статьи.",
   sitemap: "Все страницы сайта списком и\u00A0на\u00A0графе со\u00A0статусами index, noindex, draft и\u00A0archive. Внешняя окружность на\u00A0графе показывает показы, внутренний круг\u00A0— клики.",
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
@@ -134,6 +133,7 @@ const VALID_TABS = new Set<string>([...NAV.map((n) => n.id), "profile"]);
 function readHashTab(): AccountTab {
   if (typeof window === "undefined") return "analytics";
   const h = window.location.hash.replace(/^#/, "");
+  if (h === "geo") return "audit";
   return VALID_TABS.has(h) ? (h as AccountTab) : "analytics";
 }
 
@@ -248,6 +248,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
+  const [hasPassport, setHasPassport] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
@@ -262,13 +264,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     const requestId = ++dataRequest.current;
     setDataLoading(Boolean(projectId));
     setSnapshot(null);
+    setHasPassport(false);
+    if (!projectId) return;
     try {
-      const res = await accGet<{ snapshot: AccountSnapshotResponse | null }>(
+      const res = await accGet<{ snapshot: AccountSnapshotResponse | null; hasPassport?: boolean }>(
         "data",
-        projectId ? { project_id: projectId } : undefined,
+        { project_id: projectId },
       );
       if (dataRequest.current !== requestId) return;
       setSnapshot(normalizeAccountSnapshot(res.snapshot));
+      setHasPassport(res.hasPassport === true);
     } catch {
       if (dataRequest.current !== requestId) return;
       setSnapshot(null);
@@ -394,16 +399,15 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   }
 
   async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await accPost("logout");
+      window.location.replace("/");
     } catch {
-      // ignore
+      setLoggingOut(false);
+      toast({ title: "Не удалось выйти", description: "Попробуйте ещё раз.", tone: "error" });
     }
-    dataRequest.current++;
-    setUser(null);
-    setProjects([]);
-    setActiveProjectId(null);
-    setSnapshot(null);
   }
 
   if (loading) {
@@ -466,7 +470,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
   const siteToAdd = siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
-  const pageTitle = tab === "profile" ? "Профиль" : (NAV.find((n) => n.id === tab)?.label ?? "Аналитика");
+  const visibleTab = CLIENT_TABS.has(tab) && !hasPassport ? "audit" : tab;
+  const pageTitle = visibleTab === "profile" ? "Профиль" : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
   const img = avatarUrl(user);
 
   const sidebarContent = (
@@ -492,39 +497,36 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Разделы кабинета">
-        {NAV.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={tab === item.id ? "page" : undefined}
-            onClick={() => selectTab(item.id)}
-            className={cn(
-              "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
-              tab === item.id
-                ? "bg-accent font-medium text-foreground"
-                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-            )}
-          >
-            <item.icon className={cn("size-4 shrink-0", tab === item.id ? "text-brand" : "text-muted-foreground")} />
-            {item.label}
-          </button>
-        ))}
+        {NAV.map((item) => {
+          const locked = CLIENT_TABS.has(item.id) && !hasPassport;
+          const selected = visibleTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              disabled={locked}
+              aria-current={selected ? "page" : undefined}
+              aria-label={locked ? `${item.label} · доступно клиентам` : undefined}
+              title={locked ? "Доступно для проектов на сопровождении" : undefined}
+              onClick={() => selectTab(item.id)}
+              className={cn(
+                "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground enabled:hover:bg-accent/60 enabled:hover:text-foreground",
+                locked && "cursor-not-allowed",
+              )}
+            >
+              <item.icon className={cn("size-4 shrink-0", selected ? "text-brand" : "text-muted-foreground")} />
+              {item.label}
+              {locked && <Lock aria-hidden="true" className="ml-auto size-3.5 shrink-0" />}
+            </button>
+          );
+        })}
       </nav>
 
-      <div className="border-t p-3 space-y-1">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Вернуться на сайт
-        </Link>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <LogOut className="size-3.5" />
+      <div className="flex items-center gap-1 border-t p-3">
+        <ThemeToggle className={SIDEBAR_ACTION} showLabel />
+        <button type="button" onClick={handleLogout} disabled={loggingOut} className={SIDEBAR_ACTION}>
+          {loggingOut ? <Loader2 className="size-3.5 animate-spin" /> : <LogOut className="size-3.5" />}
           Выйти
         </button>
       </div>
@@ -555,19 +557,18 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               <Menu className="size-4" />
             </button>
             <h1 className="truncate text-base font-semibold">{pageTitle}</h1>
-            <HeaderHelpTooltip title={pageTitle} text={TAB_HELP[tab]} />
+            <HeaderHelpTooltip title={pageTitle} text={TAB_HELP[visibleTab]} />
           </div>
 
           <div className="flex items-center gap-2">
             <NotificationsBell key={user.id} />
-            <ThemeToggle />
             <button
               type="button"
               onClick={() => selectTab("profile")}
               aria-label="Профиль"
               className={cn(
                 "flex items-center gap-2 rounded-full border p-1 text-xs font-medium transition-colors hover:bg-accent sm:pr-2.5",
-                tab === "profile" ? "border-brand bg-brand-bg/50" : "bg-card",
+                visibleTab === "profile" ? "border-brand bg-brand-bg/50" : "bg-card",
               )}
             >
               {img ? (
@@ -584,7 +585,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
         <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12">
           <div className="mx-auto max-w-5xl">
-            {tab === "analytics" && (
+            {visibleTab === "analytics" && (
               <AnalyticsTab
                 key={activeProject?.id ?? 0}
                 report={snapshot?.analytics}
@@ -594,20 +595,18 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 projectId={activeProject?.id ?? 0}
               />
             )}
-            {tab === "audit" && (
+            {visibleTab === "audit" && (
               <AuditTab
                 key={activeProject?.id ?? 0}
                 project={activeProject}
                 requestedSite={siteToAdd}
                 onProjectAdded={handleProjectsChange}
-                onOpenGeo={() => selectTab("geo")}
                 autoRun={Boolean(autoHost) && activeProject?.host === autoHost}
                 onAutoRan={() => setAutoHost("")}
               />
             )}
-            {tab === "geo" && <GeoWorkspace project={activeProject} />}
-            {tab === "semantics" && <SemanticsTab project={activeProject} report={snapshot?.analytics} blog={snapshot?.blog} />}
-            {tab === "sitemap" && (
+            {visibleTab === "semantics" && <SemanticsTab key={activeProject?.id ?? 0} project={activeProject} report={snapshot?.analytics} blog={snapshot?.blog} />}
+            {visibleTab === "sitemap" && (
               <SitemapTab
                 key={activeProject?.id ?? 0}
                 project={activeProject}
@@ -617,15 +616,16 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 news={snapshot?.news}
               />
             )}
-            {tab === "collections" && (
+            {visibleTab === "collections" && (
               <CollectionCards
+                key={activeProject?.id ?? 0}
                 project={activeProject}
                 syncedCollections={snapshot?.collections}
                 report={snapshot?.analytics}
               />
             )}
-            {tab === "news" && <NewsTab items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
-            {tab === "blog" && (
+            {visibleTab === "news" && <NewsTab key={activeProject?.id ?? 0} items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
+            {visibleTab === "blog" && (
               <BlogTab
                 key={activeProject?.id ?? 0}
                 items={snapshot?.blog}
@@ -635,7 +635,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 projectId={activeProject?.id ?? 0}
               />
             )}
-            {tab === "profile" && (
+            {visibleTab === "profile" && (
               <ProfileTab
                 user={user}
                 projects={projects}
@@ -643,7 +643,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 onUpdate={(patch) => setUser((prev) => (prev ? { ...prev, ...patch } : prev))}
                 onProjectsListChange={setProjects}
                 onProjectsChange={handleProjectsChange}
-                onLogout={handleLogout}
               />
             )}
           </div>
