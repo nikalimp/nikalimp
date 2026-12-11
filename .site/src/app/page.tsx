@@ -20,7 +20,7 @@ import { cases, casesCount } from "@/lib/cases";
 import { offers, support } from "@/lib/offers";
 import { officeFloors } from "@/lib/office";
 import { processFaq } from "@/lib/process";
-import { faqSchema, graph } from "@/lib/schema";
+import { faqSchema, graph, personId } from "@/lib/schema";
 import { CaseStack } from "@/components/case-stack";
 import { ProjectList } from "@/components/project-list";
 import { ShowAll } from "@/components/show-all";
@@ -33,6 +33,7 @@ import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
+import { site } from "@/lib/site";
 
 const featureIcons = {
   design: Palette,
@@ -54,6 +55,8 @@ const faq = [
   { q: "Какие нейросети важны в России?", a: "В первую очередь Алиса AI и нейропоиск Яндекса — они опираются на индекс Яндекса. Дальше GigaChat и DeepSeek, а для B2B и IT-аудитории — ChatGPT, Perplexity, Gemini и Claude." },
   { q: "Сколько ждать результат в нейросетях?", a: "Первые сигналы обычно появляются через 1⁠–⁠3 месяца, устойчивое присутствие в ответах — через 3⁠–⁠6 месяцев. Результат измеряем каждый месяц по пулу запросов." },
 ];
+
+const homeFaq = [...faq, ...processFaq];
 
 const eyebrowTips = [
   { label: "SEO", href: "/glossary/seo/", tip: "Search Engine Optimization: позиции сайта в выдаче Яндекса и Google" },
@@ -84,7 +87,13 @@ const agentCount = officeFloors.reduce((count, floor) => count + floor.employees
 export default function Home() {
   return (
     <>
-      <JsonLd data={graph(faqSchema([...faq, ...processFaq]))} />
+      <JsonLd data={graph({
+        "@type": "WebPage",
+        "@id": `${site.url}/#homepage`,
+        url: `${site.url}/`,
+        name: site.title,
+        author: { "@id": personId },
+      }, faqSchema(homeFaq))} />
 
       {/* 1. Hero: SEO GEO AEO, центральное выравнивание, поле ввода сайта, визуализация ЛК и логотипы */}
       <Section className="hero pt-16 sm:pt-24">
@@ -120,7 +129,7 @@ export default function Home() {
           </h1>
 
           <p style={{ animationDelay: "260ms" }} className="hero-in mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Проверьте свой сайт на качество SEO-оптимизации и получите список приоритетных правок бесплатно
+            NikAlimp разрабатывает сайты и помогает бизнесу появляться в ответах ChatGPT и Алисы. Введите адрес сайта, чтобы бесплатно проверить, как его читают поисковики и нейросети. Аудит покажет, какие страницы доступны для поиска и что исправить в первую очередь.
           </p>
 
           <HeroSiteForm compact buttonLabel="Получить аудит" />
@@ -349,6 +358,26 @@ export default function Home() {
               </Link>
             </Button>
           </div>
+        </Container>
+      </Section>
+
+      <Section id="faq" className="border-t">
+        <Container className="max-w-3xl">
+          <h2 className="text-3xl font-semibold tracking-tight">Вопросы о сайтах и продвижении</h2>
+          <div className="mt-5 divide-y border-y">
+            {homeFaq.map(({ q, a }) => (
+              <details key={q} className="py-3">
+                <summary className="cursor-pointer">
+                  <h3 className="inline font-medium">{q}</h3>
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Автор страницы{" "}<Link href="/about/" className="underline underline-offset-4">{site.person}</Link>,
+            специалист по разработке сайтов и продвижению в нейросетях.
+          </p>
         </Container>
       </Section>
 

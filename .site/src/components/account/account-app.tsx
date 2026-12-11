@@ -242,7 +242,6 @@ export function AccountApp({ categories, contentPlan = [] }: { categories: Recor
 function AccountAppInner({ categories, contentPlan }: { categories: Record<string, string>; contentPlan: BlogItem[] }) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AccountUser | null>(null);
-  const [bot, setBot] = useState("nikalimpbot");
   const [access, setAccess] = useState<AccessInfo>({});
   const [projects, setProjects] = useState<AccountProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
@@ -300,9 +299,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     const onHash = () => setTab(readHashTab());
     window.addEventListener("hashchange", onHash);
 
-    accGet<{ user: AccountUser | null; bot?: string; access?: AccessInfo; projects?: AccountProject[] }>("me")
+    accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[] }>("me")
       .then(async (res) => {
-        if (res.bot) setBot(res.bot);
         if (res.access) setAccess(res.access);
         if (res.user) {
           setUser(res.user);
@@ -421,7 +419,6 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   if (!user) {
     return (
       <LoginView
-        bot={bot}
         requestedSite={requestedSite}
         onLogin={(u) => {
           setUser(u);

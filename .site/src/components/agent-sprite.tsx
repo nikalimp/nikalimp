@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { OfficeEmployee } from "@/lib/office";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +69,7 @@ function applyHair(rows: string[], style: OfficeEmployee["hairStyle"]) {
 }
 
 function PixelRows({ rows, y0, pal }: { rows: string[]; y0: number; pal: Record<string, string> }) {
-  const rects: ReactNode[] = [];
+  const paths = new Map<string, string[]>();
   rows.forEach((row, ri) => {
     let c = 0;
     while (c < row.length) {
@@ -78,11 +77,14 @@ function PixelRows({ rows, y0, pal }: { rows: string[]; y0: number; pal: Record<
       if (ch === ".") { c++; continue; }
       let end = c + 1;
       while (end < row.length && row[end] === ch) end++;
-      rects.push(<rect key={`${ri}-${c}`} x={c} y={y0 + ri} width={end - c} height={1} fill={pal[ch]} />);
+      const segments = paths.get(ch) ?? [];
+      const width = end - c;
+      segments.push(`M${c} ${y0 + ri}h${width}v1h-${width}z`);
+      paths.set(ch, segments);
       c = end;
     }
   });
-  return <>{rects}</>;
+  return Array.from(paths, ([color, segments]) => <path key={color} d={segments.join("")} fill={pal[color]} />);
 }
 
 /** Статичный или анимированный пиксельный спрайт агента (используется на /agents/ и внутри здания). */
