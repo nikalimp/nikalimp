@@ -3,6 +3,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   BarChart3,
   Calendar,
   FolderKanban,
@@ -17,7 +18,10 @@ import {
   Lock,
   X,
 } from "lucide-react";
+import { Dialog } from "radix-ui";
+import { BriefWizard } from "@/components/brief-wizard";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "@/components/ui/toast";
 import { NotificationsBell } from "./notifications-bell";
 import { LoginView } from "./login-view";
@@ -235,6 +239,7 @@ export function AccountApp({ categories, contentPlan = [] }: { categories: Recor
   return (
     <AccountErrorBoundary>
       <AccountAppInner categories={categories} contentPlan={contentPlan} />
+      <Toaster />
     </AccountErrorBoundary>
   );
 }
@@ -251,6 +256,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
   // Сайт, который пришёл с главной: его аудит запускается сам один раз
   const [autoHost, setAutoHost] = useState("");
@@ -258,6 +264,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [skipFailed, setSkipFailed] = useState(false);
 
   const dataRequest = useRef(0);
+  const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
+  const briefReturnFocus = useRef<HTMLButtonElement | null>(null);
 
   async function loadProjectData(projectId: number | null) {
     const requestId = ++dataRequest.current;
@@ -290,7 +298,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileNav]);
 
-  // Тост после входа по ссылке из бота: показываем, когда <Toaster/> уже на странице
+  // Показываем результат входа по ссылке из бота после загрузки кабинета.
   const bootToast = useRef<Parameters<typeof toast>[0] | null>(null);
   useEffect(() => {
     if (loading || !bootToast.current) return;
@@ -418,6 +426,12 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     loadProjectData(nextId);
   }
 
+  function openBrief(trigger: HTMLButtonElement | null) {
+    briefReturnFocus.current = mobileNav ? mobileMenuTrigger.current : trigger;
+    setMobileNav(false);
+    setBriefOpen(true);
+  }
+
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -504,6 +518,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           onSelect={handleSelectProject}
           onProjectsChange={handleProjectsChange}
           onOpenSettings={() => selectTab("profile")}
+          onOpenBrief={openBrief}
         />
         <button
           type="button"
@@ -568,6 +583,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
+              ref={mobileMenuTrigger}
               type="button"
               onClick={() => setMobileNav(true)}
               className="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent md:hidden"
@@ -605,14 +621,27 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12">
           <div className="mx-auto max-w-5xl">
             {visibleTab === "analytics" && (
-              <AnalyticsTab
-                key={activeProject?.id ?? 0}
-                report={snapshot?.analytics}
-                loading={dataLoading}
-                access={access}
-                site={activeProject?.host}
-                projectId={activeProject?.id ?? 0}
-              />
+              <>
+                <AnalyticsTab
+                  key={activeProject?.id ?? 0}
+                  report={snapshot?.analytics}
+                  loading={dataLoading}
+                  access={access}
+                  site={activeProject?.host}
+                  projectId={activeProject?.id ?? 0}
+                />
+                <section className="mt-8 flex flex-col items-start gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div>
+                    <h2 className="text-lg font-semibold">План и смета для нового сайта</h2>
+                    <p className="mt-1 max-w-lg text-sm text-muted-foreground">
+                      Расскажите о задаче в коротком брифе. Я предложу структуру сайта и пришлю смету в Telegram.
+                    </p>
+                  </div>
+                  <Button type="button" aria-haspopup="dialog" onClick={(event) => openBrief(event.currentTarget)}>
+                    Получить план и смету <ArrowRight aria-hidden="true" />
+                  </Button>
+                </section>
+              </>
             )}
             {visibleTab === "audit" && (
               <AuditTab
@@ -668,7 +697,36 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         </div>
       </div>
       </AccountCart>
-      <Toaster />
+      <Dialog.Root open={briefOpen} onOpenChange={setBriefOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/50" />
+          <Dialog.Content
+            className="fixed left-1/2 top-1/2 z-[61] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-4 text-foreground shadow-xl sm:p-6"
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              briefReturnFocus.current?.focus();
+            }}
+          >
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <Dialog.Title className="text-lg font-semibold">Заказать разработку сайта</Dialog.Title>
+              <Dialog.Close asChild>
+                <Button type="button" variant="ghost" size="icon" aria-label="Закрыть бриф">
+                  <X aria-hidden="true" />
+                </Button>
+              </Dialog.Close>
+            </div>
+            <BriefWizard
+              user={user}
+              onDone={() => {
+                setBriefOpen(false);
+                toast({ title: "Бриф отправлен", description: "План и смету пришлю в Telegram." });
+              }}
+              className="border-0 p-0 shadow-none sm:p-0"
+            />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

@@ -57,6 +57,7 @@ export function BriefWizard({ user, onDone, className }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
+  const [activated, setActivated] = useState(false);
   const submitRef = useRef<HTMLButtonElement>(null);
   const total = 4;
 
@@ -72,6 +73,11 @@ export function BriefWizard({ user, onDone, className }: Props) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    if (step < total) {
+      next();
+      return;
+    }
     setError("");
     const tg = telegram.trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
     if (!user && !/^[A-Za-z0-9_]{5,32}$/.test(tg)) return setError("Укажите ник в Telegram, например @nikalimp. Через него откроем кабинет.");
@@ -83,9 +89,10 @@ export function BriefWizard({ user, onDone, className }: Props) {
       fireConfetti(originOf(submitRef.current));
       if (onDone) {
         const extra = [other.trim(), term && `Сроки: ${term}.`, budget && `Бюджет: ${budget}.`].filter(Boolean).join(" ");
-        setTimeout(() => onDone({ goal: "site", sphere: sphere.trim(), type, features, other: extra, site: "" }, res.projects), 700);
+        onDone({ goal: "site", sphere: sphere.trim(), type, features, other: extra, site: "" }, res.projects);
         return;
       }
+      setActivated(res.activated);
       setLink(res.link || "");
       setStep(total + 1);
     } catch (err) {
@@ -101,24 +108,32 @@ export function BriefWizard({ user, onDone, className }: Props) {
         <span className="pop-check mx-auto flex size-14 items-center justify-center rounded-full bg-brand-bg text-brand">
           <PartyPopper className="size-7" />
         </span>
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight">Бриф у нас!</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Остался один шаг: откройте бота и нажмите «Запустить». Бот создаст личный кабинет. В нём появятся план сайта, смета и сообщения от меня.
-        </p>
-        {link && (
-          <Button asChild size="lg" className="mt-6 w-full sm:w-auto">
+        <div role="status">
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight">Бриф отправлен</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+            {activated
+              ? "Пришлю план и смету в Telegram в течение рабочего дня."
+              : "Откройте бота и нажмите «Запустить». Бот создаст кабинет, где появятся план сайта, смета и мои сообщения."}
+          </p>
+        </div>
+        <Button asChild size="lg" className="mt-6 w-full whitespace-normal sm:w-auto">
+          {activated ? (
+            <Link href="/account/">Открыть кабинет</Link>
+          ) : (
             <a href={link} target="_blank" rel="noopener">
               <Send /> Активировать кабинет в Telegram
             </a>
-          </Button>
+          )}
+        </Button>
+        {!activated && (
+          <p className="mt-4 text-xs text-muted-foreground">
+            Отвечу в Telegram в течение рабочего дня. Можно сразу{" "}
+            <Link href="/account/" className="underline underline-offset-2 hover:text-foreground">
+              войти в кабинет по коду
+            </Link>
+            .
+          </p>
         )}
-        <p className="mt-4 text-xs text-muted-foreground">
-          Отвечу в Telegram в течение рабочего дня. Можно сразу{" "}
-          <Link href="/account/" className="underline underline-offset-2 hover:text-foreground">
-            войти в кабинет по коду
-          </Link>
-          .
-        </p>
       </div>
     );
   }
@@ -277,7 +292,7 @@ export function BriefWizard({ user, onDone, className }: Props) {
 
       <div className="mt-6 flex items-center gap-2">
         {step > 1 && (
-          <Button type="button" variant="ghost" onClick={() => { setError(""); setStep((s) => s - 1); }}>
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => { setError(""); setStep((s) => s - 1); }}>
             <ArrowLeft /> Назад
           </Button>
         )}
