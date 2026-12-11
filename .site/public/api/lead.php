@@ -112,5 +112,23 @@ $text = "Заявка с nikalimp.ru\n"
 $subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта: ' . $lead['name']) . '?=';
 $mailed = @mail($MAIL_TO, $subject, $text, "From: nikalimp.ru <noreply@nikalimp.ru>\r\nContent-Type: text/plain; charset=utf-8\r\n");
 
+// Карточка клиента (clients.php): пользователь кабинета или посетитель с cookie. Ошибка карточки заявку не ломает.
+if ($saved || $mailed) {
+  try {
+    require_once __DIR__ . '/account-lib.php';
+    require_once __DIR__ . '/clients.php';
+    $cdb = acc_db();
+    $me = acc_user();
+    $card = $me ? client_for_user($cdb, $me) : client_from_cookie($cdb, true, 'lead');
+    if (!$me) {
+      $cdb->prepare('UPDATE clients SET name = COALESCE(name, ?), contact = COALESCE(contact, ?), site = COALESCE(site, ?) WHERE id = ?')
+        ->execute(array($lead['name'], $lead['contact'], $lead['site'] !== '' ? $lead['site'] : null, $card['id']));
+    }
+    client_event($cdb, $card['id'], 'lead', 'Заявка с сайта: ' . $lead['offer'], $lead['task'], array('page' => $lead['page'], 'site' => $lead['site']));
+  } catch (Throwable $e) {
+    // карточка вторична
+  }
+}
+
 if (!$saved && !$mailed) finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
 finish(200, array('ok' => true), $isJson);
