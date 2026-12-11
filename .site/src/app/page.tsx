@@ -213,9 +213,9 @@ export default function Home() {
               </p>
             </div>
             <Button asChild size="lg" className="h-auto min-h-11 shrink-0 whitespace-normal py-2.5">
-              <a href="#lead">
+              <Link href="/brief/">
                 Получить план сайта и смету <ArrowRight />
-              </a>
+              </Link>
             </Button>
           </div>
 

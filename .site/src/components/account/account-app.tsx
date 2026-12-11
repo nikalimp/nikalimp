@@ -290,6 +290,14 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileNav]);
 
+  // Тост после входа по ссылке из бота: показываем, когда <Toaster/> уже на странице
+  const bootToast = useRef<Parameters<typeof toast>[0] | null>(null);
+  useEffect(() => {
+    if (loading || !bootToast.current) return;
+    toast(bootToast.current);
+    bootToast.current = null;
+  }, [loading]);
+
   useEffect(() => {
     const site = new URLSearchParams(window.location.search).get("site")?.trim() ?? "";
     setRequestedSite(site);
@@ -299,7 +307,21 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     const onHash = () => setTab(readHashTab());
     window.addEventListener("hashchange", onHash);
 
-    accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[] }>("me")
+    // Вход по одноразовой ссылке из бота после брифа: ?magic=<token>. Токен сразу убираем из адресной строки.
+    const magic = new URLSearchParams(window.location.search).get("magic") ?? "";
+    if (magic) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("magic");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+    const boot: Promise<unknown> = magic
+      ? accPost("magic_login", { token: magic })
+          .then(() => { bootToast.current = { title: "Кабинет активирован", description: "План и смету пришлю сюда и в Telegram." }; })
+          .catch((err: Error) => { bootToast.current = { title: "Ссылка не сработала", description: err.message, tone: "error" }; })
+      : Promise.resolve();
+
+    boot
+      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[] }>("me"))
       .then(async (res) => {
         if (res.access) setAccess(res.access);
         if (res.user) {

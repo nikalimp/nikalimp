@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Globe, LayoutGrid, Loader2, SearchCheck, 
 import { Button } from "@/components/ui/button";
 import { accPost, type AccountProject, type AccountUser, type OnboardingData } from "@/lib/account";
 import { cn } from "@/lib/utils";
+import { BriefWizard } from "@/components/brief-wizard";
 
 const AUDIT_TARGETS = [
   "Лидген и заявки с сайта",
@@ -128,7 +129,18 @@ export function OnboardingView({
           />
         </div>
 
-        {step === 1 ? (
+        {step === 2 && goal === "site" ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" /> Назад к выбору
+            </button>
+            <BriefWizard user={user} onDone={onDone} className="border-0 p-0 shadow-none sm:p-0" />
+          </div>
+        ) : step === 1 ? (
           <div className="space-y-6">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Добро пожаловать!</h1>
