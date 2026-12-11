@@ -21,7 +21,6 @@ function fmtTimer(s: number) {
 
 export function LoginView({ requestedSite, onLogin }: { requestedSite: string; onLogin: (user: AccountUser) => void }) {
   const [consent, setConsent] = useState(false);
-  const [shake, setShake] = useState(false);
   const [token, setToken] = useState("");
   const [link, setLink] = useState("");
   const [opened, setOpened] = useState(false);
@@ -79,18 +78,7 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
     }
   }
 
-  function needConsent() {
-    setShake(false);
-    requestAnimationFrame(() => setShake(true));
-    setError("Сначала поставьте галочку согласия — без неё вход невозможен.");
-  }
-
   function onOpenClick(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (!consent) {
-      e.preventDefault();
-      needConsent();
-      return;
-    }
     if (!link) {
       e.preventDefault();
       return;
@@ -110,8 +98,7 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (verifyBusy || !token) return;
-    if (!consent) return needConsent();
+    if (verifyBusy || !token || !consent) return;
     const digits = code.replace(/\D/g, "");
     if (!opened) return setError("Сначала откройте бота в Telegram — он пришлёт код.");
     if (digits.length !== 6) return setError("Введите 6 цифр из сообщения бота.");
@@ -141,35 +128,12 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
       </div>
 
       <form onSubmit={submit} className="space-y-5">
-        <div className="space-y-3">
-          <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
-            <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
-              {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
-              Войти через Telegram
-            </a>
-          </Button>
-          <label className={cn("flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed", shake && "shake-x")} onAnimationEnd={() => setShake(false)}>
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (error) setError("");
-              }}
-              className="mt-1 size-4 shrink-0 rounded border-border accent-brand"
-            />
-            <span className="text-muted-foreground">
-              Соглашаюсь с{" "}
-              <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                политикой конфиденциальности
-              </Link>{" "}
-              и даю{" "}
-              <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                согласие на обработку персональных данных
-              </Link>
-            </span>
-          </label>
-        </div>
+        <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
+          <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
+            {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
+            Войти через Telegram
+          </a>
+        </Button>
 
         <div>
           <label htmlFor="acc-code" className="mb-2 block text-sm font-medium">
@@ -214,10 +178,34 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
           </p>
         )}
 
-        <Button type="submit" size="lg" className="w-full" disabled={verifyBusy || !token}>
-          {verifyBusy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
-          Авторизоваться
-        </Button>
+        <div className="space-y-3">
+          <Button type="submit" size="lg" className="w-full" disabled={verifyBusy || !token || !consent}>
+            {verifyBusy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
+            Авторизоваться
+          </Button>
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              checked={consent}
+              required
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (error) setError("");
+              }}
+              className="mt-1 size-4 shrink-0 rounded border-border accent-brand"
+            />
+            <span className="text-muted-foreground">
+              Соглашаюсь с{" "}
+              <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+                политикой конфиденциальности
+              </Link>{" "}
+              и даю{" "}
+              <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
+                согласие на обработку персональных данных
+              </Link>
+            </span>
+          </label>
+        </div>
       </form>
     </div>
   );
