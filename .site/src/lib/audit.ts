@@ -150,7 +150,7 @@ export function audit(f: Facts, mode: Mode): Group[] {
   const botBad = botNames.filter((b) => !(bots[b] >= 200 && bots[b] < 400));
   const name = (b: string) => ({ GPTBot: "ChatGPT", ClaudeBot: "Claude", PerplexityBot: "Perplexity", YandexBot: "Алиса AI и Яндекс" } as Record<string, string>)[b] ?? b;
   const questions = h.headings.filter(([l, t]) => l >= 2 && /\?\s*$/.test(t)).length;
-  const entity = types.some((t) => /^(Organization|LocalBusiness|Corporation|ProfessionalService|Person|Store|Restaurant|MedicalBusiness|EducationalOrganization)$/.test(t) || /Business$/.test(t));
+  const entity = types.some((t) => /^(Organization|LocalBusiness|Corporation|ProfessionalService|Person|Store|OnlineStore|Restaurant|MedicalBusiness|EducationalOrganization)$/.test(t) || /Business$/.test(t));
   const lead = h.leadWords ?? 0;
   const geoAccess: Group = { title: "Доступ для нейросетей", checks: [
     c("bots-server", "Сервер пускает ботов нейросетей", !botNames.length ? "info" : botBad.length === 0 ? "pass" : botBad.length < botNames.length ? "warn" : "fail", "Хостинг или защита от DDoS иногда отвечают ботам нейросетей ошибкой 403 — тогда сайт для них не существует, что бы ни было в robots.txt.", "Попросите хостинг или разработчика разрешить ботов в настройках защиты (Cloudflare, DDoS-Guard, файрвол хостинга).", botNames.length ? botNames.map((b) => `${name(b)}: ${bots[b] || "нет ответа"}`).join(", ") : "повторите проверку через полчаса", 3),

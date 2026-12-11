@@ -15,7 +15,15 @@ export const metadata: Metadata = {
   title: { default: site.title, template: `%s — ${site.name}` },
   description: metaDesc(site.description),
   alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "ru_RU", siteName: site.name, title: site.title, description: metaDesc(site.description), url: site.url },
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: site.name,
+    title: site.title,
+    description: metaDesc(site.description),
+    url: site.url,
+    images: [{ url: "/blog/how-to-get-into-chatgpt-answers/cover.jpg", width: 2400, height: 1260, alt: "Продвижение сайта в ответах нейросетей" }],
+  },
   robots: { index: true, follow: true },
 };
 
