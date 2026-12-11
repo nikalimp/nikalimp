@@ -128,10 +128,10 @@ export function GeoMeasurements({ project }: { project: AccountProject }) {
           <div className="space-y-1">
             <h2 className="text-sm font-semibold">Упоминания в ответах нейросетей</h2>
             <p className="text-xs text-muted-foreground">
-              Проверим, как часто Алиса, ChatGPT, Perplexity и DeepSeek упоминают ваш бизнес и дают ссылку на сайт. Замер платный.
+              В полном замере проверим, как часто нейросети упоминают ваш бизнес и дают ссылку на сайт.
             </p>
           </div>
-          <OrderButton kind="geo" label="Заказать замер" />
+          <OrderButton kind="geo" label="Заказать полный замер" />
         </section>
       ) : null}
     </div>
