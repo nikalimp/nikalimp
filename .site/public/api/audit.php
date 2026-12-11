@@ -207,6 +207,8 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     if ($n->getAttribute('loading') === 'lazy') $h['imagesLazy']++;
     if (!$n->hasAttribute('width') || !$n->hasAttribute('height')) $h['imagesNoSize']++;
   }
+  $namedLinks = array();
+  $unnamedLinks = array();
   foreach ($xp->query('//a[@href]') as $n) {
     $href = trim($n->getAttribute('href'));
     if ($href === '' || $href[0] === '#' || preg_match('~^(mailto|tel|javascript):~i', $href)) continue;
@@ -215,7 +217,17 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     $ext = isset($u['host']) && strtolower(preg_replace('/^www\./', '', $u['host'])) !== strtolower(preg_replace('/^www\./', '', $fp_['host']));
     if ($ext) $h['external']++; else $h['internal']++;
     if (stripos($n->getAttribute('rel'), 'nofollow') !== false) $h['nofollow']++;
-    if (trim($n->textContent) === '' && !$xp->query('.//img[@alt!=""]|.//*[@aria-label]', $n)->length && !$n->getAttribute('aria-label')) $h['emptyLinks']++;
+    $hasName = trim($n->textContent) !== '' || $xp->query('.//img[@alt!=""]|.//*[@aria-label]', $n)->length || trim($n->getAttribute('aria-label')) !== '';
+    $hidden = $n->getAttribute('aria-hidden') === 'true';
+    if ($hasName && !$hidden) {
+      $namedLinks[$href] = true;
+    } else {
+      $unnamedLinks[] = array($href, $hidden && $n->getAttribute('tabindex') === '-1');
+    }
+  }
+  // Декоративная ссылка на обложке дублирует видимую ссылку с названием кейса.
+  foreach ($unnamedLinks as $link) {
+    if (!$link[1] || !isset($namedLinks[$link[0]])) $h['emptyLinks']++;
   }
   $h['scripts'] = $xp->query('//script')->length;
   $h['scriptsExternal'] = $xp->query('//script[@src]')->length;
