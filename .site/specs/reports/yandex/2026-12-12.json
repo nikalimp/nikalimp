@@ -1,0 +1,7616 @@
+{
+ "host": "nikalimp.ru",
+ "generated": "2026-12-12T19:25:06.612Z",
+ "period": [
+  "2026-11-14",
+  "2026-12-11"
+ ],
+ "webmaster": {
+  "host": "https://nikalimp.ru/",
+  "sitemapAdded": {
+   "url": "https://nikalimp.ru/sitemap.xml",
+   "status": 504,
+   "body": ""
+  },
+  "verified": true,
+  "candidates": [
+   "https://nikalimp.ru/ verified=true"
+  ],
+  "summary": {
+   "sqi": 0,
+   "excluded_pages_count": 1,
+   "searchable_pages_count": 1534,
+   "site_problems": {
+    "POSSIBLE_PROBLEM": 2
+   }
+  },
+  "queries": {
+   "count": 0,
+   "queries": [],
+   "date_from": "2026-11-14",
+   "date_to": "2026-12-10"
+  },
+  "history": {
+   "indicators": {
+    "TOTAL_SHOWS": [
+     {
+      "date": "2026-11-14T00:00:00.000+03:00",
+      "value": 15
+     },
+     {
+      "date": "2026-11-15T00:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-11-16T00:00:00.000+03:00",
+      "value": 8
+     },
+     {
+      "date": "2026-11-17T00:00:00.000+03:00",
+      "value": 12
+     },
+     {
+      "date": "2026-11-18T00:00:00.000+03:00",
+      "value": 4
+     },
+     {
+      "date": "2026-11-19T00:00:00.000+03:00",
+      "value": 6
+     },
+     {
+      "date": "2026-11-20T00:00:00.000+03:00",
+      "value": 8
+     },
+     {
+      "date": "2026-11-21T00:00:00.000+03:00",
+      "value": 9
+     },
+     {
+      "date": "2026-11-22T00:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-11-23T00:00:00.000+03:00",
+      "value": 16
+     },
+     {
+      "date": "2026-11-24T00:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-11-25T00:00:00.000+03:00",
+      "value": 14
+     },
+     {
+      "date": "2026-11-26T00:00:00.000+03:00",
+      "value": 14
+     },
+     {
+      "date": "2026-11-27T00:00:00.000+03:00",
+      "value": 4
+     },
+     {
+      "date": "2026-11-28T00:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-11-29T00:00:00.000+03:00",
+      "value": 3
+     },
+     {
+      "date": "2026-11-30T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-12-01T00:00:00.000+03:00",
+      "value": 11
+     },
+     {
+      "date": "2026-12-02T00:00:00.000+03:00",
+      "value": 603
+     },
+     {
+      "date": "2026-12-03T00:00:00.000+03:00",
+      "value": 732
+     },
+     {
+      "date": "2026-12-04T00:00:00.000+03:00",
+      "value": 955
+     },
+     {
+      "date": "2026-12-05T00:00:00.000+03:00",
+      "value": 648
+     },
+     {
+      "date": "2026-12-06T00:00:00.000+03:00",
+      "value": 665
+     },
+     {
+      "date": "2026-12-07T00:00:00.000+03:00",
+      "value": 836
+     },
+     {
+      "date": "2026-12-08T00:00:00.000+03:00",
+      "value": 737
+     },
+     {
+      "date": "2026-12-09T00:00:00.000+03:00",
+      "value": 777
+     },
+     {
+      "date": "2026-12-10T00:00:00.000+03:00",
+      "value": 605
+     },
+     {
+      "date": "2026-12-11T00:00:00.000+03:00",
+      "value": 0
+     }
+    ],
+    "TOTAL_CLICKS": [
+     {
+      "date": "2026-11-14T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-15T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-16T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-17T00:00:00.000+03:00",
+      "value": 2
+     },
+     {
+      "date": "2026-11-18T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-19T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-20T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-21T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-22T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-23T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-24T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-25T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-26T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-27T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-28T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-11-29T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-30T00:00:00.000+03:00",
+      "value": 0
+     },
+     {
+      "date": "2026-12-01T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-12-02T00:00:00.000+03:00",
+      "value": 18
+     },
+     {
+      "date": "2026-12-03T00:00:00.000+03:00",
+      "value": 16
+     },
+     {
+      "date": "2026-12-04T00:00:00.000+03:00",
+      "value": 21
+     },
+     {
+      "date": "2026-12-05T00:00:00.000+03:00",
+      "value": 12
+     },
+     {
+      "date": "2026-12-06T00:00:00.000+03:00",
+      "value": 11
+     },
+     {
+      "date": "2026-12-07T00:00:00.000+03:00",
+      "value": 13
+     },
+     {
+      "date": "2026-12-08T00:00:00.000+03:00",
+      "value": 8
+     },
+     {
+      "date": "2026-12-09T00:00:00.000+03:00",
+      "value": 16
+     },
+     {
+      "date": "2026-12-10T00:00:00.000+03:00",
+      "value": 17
+     },
+     {
+      "date": "2026-12-11T00:00:00.000+03:00",
+      "value": 0
+     }
+    ]
+   }
+  },
+  "indexing": {
+   "indicators": {
+    "HTTP_5XX": [
+     {
+      "date": "2026-12-08T14:00:00.000+03:00",
+      "value": 3
+     },
+     {
+      "date": "2026-12-09T15:00:00.000+03:00",
+      "value": 3
+     }
+    ],
+    "HTTP_2XX": [
+     {
+      "date": "2026-11-17T23:00:00.000+03:00",
+      "value": 937
+     },
+     {
+      "date": "2026-11-18T21:00:00.000+03:00",
+      "value": 928
+     },
+     {
+      "date": "2026-11-19T23:00:00.000+03:00",
+      "value": 824
+     },
+     {
+      "date": "2026-11-20T22:00:00.000+03:00",
+      "value": 1209
+     },
+     {
+      "date": "2026-11-21T22:00:00.000+03:00",
+      "value": 526
+     },
+     {
+      "date": "2026-11-22T22:00:00.000+03:00",
+      "value": 468
+     },
+     {
+      "date": "2026-11-23T23:00:00.000+03:00",
+      "value": 822
+     },
+     {
+      "date": "2026-11-24T13:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-24T20:00:00.000+03:00",
+      "value": 919
+     },
+     {
+      "date": "2026-11-25T18:00:00.000+03:00",
+      "value": 798
+     },
+     {
+      "date": "2026-11-26T23:00:00.000+03:00",
+      "value": 783
+     },
+     {
+      "date": "2026-11-27T19:00:00.000+03:00",
+      "value": 865
+     },
+     {
+      "date": "2026-11-28T21:00:00.000+03:00",
+      "value": 1653
+     },
+     {
+      "date": "2026-11-29T21:00:00.000+03:00",
+      "value": 2936
+     },
+     {
+      "date": "2026-11-30T23:00:00.000+03:00",
+      "value": 857
+     },
+     {
+      "date": "2026-12-01T20:00:00.000+03:00",
+      "value": 29
+     },
+     {
+      "date": "2026-12-02T21:00:00.000+03:00",
+      "value": 3475
+     },
+     {
+      "date": "2026-12-03T20:00:00.000+03:00",
+      "value": 525
+     },
+     {
+      "date": "2026-12-04T22:00:00.000+03:00",
+      "value": 556
+     },
+     {
+      "date": "2026-12-05T20:00:00.000+03:00",
+      "value": 413
+     },
+     {
+      "date": "2026-12-06T22:00:00.000+03:00",
+      "value": 644
+     },
+     {
+      "date": "2026-12-07T21:00:00.000+03:00",
+      "value": 1553
+     },
+     {
+      "date": "2026-12-08T23:00:00.000+03:00",
+      "value": 2555
+     },
+     {
+      "date": "2026-12-09T23:00:00.000+03:00",
+      "value": 387
+     },
+     {
+      "date": "2026-12-10T16:00:00.000+03:00",
+      "value": 228
+     }
+    ],
+    "HTTP_3XX": [
+     {
+      "date": "2026-11-18T11:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-19T21:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-11-20T14:00:00.000+03:00",
+      "value": 6
+     },
+     {
+      "date": "2026-11-21T15:00:00.000+03:00",
+      "value": 2
+     },
+     {
+      "date": "2026-11-22T09:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-23T19:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-24T08:00:00.000+03:00",
+      "value": 3
+     },
+     {
+      "date": "2026-11-25T02:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-11-26T23:00:00.000+03:00",
+      "value": 112
+     },
+     {
+      "date": "2026-11-27T19:00:00.000+03:00",
+      "value": 246
+     },
+     {
+      "date": "2026-11-28T21:00:00.000+03:00",
+      "value": 260
+     },
+     {
+      "date": "2026-11-29T00:00:00.000+03:00",
+      "value": 9
+     },
+     {
+      "date": "2026-12-04T04:00:00.000+03:00",
+      "value": 2
+     },
+     {
+      "date": "2026-12-06T00:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-12-07T22:00:00.000+03:00",
+      "value": 17
+     },
+     {
+      "date": "2026-12-08T23:00:00.000+03:00",
+      "value": 144
+     },
+     {
+      "date": "2026-12-09T23:00:00.000+03:00",
+      "value": 85
+     },
+     {
+      "date": "2026-12-10T16:00:00.000+03:00",
+      "value": 63
+     }
+    ],
+    "HTTP_4XX": [
+     {
+      "date": "2026-12-08T08:00:00.000+03:00",
+      "value": 5
+     },
+     {
+      "date": "2026-12-09T23:00:00.000+03:00",
+      "value": 1
+     },
+     {
+      "date": "2026-12-10T09:00:00.000+03:00",
+      "value": 2
+     }
+    ]
+   }
+  },
+  "inSearch": {
+   "history": [
+    {
+     "date": "2026-11-22T10:00:01.952+03:00",
+     "value": 60
+    },
+    {
+     "date": "2026-12-02T11:15:00.963+03:00",
+     "value": 1534
+    }
+   ]
+  },
+  "sitemaps": {
+   "sitemaps": []
+  },
+  "diagnostics": {
+   "problems": {
+    "DOCUMENTS_MISSING_TITLE": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "NOT_IN_SPRAV": {
+     "severity": "RECOMMENDATION",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "DISALLOWED_IN_ROBOTS": {
+     "severity": "FATAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "DNS_ERROR": {
+     "severity": "FATAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "INSIGNIFICANT_CGI_PARAMETER": {
+     "severity": "RECOMMENDATION",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "NOT_MOBILE_FRIENDLY": {
+     "severity": "RECOMMENDATION",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "MAIN_PAGE_ERROR": {
+     "severity": "FATAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "NO_METRIKA_COUNTER_CRAWL_ENABLED": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "PRESENT",
+     "last_state_update": "2026-12-12T22:05:25.291+03:00"
+    },
+    "BIG_FAVICON_ABSENT": {
+     "severity": "RECOMMENDATION",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "SOFT_404": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "NO_ROBOTS_TXT": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "TOO_MANY_DOMAINS_ON_SEARCH": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "MAIN_MIRROR_IS_NOT_HTTPS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "DUPLICATE_PAGES": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "FAVICON_PROBLEM": {
+     "severity": "RECOMMENDATION",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "NO_SITEMAP_MODIFICATIONS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "THREATS": {
+     "severity": "FATAL",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "VIDEOHOST_OFFER_FAILED": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "NO_REGIONS": {
+     "severity": "RECOMMENDATION",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "DUPLICATE_CONTENT_ATTRS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "ERRORS_IN_SITEMAPS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "URL_ALERT_4XX": {
+     "severity": "RECOMMENDATION",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "NO_SITEMAPS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "PRESENT",
+     "last_state_update": "2026-10-10T08:07:59.368+03:00"
+    },
+    "URL_ALERT_5XX": {
+     "severity": "CRITICAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "DOCUMENTS_MISSING_DESCRIPTION": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "FAVICON_ERROR": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "VIDEOHOST_OFFER_NEED_PAPER": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "MAIN_PAGE_REDIRECTS": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "NO_METRIKA_COUNTER_BINDING": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "SLOW_AVG_RESPONSE_TIME": {
+     "severity": "CRITICAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    },
+    "ERROR_IN_ROBOTS_TXT": {
+     "severity": "POSSIBLE_PROBLEM",
+     "state": "ABSENT",
+     "last_state_update": null
+    },
+    "CONNECT_FAILED": {
+     "severity": "FATAL",
+     "state": "NOT_APPLICABLE",
+     "last_state_update": null
+    }
+   }
+  }
+ },
+ "metrika": {
+  "counter": {
+   "id": 113548506,
+   "site": "nikalimp.ru",
+   "status": "Active"
+  },
+  "metrics": [
+   "ym:s:visits",
+   "ym:s:users",
+   "ym:s:bounceRate",
+   "ym:s:avgVisitDurationSeconds"
+  ],
+  "sources": {
+   "totals": [
+    3193,
+    2729,
+    32.07015346,
+    79.39993736
+   ],
+   "rows": [
+    {
+     "key": "Search engine traffic",
+     "values": [
+      1729,
+      1586,
+      29.09196067,
+      62.74609601
+     ]
+    },
+    {
+     "key": "Direct traffic",
+     "values": [
+      1217,
+      978,
+      38.86606409,
+      89.47411668
+     ]
+    },
+    {
+     "key": "Link traffic",
+     "values": [
+      147,
+      136,
+      22.44897959,
+      74.82993197
+     ]
+    },
+    {
+     "key": "Internal traffic",
+     "values": [
+      69,
+      38,
+      11.5942029,
+      346.10144928
+     ]
+    },
+    {
+     "key": "Social network traffic",
+     "values": [
+      30,
+      28,
+      23.33333333,
+      41.6
+     ]
+    },
+    {
+     "key": "Messenger traffic",
+     "values": [
+      1,
+      1,
+      0,
+      17
+     ]
+    }
+   ]
+  },
+  "referers": {
+   "totals": [
+    1975,
+    1772,
+    27.89873418,
+    73.1964557
+   ],
+   "rows": [
+    {
+     "key": "google.com",
+     "values": [
+      1586,
+      1457,
+      29.0037831,
+      65.76923077
+     ]
+    },
+    {
+     "key": "chatgpt.com",
+     "values": [
+      105,
+      98,
+      23.80952381,
+      76.58095238
+     ]
+    },
+    {
+     "key": "yandex.ru",
+     "values": [
+      91,
+      87,
+      27.47252747,
+      31.87912088
+     ]
+    },
+    {
+     "key": "nikalimp.ru",
+     "values": [
+      69,
+      38,
+      11.5942029,
+      346.10144928
+     ]
+    },
+    {
+     "key": "perplexity.ai",
+     "values": [
+      18,
+      16,
+      16.66666667,
+      86.61111111
+     ]
+    },
+    {
+     "key": "ya.ru",
+     "values": [
+      18,
+      11,
+      22.22222222,
+      16.77777778
+     ]
+    },
+    {
+     "key": "l.instagram.com",
+     "values": [
+      17,
+      17,
+      23.52941176,
+      24.29411765
+     ]
+    },
+    {
+     "key": "yandex.kz",
+     "values": [
+      11,
+      10,
+      45.45454545,
+      59.45454545
+     ]
+    },
+    {
+     "key": "away.vk.ru",
+     "values": [
+      7,
+      5,
+      0,
+      63.57142857
+     ]
+    },
+    {
+     "key": "google.ru",
+     "values": [
+      7,
+      6,
+      28.57142857,
+      13.57142857
+     ]
+    },
+    {
+     "key": "alice.yandex.ru",
+     "values": [
+      6,
+      4,
+      16.66666667,
+      101.33333333
+     ]
+    },
+    {
+     "key": "gemini.google.com",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      86.66666667
+     ]
+    },
+    {
+     "key": "android-app",
+     "values": [
+      4,
+      4,
+      50,
+      11.75
+     ]
+    },
+    {
+     "key": "bing.com",
+     "values": [
+      4,
+      4,
+      25,
+      11.5
+     ]
+    },
+    {
+     "key": "facebook.com",
+     "values": [
+      3,
+      3,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "youtube.com",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      32.33333333
+     ]
+    },
+    {
+     "key": "duckduckgo.com",
+     "values": [
+      2,
+      2,
+      0,
+      50
+     ]
+    },
+    {
+     "key": "uraldoma.ru",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "yandex.by",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "yandex.uz",
+     "values": [
+      2,
+      1,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "chat.qwen.ai",
+     "values": [
+      1,
+      1,
+      0,
+      46
+     ]
+    },
+    {
+     "key": "google.com.hk",
+     "values": [
+      1,
+      1,
+      100,
+      3
+     ]
+    },
+    {
+     "key": "l.threads.com",
+     "values": [
+      1,
+      1,
+      100,
+      2
+     ]
+    },
+    {
+     "key": "m.facebook.com",
+     "values": [
+      1,
+      1,
+      0,
+      16
+     ]
+    },
+    {
+     "key": "metrika.yandex.ru",
+     "values": [
+      1,
+      1,
+      0,
+      45
+     ]
+    },
+    {
+     "key": "search.brave.com",
+     "values": [
+      1,
+      1,
+      0,
+      16
+     ]
+    },
+    {
+     "key": "stayaekb.ru",
+     "values": [
+      1,
+      1,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "syntx.ai",
+     "values": [
+      1,
+      1,
+      0,
+      21
+     ]
+    },
+    {
+     "key": "vk.ru",
+     "values": [
+      1,
+      1,
+      0,
+      303
+     ]
+    },
+    {
+     "key": "web.telegram.org",
+     "values": [
+      1,
+      1,
+      0,
+      17
+     ]
+    },
+    {
+     "key": "yandex.com",
+     "values": [
+      1,
+      1,
+      0,
+      14
+     ]
+    },
+    {
+     "key": "yandex.com.tr",
+     "values": [
+      1,
+      1,
+      100,
+      0
+     ]
+    }
+   ]
+  },
+  "ai": [
+   {
+    "key": "chatgpt.com",
+    "values": [
+     105,
+     98,
+     23.80952381,
+     76.58095238
+    ]
+   },
+   {
+    "key": "perplexity.ai",
+    "values": [
+     18,
+     16,
+     16.66666667,
+     86.61111111
+    ]
+   },
+   {
+    "key": "ya.ru",
+    "values": [
+     18,
+     11,
+     22.22222222,
+     16.77777778
+    ]
+   },
+   {
+    "key": "alice.yandex.ru",
+    "values": [
+     6,
+     4,
+     16.66666667,
+     101.33333333
+    ]
+   },
+   {
+    "key": "gemini.google.com",
+    "values": [
+     6,
+     6,
+     16.66666667,
+     86.66666667
+    ]
+   }
+  ],
+  "landing": {
+   "totals": [
+    3204,
+    2740,
+    32.30337079,
+    79.12734082
+   ],
+   "rows": [
+    {
+     "key": "/startups/interview-boost-ai/",
+     "values": [
+      397,
+      283,
+      34.76070529,
+      16.71032746
+     ]
+    },
+    {
+     "key": "/",
+     "values": [
+      300,
+      245,
+      59.66666667,
+      113.74
+     ]
+    },
+    {
+     "key": "/startups/",
+     "values": [
+      63,
+      47,
+      14.28571429,
+      330.96825397
+     ]
+    },
+    {
+     "key": "/glossary/alice-ai/",
+     "values": [
+      37,
+      36,
+      72.97297297,
+      6.48648649
+     ]
+    },
+    {
+     "key": "/account/",
+     "values": [
+      36,
+      19,
+      27.77777778,
+      360.30555556
+     ]
+    },
+    {
+     "key": "/fonts/",
+     "values": [
+      25,
+      23,
+      12,
+      230.72
+     ]
+    },
+    {
+     "key": "/startups/soroditeli/",
+     "values": [
+      20,
+      19,
+      45,
+      50
+     ]
+    },
+    {
+     "key": "/glossary/artificial-intelligence/",
+     "values": [
+      19,
+      19,
+      73.68421053,
+      6.89473684
+     ]
+    },
+    {
+     "key": "/fonts/gilroy/",
+     "values": [
+      18,
+      18,
+      27.77777778,
+      36.94444444
+     ]
+    },
+    {
+     "key": "/design-systems/open-props/",
+     "values": [
+      16,
+      1,
+      0,
+      94.9375
+     ]
+    },
+    {
+     "key": "/fonts/inter/",
+     "values": [
+      16,
+      14,
+      43.75,
+      19.4375
+     ]
+    },
+    {
+     "key": "/fonts/rawline/",
+     "values": [
+      14,
+      14,
+      14.28571429,
+      31.78571429
+     ]
+    },
+    {
+     "key": "/startups/keyray/",
+     "values": [
+      14,
+      12,
+      42.85714286,
+      9
+     ]
+    },
+    {
+     "key": "/fonts/bebas-neue/",
+     "values": [
+      13,
+      7,
+      7.69230769,
+      36.84615385
+     ]
+    },
+    {
+     "key": "/fonts/lilita-one-russian/",
+     "values": [
+      13,
+      13,
+      23.07692308,
+      102
+     ]
+    },
+    {
+     "key": "/startups/facee-ii-foto-i-trendy/",
+     "values": [
+      13,
+      13,
+      76.92307692,
+      5.76923077
+     ]
+    },
+    {
+     "key": "/startups/nejroinzhener/",
+     "values": [
+      12,
+      12,
+      50,
+      107.08333333
+     ]
+    },
+    {
+     "key": "/fonts/belarus/",
+     "values": [
+      11,
+      11,
+      27.27272727,
+      318
+     ]
+    },
+    {
+     "key": "/fonts/gardens-cm/",
+     "values": [
+      11,
+      2,
+      9.09090909,
+      14.18181818
+     ]
+    },
+    {
+     "key": "/fonts/passions-conflict-rus/",
+     "values": [
+      11,
+      11,
+      27.27272727,
+      15.90909091
+     ]
+    },
+    {
+     "key": "/startups/taucloud-zashhita-sajtov/",
+     "values": [
+      11,
+      10,
+      36.36363636,
+      10.72727273
+     ]
+    },
+    {
+     "key": "/fonts/blup/",
+     "values": [
+      10,
+      10,
+      60,
+      11.2
+     ]
+    },
+    {
+     "key": "/fonts/caravan/",
+     "values": [
+      10,
+      8,
+      30,
+      69.5
+     ]
+    },
+    {
+     "key": "/fonts/entropia/",
+     "values": [
+      10,
+      7,
+      20,
+      13
+     ]
+    },
+    {
+     "key": "/fonts/geologica/",
+     "values": [
+      10,
+      10,
+      0,
+      19.9
+     ]
+    },
+    {
+     "key": "/fonts/lastochka/",
+     "values": [
+      10,
+      10,
+      10,
+      22.3
+     ]
+    },
+    {
+     "key": "/startups/blurrr-vibes-finder/",
+     "values": [
+      10,
+      10,
+      40,
+      9.4
+     ]
+    },
+    {
+     "key": "/tools/compare/oblako-mail-ru-vs-yandeks-disk/",
+     "values": [
+      10,
+      9,
+      0,
+      15.2
+     ]
+    },
+    {
+     "key": "/blog/servisy-geo-monitoringa/",
+     "values": [
+      9,
+      9,
+      44.44444444,
+      18.11111111
+     ]
+    },
+    {
+     "key": "/fonts/akrobat/",
+     "values": [
+      9,
+      9,
+      44.44444444,
+      58.77777778
+     ]
+    },
+    {
+     "key": "/services/content-factory/",
+     "values": [
+      9,
+      8,
+      22.22222222,
+      13.22222222
+     ]
+    },
+    {
+     "key": "/tools/compare/boosty-vs-lava-top/",
+     "values": [
+      9,
+      9,
+      0,
+      25.33333333
+     ]
+    },
+    {
+     "key": "/tools/grist/",
+     "values": [
+      9,
+      9,
+      44.44444444,
+      186.11111111
+     ]
+    },
+    {
+     "key": "/fonts/annabelle-cyr/",
+     "values": [
+      8,
+      7,
+      0,
+      82
+     ]
+    },
+    {
+     "key": "/fonts/gloria-script/",
+     "values": [
+      8,
+      7,
+      37.5,
+      28.125
+     ]
+    },
+    {
+     "key": "/fonts/montserrat/",
+     "values": [
+      8,
+      8,
+      37.5,
+      43.5
+     ]
+    },
+    {
+     "key": "/fonts/nunito-sans/",
+     "values": [
+      8,
+      7,
+      12.5,
+      16.875
+     ]
+    },
+    {
+     "key": "/fonts/pixel-cyr/",
+     "values": [
+      8,
+      8,
+      50,
+      60
+     ]
+    },
+    {
+     "key": "/fonts/soyuz-grotesk/",
+     "values": [
+      8,
+      8,
+      0,
+      20.5
+     ]
+    },
+    {
+     "key": "/seo-audit/",
+     "values": [
+      8,
+      7,
+      25,
+      28.875
+     ]
+    },
+    {
+     "key": "/startups/price-alert/",
+     "values": [
+      8,
+      8,
+      12.5,
+      35.25
+     ]
+    },
+    {
+     "key": "/startups/writer-studio/",
+     "values": [
+      8,
+      7,
+      25,
+      35.875
+     ]
+    },
+    {
+     "key": "/startups/youtube-v-tekst/",
+     "values": [
+      8,
+      8,
+      25,
+      176.875
+     ]
+    },
+    {
+     "key": "/cases/",
+     "values": [
+      7,
+      7,
+      71.42857143,
+      54.71428571
+     ]
+    },
+    {
+     "key": "/fonts/actay/",
+     "values": [
+      7,
+      4,
+      14.28571429,
+      42.42857143
+     ]
+    },
+    {
+     "key": "/fonts/manrope/",
+     "values": [
+      7,
+      6,
+      0,
+      20
+     ]
+    },
+    {
+     "key": "/fonts/ussr-stencil/",
+     "values": [
+      7,
+      7,
+      0,
+      115.14285714
+     ]
+    },
+    {
+     "key": "/geo-audit/",
+     "values": [
+      7,
+      5,
+      28.57142857,
+      88.14285714
+     ]
+    },
+    {
+     "key": "/glossary/figma-variables/",
+     "values": [
+      7,
+      3,
+      0,
+      17.42857143
+     ]
+    },
+    {
+     "key": "/sites/c/portfolio/design/",
+     "values": [
+      7,
+      7,
+      28.57142857,
+      210.42857143
+     ]
+    },
+    {
+     "key": "/startups/ton-love/",
+     "values": [
+      7,
+      7,
+      57.14285714,
+      27.85714286
+     ]
+    },
+    {
+     "key": "/tools/",
+     "values": [
+      7,
+      5,
+      28.57142857,
+      224.42857143
+     ]
+    },
+    {
+     "key": "/tools/combot/",
+     "values": [
+      7,
+      4,
+      0,
+      15.57142857
+     ]
+    },
+    {
+     "key": "/fonts/akony/",
+     "values": [
+      6,
+      5,
+      16.66666667,
+      28.83333333
+     ]
+    },
+    {
+     "key": "/fonts/architectural/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      311.66666667
+     ]
+    },
+    {
+     "key": "/fonts/arodora-pro/",
+     "values": [
+      6,
+      5,
+      33.33333333,
+      18
+     ]
+    },
+    {
+     "key": "/fonts/chekharda/",
+     "values": [
+      6,
+      6,
+      50,
+      13
+     ]
+    },
+    {
+     "key": "/fonts/coopblack/",
+     "values": [
+      6,
+      5,
+      0,
+      177.83333333
+     ]
+    },
+    {
+     "key": "/fonts/dance-partner/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      219.33333333
+     ]
+    },
+    {
+     "key": "/fonts/kosmos-129/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      101.83333333
+     ]
+    },
+    {
+     "key": "/fonts/unbounded/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      58
+     ]
+    },
+    {
+     "key": "/glossary/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      31.5
+     ]
+    },
+    {
+     "key": "/sites/",
+     "values": [
+      6,
+      6,
+      50,
+      9
+     ]
+    },
+    {
+     "key": "/startups/dual-n-back/",
+     "values": [
+      6,
+      6,
+      0,
+      200.66666667
+     ]
+    },
+    {
+     "key": "/startups/marketplejs-datasetov/",
+     "values": [
+      6,
+      5,
+      50,
+      60.5
+     ]
+    },
+    {
+     "key": "/tools/shadcn-ui/",
+     "values": [
+      6,
+      3,
+      66.66666667,
+      78.33333333
+     ]
+    },
+    {
+     "key": "/tools/xmlriver/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      12.66666667
+     ]
+    },
+    {
+     "key": "/ui-libraries/",
+     "values": [
+      6,
+      6,
+      0,
+      368.16666667
+     ]
+    },
+    {
+     "key": "/blog/",
+     "values": [
+      5,
+      4,
+      20,
+      40
+     ]
+    },
+    {
+     "key": "/fonts/adderley-bold/",
+     "values": [
+      5,
+      5,
+      0,
+      23.6
+     ]
+    },
+    {
+     "key": "/fonts/airfool/",
+     "values": [
+      5,
+      5,
+      0,
+      42.2
+     ]
+    },
+    {
+     "key": "/fonts/averta/",
+     "values": [
+      5,
+      5,
+      40,
+      10.6
+     ]
+    },
+    {
+     "key": "/fonts/distressed/",
+     "values": [
+      5,
+      5,
+      40,
+      11.8
+     ]
+    },
+    {
+     "key": "/fonts/felidae/",
+     "values": [
+      5,
+      5,
+      20,
+      100.4
+     ]
+    },
+    {
+     "key": "/fonts/florisel-script/",
+     "values": [
+      5,
+      5,
+      80,
+      24.6
+     ]
+    },
+    {
+     "key": "/fonts/montserrat-extrabold/",
+     "values": [
+      5,
+      4,
+      80,
+      3.2
+     ]
+    },
+    {
+     "key": "/fonts/nfs-mw/",
+     "values": [
+      5,
+      3,
+      20,
+      77.2
+     ]
+    },
+    {
+     "key": "/site-audit/",
+     "values": [
+      5,
+      5,
+      60,
+      10.8
+     ]
+    },
+    {
+     "key": "/startups/carshel/",
+     "values": [
+      5,
+      4,
+      20,
+      461.2
+     ]
+    },
+    {
+     "key": "/startups/chto-smotrim/",
+     "values": [
+      5,
+      5,
+      80,
+      5.6
+     ]
+    },
+    {
+     "key": "/startups/kickcheck/",
+     "values": [
+      5,
+      5,
+      20,
+      24.4
+     ]
+    },
+    {
+     "key": "/startups/koroche-pereskaz-youtube/",
+     "values": [
+      5,
+      5,
+      20,
+      32.2
+     ]
+    },
+    {
+     "key": "/startups/mira-onlajn-zapis/",
+     "values": [
+      5,
+      3,
+      0,
+      66.2
+     ]
+    },
+    {
+     "key": "/startups/quaize/",
+     "values": [
+      5,
+      5,
+      20,
+      28.2
+     ]
+    },
+    {
+     "key": "/startups/rezon/",
+     "values": [
+      5,
+      5,
+      40,
+      285.2
+     ]
+    },
+    {
+     "key": "/startups/stimchek/",
+     "values": [
+      5,
+      5,
+      20,
+      52.4
+     ]
+    },
+    {
+     "key": "/startups/vybe/",
+     "values": [
+      5,
+      5,
+      20,
+      83.2
+     ]
+    },
+    {
+     "key": "/tools/click-ru/",
+     "values": [
+      5,
+      4,
+      0,
+      46.6
+     ]
+    },
+    {
+     "key": "/tools/metricool/",
+     "values": [
+      5,
+      5,
+      20,
+      44.2
+     ]
+    },
+    {
+     "key": "/art-direction/",
+     "values": [
+      4,
+      4,
+      50,
+      100.75
+     ]
+    },
+    {
+     "key": "/design-systems/",
+     "values": [
+      4,
+      4,
+      0,
+      35
+     ]
+    },
+    {
+     "key": "/design-systems/bulma/",
+     "values": [
+      4,
+      1,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/design-systems/taiga-ui/",
+     "values": [
+      4,
+      4,
+      0,
+      528.5
+     ]
+    },
+    {
+     "key": "/digest/2026-12-08/",
+     "values": [
+      4,
+      1,
+      0,
+      15.25
+     ]
+    },
+    {
+     "key": "/fonts/damn-font/",
+     "values": [
+      4,
+      3,
+      75,
+      3.75
+     ]
+    },
+    {
+     "key": "/fonts/denistina/",
+     "values": [
+      4,
+      4,
+      25,
+      18.25
+     ]
+    },
+    {
+     "key": "/fonts/gogol/",
+     "values": [
+      4,
+      4,
+      0,
+      40.75
+     ]
+    },
+    {
+     "key": "/fonts/muller/",
+     "values": [
+      4,
+      4,
+      0,
+      50.25
+     ]
+    },
+    {
+     "key": "/fonts/pangram-sans-rounded/",
+     "values": [
+      4,
+      4,
+      25,
+      21.5
+     ]
+    },
+    {
+     "key": "/fonts/russo-one/",
+     "values": [
+      4,
+      4,
+      50,
+      8
+     ]
+    }
+   ]
+  },
+  "landing90": {
+   "totals": [
+    4596,
+    3742,
+    31.04873803,
+    96.3381201
+   ],
+   "rows": [
+    {
+     "key": "/",
+     "values": [
+      704,
+      509,
+      44.17613636,
+      194.72017045
+     ]
+    },
+    {
+     "key": "/startups/interview-boost-ai/",
+     "values": [
+      663,
+      416,
+      28.95927602,
+      18.62745098
+     ]
+    },
+    {
+     "key": "/startups/",
+     "values": [
+      92,
+      71,
+      11.95652174,
+      355.10869565
+     ]
+    },
+    {
+     "key": "/glossary/alice-ai/",
+     "values": [
+      40,
+      39,
+      75,
+      6
+     ]
+    },
+    {
+     "key": "/account/",
+     "values": [
+      36,
+      19,
+      27.77777778,
+      360.30555556
+     ]
+    },
+    {
+     "key": "/fonts/",
+     "values": [
+      36,
+      33,
+      8.33333333,
+      174
+     ]
+    },
+    {
+     "key": "/startups/soroditeli/",
+     "values": [
+      34,
+      33,
+      41.17647059,
+      34.47058824
+     ]
+    },
+    {
+     "key": "/fonts/gilroy/",
+     "values": [
+      27,
+      27,
+      40.74074074,
+      27.81481481
+     ]
+    },
+    {
+     "key": "/startups/nejroinzhener/",
+     "values": [
+      27,
+      24,
+      40.74074074,
+      57.48148148
+     ]
+    },
+    {
+     "key": "/design-systems/open-props/",
+     "values": [
+      23,
+      1,
+      0,
+      88.13043478
+     ]
+    },
+    {
+     "key": "/glossary/artificial-intelligence/",
+     "values": [
+      20,
+      20,
+      75,
+      6.55
+     ]
+    },
+    {
+     "key": "/startups/keyray/",
+     "values": [
+      19,
+      17,
+      47.36842105,
+      8.42105263
+     ]
+    },
+    {
+     "key": "/fonts/inter/",
+     "values": [
+      18,
+      16,
+      44.44444444,
+      23.61111111
+     ]
+    },
+    {
+     "key": "/fonts/rawline/",
+     "values": [
+      18,
+      18,
+      16.66666667,
+      28
+     ]
+    },
+    {
+     "key": "/fonts/lilita-one-russian/",
+     "values": [
+      15,
+      15,
+      20,
+      90.66666667
+     ]
+    },
+    {
+     "key": "/fonts/bebas-neue/",
+     "values": [
+      14,
+      8,
+      7.14285714,
+      35.28571429
+     ]
+    },
+    {
+     "key": "/fonts/blup/",
+     "values": [
+      14,
+      14,
+      71.42857143,
+      8
+     ]
+    },
+    {
+     "key": "/startups/facee-ii-foto-i-trendy/",
+     "values": [
+      14,
+      14,
+      71.42857143,
+      6.71428571
+     ]
+    },
+    {
+     "key": "/glossary/",
+     "values": [
+      13,
+      10,
+      30.76923077,
+      91.76923077
+     ]
+    },
+    {
+     "key": "/startups/kickcheck/",
+     "values": [
+      13,
+      11,
+      38.46153846,
+      16.07692308
+     ]
+    },
+    {
+     "key": "/startups/price-alert/",
+     "values": [
+      13,
+      12,
+      23.07692308,
+      121.76923077
+     ]
+    },
+    {
+     "key": "/fonts/belarus/",
+     "values": [
+      12,
+      12,
+      25,
+      293
+     ]
+    },
+    {
+     "key": "/startups/blurrr-vibes-finder/",
+     "values": [
+      12,
+      11,
+      33.33333333,
+      11.41666667
+     ]
+    },
+    {
+     "key": "/startups/taucloud-zashhita-sajtov/",
+     "values": [
+      12,
+      11,
+      33.33333333,
+      11.08333333
+     ]
+    },
+    {
+     "key": "/tools/",
+     "values": [
+      12,
+      10,
+      25,
+      136.41666667
+     ]
+    },
+    {
+     "key": "/fonts/gardens-cm/",
+     "values": [
+      11,
+      2,
+      9.09090909,
+      14.18181818
+     ]
+    },
+    {
+     "key": "/fonts/geologica/",
+     "values": [
+      11,
+      11,
+      0,
+      19.45454545
+     ]
+    },
+    {
+     "key": "/fonts/passions-conflict-rus/",
+     "values": [
+      11,
+      11,
+      27.27272727,
+      15.90909091
+     ]
+    },
+    {
+     "key": "/geo-audit/",
+     "values": [
+      11,
+      9,
+      18.18181818,
+      63.90909091
+     ]
+    },
+    {
+     "key": "/startups/hirety/",
+     "values": [
+      11,
+      11,
+      27.27272727,
+      15.45454545
+     ]
+    },
+    {
+     "key": "/startups/writer-studio/",
+     "values": [
+      11,
+      10,
+      27.27272727,
+      36.36363636
+     ]
+    },
+    {
+     "key": "/startups/youtube-v-tekst/",
+     "values": [
+      11,
+      11,
+      27.27272727,
+      139
+     ]
+    },
+    {
+     "key": "/ui-libraries/",
+     "values": [
+      11,
+      11,
+      0,
+      372.72727273
+     ]
+    },
+    {
+     "key": "/blog/servisy-geo-monitoringa/",
+     "values": [
+      10,
+      10,
+      40,
+      17.9
+     ]
+    },
+    {
+     "key": "/cases/",
+     "values": [
+      10,
+      10,
+      60,
+      42.1
+     ]
+    },
+    {
+     "key": "/fonts/actay/",
+     "values": [
+      10,
+      6,
+      10,
+      43.9
+     ]
+    },
+    {
+     "key": "/fonts/averta/",
+     "values": [
+      10,
+      10,
+      50,
+      9.4
+     ]
+    },
+    {
+     "key": "/fonts/caravan/",
+     "values": [
+      10,
+      8,
+      30,
+      69.5
+     ]
+    },
+    {
+     "key": "/fonts/entropia/",
+     "values": [
+      10,
+      7,
+      20,
+      13
+     ]
+    },
+    {
+     "key": "/fonts/lastochka/",
+     "values": [
+      10,
+      10,
+      10,
+      22.3
+     ]
+    },
+    {
+     "key": "/fonts/manrope/",
+     "values": [
+      10,
+      9,
+      10,
+      38.1
+     ]
+    },
+    {
+     "key": "/services/content-factory/",
+     "values": [
+      10,
+      9,
+      20,
+      12
+     ]
+    },
+    {
+     "key": "/sites/c/portfolio/design/",
+     "values": [
+      10,
+      10,
+      20,
+      179.8
+     ]
+    },
+    {
+     "key": "/tools/compare/oblako-mail-ru-vs-yandeks-disk/",
+     "values": [
+      10,
+      9,
+      0,
+      15.2
+     ]
+    },
+    {
+     "key": "/fonts/akrobat/",
+     "values": [
+      9,
+      9,
+      44.44444444,
+      58.77777778
+     ]
+    },
+    {
+     "key": "/fonts/montserrat/",
+     "values": [
+      9,
+      9,
+      33.33333333,
+      42.33333333
+     ]
+    },
+    {
+     "key": "/glossary/image-generation/",
+     "values": [
+      9,
+      7,
+      66.66666667,
+      4.22222222
+     ]
+    },
+    {
+     "key": "/sites/",
+     "values": [
+      9,
+      9,
+      55.55555556,
+      63.66666667
+     ]
+    },
+    {
+     "key": "/startups/medstat-pro/",
+     "values": [
+      9,
+      6,
+      33.33333333,
+      34.88888889
+     ]
+    },
+    {
+     "key": "/startups/ton-love/",
+     "values": [
+      9,
+      9,
+      55.55555556,
+      28.77777778
+     ]
+    },
+    {
+     "key": "/tools/compare/boosty-vs-lava-top/",
+     "values": [
+      9,
+      9,
+      0,
+      25.33333333
+     ]
+    },
+    {
+     "key": "/tools/grist/",
+     "values": [
+      9,
+      9,
+      44.44444444,
+      186.11111111
+     ]
+    },
+    {
+     "key": "/blog/",
+     "values": [
+      8,
+      6,
+      12.5,
+      320
+     ]
+    },
+    {
+     "key": "/design-systems/admiral-ds/",
+     "values": [
+      8,
+      6,
+      0,
+      139
+     ]
+    },
+    {
+     "key": "/fonts/annabelle-cyr/",
+     "values": [
+      8,
+      7,
+      0,
+      82
+     ]
+    },
+    {
+     "key": "/fonts/damn-font/",
+     "values": [
+      8,
+      7,
+      62.5,
+      7.125
+     ]
+    },
+    {
+     "key": "/fonts/gloria-script/",
+     "values": [
+      8,
+      7,
+      37.5,
+      28.125
+     ]
+    },
+    {
+     "key": "/fonts/nunito-sans/",
+     "values": [
+      8,
+      7,
+      12.5,
+      16.875
+     ]
+    },
+    {
+     "key": "/fonts/pixel-cyr/",
+     "values": [
+      8,
+      8,
+      50,
+      60
+     ]
+    },
+    {
+     "key": "/fonts/soyuz-grotesk/",
+     "values": [
+      8,
+      8,
+      0,
+      20.5
+     ]
+    },
+    {
+     "key": "/glossary/figma-variables/",
+     "values": [
+      8,
+      4,
+      0,
+      17.25
+     ]
+    },
+    {
+     "key": "/glossary/yookassa/",
+     "values": [
+      8,
+      8,
+      25,
+      11.25
+     ]
+    },
+    {
+     "key": "/seo-audit/",
+     "values": [
+      8,
+      7,
+      25,
+      28.875
+     ]
+    },
+    {
+     "key": "/startups/chto-smotrim/",
+     "values": [
+      8,
+      8,
+      75,
+      5.375
+     ]
+    },
+    {
+     "key": "/startups/quaize/",
+     "values": [
+      8,
+      6,
+      25,
+      22.125
+     ]
+    },
+    {
+     "key": "/startups/savetest/",
+     "values": [
+      8,
+      1,
+      0,
+      16.25
+     ]
+    },
+    {
+     "key": "/startups/stimchek/",
+     "values": [
+      8,
+      8,
+      25,
+      38.375
+     ]
+    },
+    {
+     "key": "/fonts/airfool/",
+     "values": [
+      7,
+      7,
+      0,
+      36
+     ]
+    },
+    {
+     "key": "/fonts/ussr-stencil/",
+     "values": [
+      7,
+      7,
+      0,
+      115.14285714
+     ]
+    },
+    {
+     "key": "/sites/nikolaikuleshov-com/",
+     "values": [
+      7,
+      5,
+      14.28571429,
+      268.14285714
+     ]
+    },
+    {
+     "key": "/startups/dual-n-back/",
+     "values": [
+      7,
+      7,
+      0,
+      174.14285714
+     ]
+    },
+    {
+     "key": "/startups/recca-ru/",
+     "values": [
+      7,
+      1,
+      0,
+      18.85714286
+     ]
+    },
+    {
+     "key": "/startups/rezon/",
+     "values": [
+      7,
+      7,
+      28.57142857,
+      221.71428571
+     ]
+    },
+    {
+     "key": "/startups/smartxlsx/",
+     "values": [
+      7,
+      5,
+      28.57142857,
+      14
+     ]
+    },
+    {
+     "key": "/tools/combot/",
+     "values": [
+      7,
+      4,
+      0,
+      15.57142857
+     ]
+    },
+    {
+     "key": "/tools/shadcn-ui/",
+     "values": [
+      7,
+      4,
+      71.42857143,
+      67.14285714
+     ]
+    },
+    {
+     "key": "/about/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      323.66666667
+     ]
+    },
+    {
+     "key": "/contacts/",
+     "values": [
+      6,
+      6,
+      66.66666667,
+      261.16666667
+     ]
+    },
+    {
+     "key": "/fonts/akony/",
+     "values": [
+      6,
+      5,
+      16.66666667,
+      28.83333333
+     ]
+    },
+    {
+     "key": "/fonts/architectural/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      311.66666667
+     ]
+    },
+    {
+     "key": "/fonts/arodora-pro/",
+     "values": [
+      6,
+      5,
+      33.33333333,
+      18
+     ]
+    },
+    {
+     "key": "/fonts/chekharda/",
+     "values": [
+      6,
+      6,
+      50,
+      13
+     ]
+    },
+    {
+     "key": "/fonts/coopblack/",
+     "values": [
+      6,
+      5,
+      0,
+      177.83333333
+     ]
+    },
+    {
+     "key": "/fonts/dance-partner/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      219.33333333
+     ]
+    },
+    {
+     "key": "/fonts/distressed/",
+     "values": [
+      6,
+      6,
+      50,
+      9.83333333
+     ]
+    },
+    {
+     "key": "/fonts/kosmos-129/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      101.83333333
+     ]
+    },
+    {
+     "key": "/fonts/pangram-sans-rounded/",
+     "values": [
+      6,
+      6,
+      50,
+      14.33333333
+     ]
+    },
+    {
+     "key": "/fonts/unbounded/",
+     "values": [
+      6,
+      6,
+      33.33333333,
+      58
+     ]
+    },
+    {
+     "key": "/glossary/guest-post/",
+     "values": [
+      6,
+      5,
+      33.33333333,
+      326.66666667
+     ]
+    },
+    {
+     "key": "/glossary/inclusive-design/",
+     "values": [
+      6,
+      3,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/qr-generator/",
+     "values": [
+      6,
+      6,
+      66.66666667,
+      4
+     ]
+    },
+    {
+     "key": "/startups/carshel/",
+     "values": [
+      6,
+      5,
+      16.66666667,
+      386.83333333
+     ]
+    },
+    {
+     "key": "/startups/disco-magic/",
+     "values": [
+      6,
+      6,
+      66.66666667,
+      7.83333333
+     ]
+    },
+    {
+     "key": "/startups/koroche-pereskaz-youtube/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      34.83333333
+     ]
+    },
+    {
+     "key": "/startups/marketplejs-datasetov/",
+     "values": [
+      6,
+      5,
+      50,
+      60.5
+     ]
+    },
+    {
+     "key": "/startups/mira-onlajn-zapis/",
+     "values": [
+      6,
+      4,
+      16.66666667,
+      55.16666667
+     ]
+    },
+    {
+     "key": "/startups/nejrochek/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      182
+     ]
+    },
+    {
+     "key": "/startups/platforma-slazhivanie/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      113.5
+     ]
+    },
+    {
+     "key": "/startups/vybe/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      73.16666667
+     ]
+    },
+    {
+     "key": "/startups/workaem/",
+     "values": [
+      6,
+      5,
+      50,
+      8.66666667
+     ]
+    },
+    {
+     "key": "/tools/xmlriver/",
+     "values": [
+      6,
+      6,
+      16.66666667,
+      12.66666667
+     ]
+    },
+    {
+     "key": "/design-systems/",
+     "values": [
+      5,
+      5,
+      0,
+      33.4
+     ]
+    },
+    {
+     "key": "/design-systems/taiga-ui/",
+     "values": [
+      5,
+      5,
+      0,
+      425.8
+     ]
+    },
+    {
+     "key": "/fonts/adderley-bold/",
+     "values": [
+      5,
+      5,
+      0,
+      23.6
+     ]
+    },
+    {
+     "key": "/fonts/bonche/",
+     "values": [
+      5,
+      5,
+      40,
+      14.2
+     ]
+    },
+    {
+     "key": "/fonts/cascadiacode/",
+     "values": [
+      5,
+      5,
+      60,
+      41.4
+     ]
+    },
+    {
+     "key": "/fonts/felidae/",
+     "values": [
+      5,
+      5,
+      20,
+      100.4
+     ]
+    },
+    {
+     "key": "/fonts/florisel-script/",
+     "values": [
+      5,
+      5,
+      80,
+      24.6
+     ]
+    },
+    {
+     "key": "/fonts/jost/",
+     "values": [
+      5,
+      5,
+      20,
+      220.4
+     ]
+    },
+    {
+     "key": "/fonts/montserrat-extrabold/",
+     "values": [
+      5,
+      4,
+      80,
+      3.2
+     ]
+    },
+    {
+     "key": "/fonts/muller/",
+     "values": [
+      5,
+      5,
+      20,
+      41.2
+     ]
+    },
+    {
+     "key": "/fonts/nfs-mw/",
+     "values": [
+      5,
+      3,
+      20,
+      77.2
+     ]
+    },
+    {
+     "key": "/fonts/oswald/",
+     "values": [
+      5,
+      5,
+      20,
+      76.8
+     ]
+    },
+    {
+     "key": "/fonts/panama/",
+     "values": [
+      5,
+      5,
+      40,
+      62.4
+     ]
+    },
+    {
+     "key": "/fonts/santa-catarina/",
+     "values": [
+      5,
+      3,
+      20,
+      27.4
+     ]
+    },
+    {
+     "key": "/fonts/source-sans-pro/",
+     "values": [
+      5,
+      4,
+      0,
+      30.8
+     ]
+    },
+    {
+     "key": "/fonts/stengazeta/",
+     "values": [
+      5,
+      5,
+      20,
+      19.4
+     ]
+    },
+    {
+     "key": "/fonts/winston/",
+     "values": [
+      5,
+      5,
+      60,
+      22
+     ]
+    },
+    {
+     "key": "/glossary/ai-first/",
+     "values": [
+      5,
+      5,
+      0,
+      15.4
+     ]
+    },
+    {
+     "key": "/glossary/model-api/",
+     "values": [
+      5,
+      5,
+      40,
+      9.4
+     ]
+    },
+    {
+     "key": "/glossary/reels/",
+     "values": [
+      5,
+      5,
+      20,
+      147.6
+     ]
+    },
+    {
+     "key": "/glossary/vc-ru/",
+     "values": [
+      5,
+      5,
+      20,
+      28.4
+     ]
+    },
+    {
+     "key": "/privacy-generator/",
+     "values": [
+      5,
+      5,
+      40,
+      9.8
+     ]
+    },
+    {
+     "key": "/products/",
+     "values": [
+      5,
+      5,
+      40,
+      64.4
+     ]
+    },
+    {
+     "key": "/site-audit/",
+     "values": [
+      5,
+      5,
+      60,
+      10.8
+     ]
+    },
+    {
+     "key": "/sites/c/business/events/",
+     "values": [
+      5,
+      5,
+      40,
+      122.2
+     ]
+    },
+    {
+     "key": "/sites/lizagoroshko-com/",
+     "values": [
+      5,
+      3,
+      20,
+      63.2
+     ]
+    },
+    {
+     "key": "/startups/hubris/",
+     "values": [
+      5,
+      5,
+      20,
+      14
+     ]
+    },
+    {
+     "key": "/startups/kosareva-cloud/",
+     "values": [
+      5,
+      5,
+      60,
+      7.8
+     ]
+    },
+    {
+     "key": "/startups/lanolstream/",
+     "values": [
+      5,
+      5,
+      20,
+      162.4
+     ]
+    },
+    {
+     "key": "/startups/stikery-i-emodzi-iz-video/",
+     "values": [
+      5,
+      5,
+      20,
+      167.6
+     ]
+    },
+    {
+     "key": "/tools/click-ru/",
+     "values": [
+      5,
+      4,
+      0,
+      46.6
+     ]
+    },
+    {
+     "key": "/tools/metricool/",
+     "values": [
+      5,
+      5,
+      20,
+      44.2
+     ]
+    },
+    {
+     "key": "/tools/unsplash/",
+     "values": [
+      5,
+      5,
+      40,
+      17.2
+     ]
+    },
+    {
+     "key": "/utm-generator/",
+     "values": [
+      5,
+      5,
+      80,
+      11.2
+     ]
+    },
+    {
+     "key": "/art-direction/",
+     "values": [
+      4,
+      4,
+      50,
+      100.75
+     ]
+    },
+    {
+     "key": "/blog/ai-ready-website-checklist/",
+     "values": [
+      4,
+      4,
+      25,
+      11
+     ]
+    },
+    {
+     "key": "/contract-generator/",
+     "values": [
+      4,
+      4,
+      75,
+      3.75
+     ]
+    },
+    {
+     "key": "/design-systems/alfa-core/",
+     "values": [
+      4,
+      4,
+      0,
+      305
+     ]
+    },
+    {
+     "key": "/design-systems/bulma/",
+     "values": [
+      4,
+      1,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/design-systems/shadcn-ui/",
+     "values": [
+      4,
+      4,
+      25,
+      117
+     ]
+    },
+    {
+     "key": "/digest/2026-12-08/",
+     "values": [
+      4,
+      1,
+      0,
+      15.25
+     ]
+    },
+    {
+     "key": "/fonts/denistina/",
+     "values": [
+      4,
+      4,
+      25,
+      18.25
+     ]
+    },
+    {
+     "key": "/fonts/foglihtenno06-crmxz/",
+     "values": [
+      4,
+      4,
+      0,
+      17.75
+     ]
+    },
+    {
+     "key": "/fonts/gogol/",
+     "values": [
+      4,
+      4,
+      0,
+      40.75
+     ]
+    },
+    {
+     "key": "/fonts/heraclito/",
+     "values": [
+      4,
+      4,
+      25,
+      12.25
+     ]
+    },
+    {
+     "key": "/fonts/imperial/",
+     "values": [
+      4,
+      4,
+      50,
+      7.75
+     ]
+    },
+    {
+     "key": "/fonts/new-computer-modern/",
+     "values": [
+      4,
+      4,
+      0,
+      87.75
+     ]
+    },
+    {
+     "key": "/fonts/pangolin/",
+     "values": [
+      4,
+      4,
+      25,
+      14.25
+     ]
+    },
+    {
+     "key": "/fonts/russo-one/",
+     "values": [
+      4,
+      4,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/fonts/spsl-russiachurch/",
+     "values": [
+      4,
+      2,
+      0,
+      70.25
+     ]
+    },
+    {
+     "key": "/fonts/sst/",
+     "values": [
+      4,
+      4,
+      75,
+      4.75
+     ]
+    },
+    {
+     "key": "/fonts/thaloria/",
+     "values": [
+      4,
+      4,
+      25,
+      11.75
+     ]
+    },
+    {
+     "key": "/fonts/vetrino/",
+     "values": [
+      4,
+      4,
+      25,
+      42
+     ]
+    },
+    {
+     "key": "/glossary/chip/",
+     "values": [
+      4,
+      4,
+      50,
+      23.75
+     ]
+    },
+    {
+     "key": "/glossary/content-creator/",
+     "values": [
+      4,
+      4,
+      25,
+      11.5
+     ]
+    },
+    {
+     "key": "/glossary/copilot/",
+     "values": [
+      4,
+      2,
+      0,
+      54
+     ]
+    },
+    {
+     "key": "/glossary/http-3/",
+     "values": [
+      4,
+      3,
+      0,
+      15.25
+     ]
+    },
+    {
+     "key": "/glossary/iconography/",
+     "values": [
+      4,
+      4,
+      25,
+      14.75
+     ]
+    },
+    {
+     "key": "/glossary/loader/",
+     "values": [
+      4,
+      4,
+      75,
+      4
+     ]
+    },
+    {
+     "key": "/glossary/monogram/",
+     "values": [
+      4,
+      1,
+      25,
+      17.25
+     ]
+    },
+    {
+     "key": "/glossary/semantic-similarity/",
+     "values": [
+      4,
+      2,
+      25,
+      11.5
+     ]
+    },
+    {
+     "key": "/glossary/shape-up/",
+     "values": [
+      4,
+      3,
+      25,
+      11.25
+     ]
+    },
+    {
+     "key": "/services/",
+     "values": [
+      4,
+      4,
+      25,
+      26.5
+     ]
+    },
+    {
+     "key": "/services/personal-website/",
+     "values": [
+      4,
+      4,
+      25,
+      55.75
+     ]
+    },
+    {
+     "key": "/sites/c/business/marketing/",
+     "values": [
+      4,
+      2,
+      75,
+      3.25
+     ]
+    },
+    {
+     "key": "/sites/c/education/education/",
+     "values": [
+      4,
+      4,
+      0,
+      32.75
+     ]
+    },
+    {
+     "key": "/sites/c/media/nonprofit/",
+     "values": [
+      4,
+      3,
+      25,
+      11
+     ]
+    },
+    {
+     "key": "/sites/setyaeva-studio-ru/",
+     "values": [
+      4,
+      4,
+      25,
+      303.5
+     ]
+    },
+    {
+     "key": "/startups/aihummer/",
+     "values": [
+      4,
+      4,
+      0,
+      16.25
+     ]
+    },
+    {
+     "key": "/startups/c/obrazovanie/",
+     "values": [
+      4,
+      3,
+      50,
+      128
+     ]
+    },
+    {
+     "key": "/startups/c/telegram-mini-apps/",
+     "values": [
+      4,
+      4,
+      0,
+      185.75
+     ]
+    },
+    {
+     "key": "/startups/doka-lokalnyj-ai-agent/",
+     "values": [
+      4,
+      4,
+      0,
+      28.5
+     ]
+    },
+    {
+     "key": "/startups/goesti/",
+     "values": [
+      4,
+      4,
+      50,
+      7.75
+     ]
+    },
+    {
+     "key": "/startups/htmlkin/",
+     "values": [
+      4,
+      4,
+      0,
+      49.75
+     ]
+    },
+    {
+     "key": "/startups/mindthera-ai/",
+     "values": [
+      4,
+      4,
+      50,
+      11.5
+     ]
+    },
+    {
+     "key": "/startups/moya-skazka-myskazka-ru/",
+     "values": [
+      4,
+      4,
+      50,
+      23
+     ]
+    },
+    {
+     "key": "/startups/nejromisha/",
+     "values": [
+      4,
+      3,
+      100,
+      3
+     ]
+    },
+    {
+     "key": "/startups/passport-ai/",
+     "values": [
+      4,
+      4,
+      75,
+      4
+     ]
+    },
+    {
+     "key": "/startups/prezka-ai/",
+     "values": [
+      4,
+      4,
+      50,
+      7.75
+     ]
+    },
+    {
+     "key": "/startups/qmonitoring/",
+     "values": [
+      4,
+      4,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/startups/songhit/",
+     "values": [
+      4,
+      3,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/startups/t-template/",
+     "values": [
+      4,
+      4,
+      50,
+      13.25
+     ]
+    },
+    {
+     "key": "/startups/tgmart-sozdat-magazin/",
+     "values": [
+      4,
+      2,
+      25,
+      23.75
+     ]
+    },
+    {
+     "key": "/startups/vecta/",
+     "values": [
+      4,
+      4,
+      25,
+      12.25
+     ]
+    },
+    {
+     "key": "/startups/video-v-kruzhok/",
+     "values": [
+      4,
+      4,
+      25,
+      56
+     ]
+    },
+    {
+     "key": "/tools/cal-com/",
+     "values": [
+      4,
+      3,
+      25,
+      11.25
+     ]
+    },
+    {
+     "key": "/tools/compare/hh-ru-vs-superjob/",
+     "values": [
+      4,
+      4,
+      25,
+      11.75
+     ]
+    },
+    {
+     "key": "/tools/compare/max-vs-yandeks-telemost/",
+     "values": [
+      4,
+      3,
+      25,
+      33
+     ]
+    },
+    {
+     "key": "/tools/compare/profi-ru-vs-youdo/",
+     "values": [
+      4,
+      3,
+      50,
+      7.25
+     ]
+    },
+    {
+     "key": "/tools/compare/rutube-vs-vk-video/",
+     "values": [
+      4,
+      4,
+      0,
+      15.25
+     ]
+    },
+    {
+     "key": "/tools/krea/",
+     "values": [
+      4,
+      2,
+      0,
+      14.5
+     ]
+    },
+    {
+     "key": "/tools/maze/",
+     "values": [
+      4,
+      4,
+      25,
+      92.25
+     ]
+    },
+    {
+     "key": "/tools/perfluence/",
+     "values": [
+      4,
+      4,
+      50,
+      7.75
+     ]
+    },
+    {
+     "key": "/tools/tipograf-lebedeva/",
+     "values": [
+      4,
+      4,
+      25,
+      12.25
+     ]
+    },
+    {
+     "key": "/ui-libraries/alfa-icons/",
+     "values": [
+      4,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/art-direction/halftone/",
+     "values": [
+      3,
+      2,
+      66.66666667,
+      5.33333333
+     ]
+    },
+    {
+     "key": "/design-styles/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      705.33333333
+     ]
+    },
+    {
+     "key": "/design-systems/material-3/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/fonts/always-angry/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      5.33333333
+     ]
+    },
+    {
+     "key": "/fonts/arsenica/",
+     "values": [
+      3,
+      3,
+      0,
+      34.33333333
+     ]
+    },
+    {
+     "key": "/fonts/artist-nouveau/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      517.66666667
+     ]
+    },
+    {
+     "key": "/fonts/baystar-script/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/fonts/comfortaa/",
+     "values": [
+      3,
+      3,
+      0,
+      34.66666667
+     ]
+    },
+    {
+     "key": "/fonts/courier-prime/",
+     "values": [
+      3,
+      3,
+      0,
+      25.33333333
+     ]
+    },
+    {
+     "key": "/fonts/damiens/",
+     "values": [
+      3,
+      3,
+      0,
+      22
+     ]
+    },
+    {
+     "key": "/fonts/days-one/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      6
+     ]
+    },
+    {
+     "key": "/fonts/eugusto-cyr/",
+     "values": [
+      3,
+      1,
+      0,
+      38.33333333
+     ]
+    },
+    {
+     "key": "/fonts/fantazyor/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      18
+     ]
+    },
+    {
+     "key": "/fonts/garet/",
+     "values": [
+      3,
+      3,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/good-vibes-pro/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      106
+     ]
+    },
+    {
+     "key": "/fonts/hauora-sans/",
+     "values": [
+      3,
+      3,
+      0,
+      20
+     ]
+    },
+    {
+     "key": "/fonts/hibana/",
+     "values": [
+      3,
+      3,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/iglets/",
+     "values": [
+      3,
+      2,
+      100,
+      1.66666667
+     ]
+    },
+    {
+     "key": "/fonts/journal-wow/",
+     "values": [
+      3,
+      3,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/july-bubble/",
+     "values": [
+      3,
+      3,
+      0,
+      43
+     ]
+    },
+    {
+     "key": "/fonts/konstruktor/",
+     "values": [
+      3,
+      3,
+      0,
+      28
+     ]
+    },
+    {
+     "key": "/fonts/lingua-franca/",
+     "values": [
+      3,
+      3,
+      100,
+      0.66666667
+     ]
+    },
+    {
+     "key": "/fonts/miratrix/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      183.33333333
+     ]
+    },
+    {
+     "key": "/fonts/mont-blanc/",
+     "values": [
+      3,
+      3,
+      0,
+      20.33333333
+     ]
+    },
+    {
+     "key": "/fonts/morfin-sans/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      215.66666667
+     ]
+    },
+    {
+     "key": "/fonts/nautilus-pompilius/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      47.33333333
+     ]
+    },
+    {
+     "key": "/fonts/neue-soviet/",
+     "values": [
+      3,
+      3,
+      0,
+      120.66666667
+     ]
+    },
+    {
+     "key": "/fonts/norwester/",
+     "values": [
+      3,
+      2,
+      0,
+      236.66666667
+     ]
+    },
+    {
+     "key": "/fonts/nudla-thin/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      289.33333333
+     ]
+    },
+    {
+     "key": "/fonts/nunito/",
+     "values": [
+      3,
+      3,
+      0,
+      17.33333333
+     ]
+    },
+    {
+     "key": "/fonts/palatino-linotype/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      19
+     ]
+    },
+    {
+     "key": "/fonts/pinzelan-cyrillic/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/fonts/poiret-one/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      41.33333333
+     ]
+    },
+    {
+     "key": "/fonts/polonium/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      5.66666667
+     ]
+    },
+    {
+     "key": "/fonts/roscherk-sha/",
+     "values": [
+      3,
+      3,
+      0,
+      24.66666667
+     ]
+    },
+    {
+     "key": "/fonts/rounded/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      79.33333333
+     ]
+    },
+    {
+     "key": "/fonts/rurik/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/fonts/ruslan-display/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      13.33333333
+     ]
+    },
+    {
+     "key": "/fonts/smooz/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      16
+     ]
+    },
+    {
+     "key": "/fonts/snell-roundhand/",
+     "values": [
+      3,
+      3,
+      0,
+      93
+     ]
+    },
+    {
+     "key": "/fonts/songer/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      16.33333333
+     ]
+    },
+    {
+     "key": "/fonts/space-ranger-rus/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/fonts/truetypewriter-polyglott/",
+     "values": [
+      3,
+      2,
+      0,
+      62
+     ]
+    },
+    {
+     "key": "/fonts/zing-rust/",
+     "values": [
+      3,
+      2,
+      0,
+      15.66666667
+     ]
+    },
+    {
+     "key": "/glossary/agentic-search/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      86
+     ]
+    },
+    {
+     "key": "/glossary/artifacts/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/glossary/avatar/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      12
+     ]
+    },
+    {
+     "key": "/glossary/commit/",
+     "values": [
+      3,
+      3,
+      0,
+      15.66666667
+     ]
+    },
+    {
+     "key": "/glossary/dev-mode/",
+     "values": [
+      3,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/glossary/fl-ru/",
+     "values": [
+      3,
+      3,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/glossary/free-trial/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      6.66666667
+     ]
+    },
+    {
+     "key": "/glossary/freelance-marketplace/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      469
+     ]
+    },
+    {
+     "key": "/glossary/linear/",
+     "values": [
+      3,
+      3,
+      0,
+      15.33333333
+     ]
+    },
+    {
+     "key": "/glossary/neumorphism/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      49.66666667
+     ]
+    },
+    {
+     "key": "/glossary/niche/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/glossary/placeholder/",
+     "values": [
+      3,
+      1,
+      0,
+      15.66666667
+     ]
+    },
+    {
+     "key": "/glossary/posthog/",
+     "values": [
+      3,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/glossary/radix-ui/",
+     "values": [
+      3,
+      3,
+      0,
+      197
+     ]
+    },
+    {
+     "key": "/glossary/skeleton-screen/",
+     "values": [
+      3,
+      3,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/glossary/wordmark/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/semantics/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/sites/c/business/travel/",
+     "values": [
+      3,
+      3,
+      0,
+      252.33333333
+     ]
+    },
+    {
+     "key": "/sites/c/other/nonprofit/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/sites/c/portfolio/",
+     "values": [
+      3,
+      3,
+      0,
+      110.66666667
+     ]
+    },
+    {
+     "key": "/startups/aerobim/",
+     "values": [
+      3,
+      3,
+      0,
+      113.66666667
+     ]
+    },
+    {
+     "key": "/startups/ajva/",
+     "values": [
+      3,
+      3,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/startups/botbotan-ii-repetitor/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      11
+     ]
+    },
+    {
+     "key": "/startups/c/marketing-sales/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/startups/chatly-umnyj-assistent/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/startups/creatormusic/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      11.66666667
+     ]
+    },
+    {
+     "key": "/startups/feberra-ii-kontent/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      21.66666667
+     ]
+    },
+    {
+     "key": "/startups/geo-scout/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      8
+     ]
+    },
+    {
+     "key": "/startups/georisk/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      74.33333333
+     ]
+    },
+    {
+     "key": "/startups/gravitysales/",
+     "values": [
+      3,
+      1,
+      0,
+      426.33333333
+     ]
+    },
+    {
+     "key": "/startups/hireseeker/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      70.33333333
+     ]
+    },
+    {
+     "key": "/startups/infokly-codeboard/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/startups/levsha-ai-studio/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/startups/lumio/",
+     "values": [
+      3,
+      3,
+      0,
+      15.33333333
+     ]
+    },
+    {
+     "key": "/startups/maskgate/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10.66666667
+     ]
+    },
+    {
+     "key": "/startups/mirnyj/",
+     "values": [
+      3,
+      3,
+      66.66666667,
+      6.66666667
+     ]
+    },
+    {
+     "key": "/startups/mnogoreels/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      12.33333333
+     ]
+    },
+    {
+     "key": "/startups/mynutri/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      49
+     ]
+    },
+    {
+     "key": "/startups/nimbleflow/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      377.66666667
+     ]
+    },
+    {
+     "key": "/startups/okrest/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      938
+     ]
+    },
+    {
+     "key": "/startups/otpravka-v-max-po-nomeru/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/startups/sdelaj-hit/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      11.33333333
+     ]
+    },
+    {
+     "key": "/startups/stol-pisatelya/",
+     "values": [
+      3,
+      3,
+      0,
+      211
+     ]
+    },
+    {
+     "key": "/startups/synchra-24/",
+     "values": [
+      3,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/startups/t-bank-mcp/",
+     "values": [
+      3,
+      3,
+      0,
+      139.66666667
+     ]
+    },
+    {
+     "key": "/startups/talkgym/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      31.33333333
+     ]
+    },
+    {
+     "key": "/startups/uchu/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10.33333333
+     ]
+    },
+    {
+     "key": "/startups/vidna/",
+     "values": [
+      3,
+      3,
+      0,
+      47.33333333
+     ]
+    },
+    {
+     "key": "/startups/volsmap/",
+     "values": [
+      3,
+      3,
+      0,
+      15.33333333
+     ]
+    },
+    {
+     "key": "/startups/wikibrain/",
+     "values": [
+      3,
+      2,
+      0,
+      1896.66666667
+     ]
+    },
+    {
+     "key": "/startups/zapuskai/",
+     "values": [
+      3,
+      2,
+      0,
+      378.66666667
+     ]
+    },
+    {
+     "key": "/tools/aeza/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      72.66666667
+     ]
+    },
+    {
+     "key": "/tools/are-na/",
+     "values": [
+      3,
+      3,
+      0,
+      395.33333333
+     ]
+    },
+    {
+     "key": "/tools/audacity/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      12.33333333
+     ]
+    },
+    {
+     "key": "/tools/awwwards/",
+     "values": [
+      3,
+      3,
+      0,
+      58.66666667
+     ]
+    },
+    {
+     "key": "/tools/binance-pay/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      14.66666667
+     ]
+    },
+    {
+     "key": "/tools/bitriks24-sayty/",
+     "values": [
+      3,
+      1,
+      0,
+      409
+     ]
+    },
+    {
+     "key": "/tools/botfather/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      10.66666667
+     ]
+    },
+    {
+     "key": "/tools/brave-search/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      11
+     ]
+    },
+    {
+     "key": "/tools/compare/alisa-vs-perplexity/",
+     "values": [
+      3,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/tools/compare/cloud-ru-vs-yandex-cloud/",
+     "values": [
+      3,
+      3,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/tools/compare/cloudflare-workers-vs-github-pages/",
+     "values": [
+      3,
+      2,
+      33.33333333,
+      12.33333333
+     ]
+    },
+    {
+     "key": "/tools/compare/cloudpayments-vs-yukassa/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      412.66666667
+     ]
+    },
+    {
+     "key": "/tools/compare/genspark-vs-perplexity/",
+     "values": [
+      3,
+      2,
+      0,
+      14.66666667
+     ]
+    },
+    {
+     "key": "/tools/compare/ghostty-vs-oh-my-zsh/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      380.33333333
+     ]
+    },
+    {
+     "key": "/tools/compare/google-calendar-vs-yandeks-kalendar/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/tools/compare/google-drive-vs-yandeks-disk/",
+     "values": [
+      3,
+      2,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/tools/compare/grok-vs-qwen/",
+     "values": [
+      3,
+      3,
+      0,
+      66.33333333
+     ]
+    },
+    {
+     "key": "/tools/compare/hugging-face-vs-lm-studio/",
+     "values": [
+      3,
+      3,
+      0,
+      15.33333333
+     ]
+    },
+    {
+     "key": "/tools/compare/lucidchart-vs-miro/",
+     "values": [
+      3,
+      1,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/tools/compare/memberstack-vs-tribute/",
+     "values": [
+      3,
+      3,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/tools/compare/qrator-vs-stormwall/",
+     "values": [
+      3,
+      2,
+      0,
+      51.66666667
+     ]
+    },
+    {
+     "key": "/tools/compare/vk-cloud-vs-yandex-cloud/",
+     "values": [
+      3,
+      3,
+      0,
+      29
+     ]
+    },
+    {
+     "key": "/tools/fly-io/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      30.66666667
+     ]
+    },
+    {
+     "key": "/tools/formspree/",
+     "values": [
+      3,
+      3,
+      0,
+      18.66666667
+     ]
+    },
+    {
+     "key": "/tools/getmatch/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      208.66666667
+     ]
+    },
+    {
+     "key": "/tools/gigachat/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      104.33333333
+     ]
+    },
+    {
+     "key": "/tools/gitbook/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/tools/kwork/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      77
+     ]
+    },
+    {
+     "key": "/tools/linktree/",
+     "values": [
+      3,
+      3,
+      0,
+      31.66666667
+     ]
+    },
+    {
+     "key": "/tools/livedune/",
+     "values": [
+      3,
+      1,
+      0,
+      15.33333333
+     ]
+    },
+    {
+     "key": "/tools/netpeak-spider/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      292.33333333
+     ]
+    },
+    {
+     "key": "/tools/resend/",
+     "values": [
+      3,
+      3,
+      0,
+      16.33333333
+     ]
+    },
+    {
+     "key": "/tools/slidev/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      10
+     ]
+    },
+    {
+     "key": "/tools/storyset/",
+     "values": [
+      3,
+      3,
+      0,
+      38
+     ]
+    },
+    {
+     "key": "/tools/substack/",
+     "values": [
+      3,
+      2,
+      66.66666667,
+      5
+     ]
+    },
+    {
+     "key": "/tools/tally/",
+     "values": [
+      3,
+      3,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/tools/tauri/",
+     "values": [
+      3,
+      3,
+      0,
+      18.33333333
+     ]
+    },
+    {
+     "key": "/tools/windsurf/",
+     "values": [
+      3,
+      3,
+      33.33333333,
+      12.66666667
+     ]
+    },
+    {
+     "key": "/ui-libraries/ant-design-pro/",
+     "values": [
+      3,
+      3,
+      0,
+      39
+     ]
+    },
+    {
+     "key": "/agents/",
+     "values": [
+      2,
+      2,
+      50,
+      78.5
+     ]
+    },
+    {
+     "key": "/blog/free-seo-audit-tools/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/card/",
+     "values": [
+      2,
+      2,
+      0,
+      887.5
+     ]
+    },
+    {
+     "key": "/cases/evgeniya-perlova/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/cases/uraldoma/",
+     "values": [
+      2,
+      2,
+      0,
+      130.5
+     ]
+    },
+    {
+     "key": "/design-systems/base-ui/",
+     "values": [
+      2,
+      2,
+      0,
+      21.5
+     ]
+    },
+    {
+     "key": "/design-systems/carbon/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/design-systems/gravity-ui/",
+     "values": [
+      2,
+      2,
+      0,
+      16.5
+     ]
+    },
+    {
+     "key": "/design-systems/kontur-ui/",
+     "values": [
+      2,
+      2,
+      0,
+      58.5
+     ]
+    },
+    {
+     "key": "/design-systems/mantine/",
+     "values": [
+      2,
+      2,
+      0,
+      20.5
+     ]
+    },
+    {
+     "key": "/design-systems/mui/",
+     "values": [
+      2,
+      2,
+      50,
+      123.5
+     ]
+    },
+    {
+     "key": "/design-systems/naive-ui/",
+     "values": [
+      2,
+      2,
+      0,
+      26
+     ]
+    },
+    {
+     "key": "/design-systems/once-ui/",
+     "values": [
+      2,
+      1,
+      50,
+      15
+     ]
+    },
+    {
+     "key": "/design-systems/prime/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/design-systems/untitled-ui/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/design-systems/zard-ui/",
+     "values": [
+      2,
+      1,
+      0,
+      19
+     ]
+    },
+    {
+     "key": "/en",
+     "values": [
+      2,
+      2,
+      0,
+      59.5
+     ]
+    },
+    {
+     "key": "/fonts/129-fatboy/",
+     "values": [
+      2,
+      2,
+      50,
+      12
+     ]
+    },
+    {
+     "key": "/fonts/5by7/",
+     "values": [
+      2,
+      2,
+      0,
+      199.5
+     ]
+    },
+    {
+     "key": "/fonts/age/",
+     "values": [
+      2,
+      2,
+      0,
+      28
+     ]
+    },
+    {
+     "key": "/fonts/alcotton/",
+     "values": [
+      2,
+      1,
+      0,
+      251.5
+     ]
+    },
+    {
+     "key": "/fonts/alte-din-1451-mittelschrift/",
+     "values": [
+      2,
+      2,
+      50,
+      8.5
+     ]
+    },
+    {
+     "key": "/fonts/arcane/",
+     "values": [
+      2,
+      2,
+      50,
+      86
+     ]
+    },
+    {
+     "key": "/fonts/attack-type/",
+     "values": [
+      2,
+      2,
+      50,
+      10
+     ]
+    },
+    {
+     "key": "/fonts/audex/",
+     "values": [
+      2,
+      2,
+      0,
+      23
+     ]
+    },
+    {
+     "key": "/fonts/bicubik/",
+     "values": [
+      2,
+      2,
+      50,
+      31
+     ]
+    },
+    {
+     "key": "/fonts/blackersans-pro/",
+     "values": [
+      2,
+      1,
+      0,
+      14.5
+     ]
+    },
+    {
+     "key": "/fonts/brushboy/",
+     "values": [
+      2,
+      2,
+      0,
+      157.5
+     ]
+    },
+    {
+     "key": "/fonts/buba/",
+     "values": [
+      2,
+      2,
+      50,
+      10
+     ]
+    },
+    {
+     "key": "/fonts/buyan/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/fonts/carmen/",
+     "values": [
+      2,
+      2,
+      0,
+      33.5
+     ]
+    },
+    {
+     "key": "/fonts/catallina/",
+     "values": [
+      2,
+      2,
+      0,
+      19.5
+     ]
+    },
+    {
+     "key": "/fonts/cheque/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/debby/",
+     "values": [
+      2,
+      2,
+      0,
+      281.5
+     ]
+    },
+    {
+     "key": "/fonts/decor-initial/",
+     "values": [
+      2,
+      2,
+      0,
+      23.5
+     ]
+    },
+    {
+     "key": "/fonts/district/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/doloman-pavljenko/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/fonts/doppelganger/",
+     "values": [
+      2,
+      2,
+      0,
+      33.5
+     ]
+    },
+    {
+     "key": "/fonts/drazki-9/",
+     "values": [
+      2,
+      2,
+      0,
+      57.5
+     ]
+    },
+    {
+     "key": "/fonts/ekran/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/elfabe/",
+     "values": [
+      2,
+      2,
+      50,
+      11.5
+     ]
+    },
+    {
+     "key": "/fonts/forte-sha-cyr/",
+     "values": [
+      2,
+      2,
+      0,
+      21
+     ]
+    },
+    {
+     "key": "/fonts/freeserif/",
+     "values": [
+      2,
+      2,
+      0,
+      87.5
+     ]
+    },
+    {
+     "key": "/fonts/ghastly-panic/",
+     "values": [
+      2,
+      2,
+      50,
+      55.5
+     ]
+    },
+    {
+     "key": "/fonts/hack/",
+     "values": [
+      2,
+      2,
+      50,
+      13.5
+     ]
+    },
+    {
+     "key": "/fonts/irch/",
+     "values": [
+      2,
+      2,
+      100,
+      7
+     ]
+    },
+    {
+     "key": "/fonts/jun/",
+     "values": [
+      2,
+      1,
+      0,
+      17
+     ]
+    },
+    {
+     "key": "/fonts/kazuki-reiwa/",
+     "values": [
+      2,
+      2,
+      0,
+      19
+     ]
+    },
+    {
+     "key": "/fonts/lavka/",
+     "values": [
+      2,
+      2,
+      0,
+      28
+     ]
+    },
+    {
+     "key": "/fonts/literature-decor/",
+     "values": [
+      2,
+      2,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/fonts/lobster/",
+     "values": [
+      2,
+      2,
+      0,
+      299
+     ]
+    },
+    {
+     "key": "/fonts/matchup/",
+     "values": [
+      2,
+      1,
+      0,
+      16
+     ]
+    },
+    {
+     "key": "/fonts/micra/",
+     "values": [
+      2,
+      2,
+      0,
+      20.5
+     ]
+    },
+    {
+     "key": "/fonts/mihey/",
+     "values": [
+      2,
+      2,
+      50,
+      14
+     ]
+    },
+    {
+     "key": "/fonts/moiamova/",
+     "values": [
+      2,
+      2,
+      50,
+      14
+     ]
+    },
+    {
+     "key": "/fonts/molot/",
+     "values": [
+      2,
+      2,
+      50,
+      7
+     ]
+    },
+    {
+     "key": "/fonts/moniqa/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/fonts/most-wazted/",
+     "values": [
+      2,
+      2,
+      0,
+      146
+     ]
+    },
+    {
+     "key": "/fonts/multitype-lines-columns/",
+     "values": [
+      2,
+      2,
+      100,
+      0.5
+     ]
+    },
+    {
+     "key": "/fonts/museo-sans-cyrl/",
+     "values": [
+      2,
+      1,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/fonts/new-standard/",
+     "values": [
+      2,
+      2,
+      50,
+      14
+     ]
+    },
+    {
+     "key": "/fonts/noto-sans-condensed/",
+     "values": [
+      2,
+      2,
+      0,
+      360.5
+     ]
+    },
+    {
+     "key": "/fonts/old-standard-tt/",
+     "values": [
+      2,
+      2,
+      0,
+      24.5
+     ]
+    },
+    {
+     "key": "/fonts/oprah/",
+     "values": [
+      2,
+      2,
+      50,
+      9
+     ]
+    },
+    {
+     "key": "/fonts/ouroboros-regular/",
+     "values": [
+      2,
+      2,
+      0,
+      89.5
+     ]
+    },
+    {
+     "key": "/fonts/pastry-chef-cyrillic/",
+     "values": [
+      2,
+      1,
+      50,
+      468.5
+     ]
+    },
+    {
+     "key": "/fonts/patsy-sans/",
+     "values": [
+      2,
+      2,
+      50,
+      8.5
+     ]
+    },
+    {
+     "key": "/fonts/postertoaster/",
+     "values": [
+      2,
+      2,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/fonts/prosto-one/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/fonts/random-grotesque/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/fonts/retrogression/",
+     "values": [
+      2,
+      2,
+      0,
+      29
+     ]
+    },
+    {
+     "key": "/fonts/riviera/",
+     "values": [
+      2,
+      2,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/fonts/roboto/",
+     "values": [
+      2,
+      2,
+      0,
+      23
+     ]
+    },
+    {
+     "key": "/fonts/rodchenko/",
+     "values": [
+      2,
+      2,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/fonts/rundstein-stencil/",
+     "values": [
+      2,
+      2,
+      50,
+      11.5
+     ]
+    },
+    {
+     "key": "/fonts/sambia/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/fonts/scribble/",
+     "values": [
+      2,
+      2,
+      0,
+      130.5
+     ]
+    },
+    {
+     "key": "/fonts/shoebox/",
+     "values": [
+      2,
+      2,
+      50,
+      14
+     ]
+    },
+    {
+     "key": "/fonts/solena/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/fonts/sprite-graffiti/",
+     "values": [
+      2,
+      2,
+      0,
+      100
+     ]
+    },
+    {
+     "key": "/fonts/steelfish/",
+     "values": [
+      2,
+      2,
+      0,
+      26.5
+     ]
+    },
+    {
+     "key": "/fonts/svetka-type/",
+     "values": [
+      2,
+      2,
+      50,
+      13.5
+     ]
+    },
+    {
+     "key": "/fonts/tataric/",
+     "values": [
+      2,
+      2,
+      0,
+      19.5
+     ]
+    },
+    {
+     "key": "/fonts/templegarten/",
+     "values": [
+      2,
+      1,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/fonts/theano-didot/",
+     "values": [
+      2,
+      2,
+      0,
+      102
+     ]
+    },
+    {
+     "key": "/fonts/vcr-osd-mono/",
+     "values": [
+      2,
+      2,
+      50,
+      9.5
+     ]
+    },
+    {
+     "key": "/fonts/wolgadeutsche/",
+     "values": [
+      2,
+      2,
+      0,
+      60.5
+     ]
+    },
+    {
+     "key": "/glossary/blogger/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/copyright/",
+     "values": [
+      2,
+      1,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/design-handoff/",
+     "values": [
+      2,
+      2,
+      0,
+      38
+     ]
+    },
+    {
+     "key": "/glossary/design-review/",
+     "values": [
+      2,
+      2,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/glossary/entity/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/font/",
+     "values": [
+      2,
+      2,
+      0,
+      44
+     ]
+    },
+    {
+     "key": "/glossary/gradient/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/hero-section/",
+     "values": [
+      2,
+      2,
+      50,
+      23
+     ]
+    },
+    {
+     "key": "/glossary/human-interface-guidelines/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/glossary/local-llm/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/minimalism/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/glossary/mixpanel/",
+     "values": [
+      2,
+      1,
+      0,
+      63.5
+     ]
+    },
+    {
+     "key": "/glossary/moodboard/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/glossary/netlify/",
+     "values": [
+      2,
+      2,
+      50,
+      849.5
+     ]
+    },
+    {
+     "key": "/glossary/neural-network/",
+     "values": [
+      2,
+      2,
+      50,
+      976.5
+     ]
+    },
+    {
+     "key": "/glossary/pas/",
+     "values": [
+      2,
+      1,
+      50,
+      8
+     ]
+    },
+    {
+     "key": "/glossary/pivot/",
+     "values": [
+      2,
+      2,
+      50,
+      96.5
+     ]
+    },
+    {
+     "key": "/glossary/problem-solution-fit/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/product-delivery/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/glossary/readymag/",
+     "values": [
+      2,
+      1,
+      50,
+      43
+     ]
+    },
+    {
+     "key": "/glossary/scroll/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/glossary/serif/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/glossary/sponsored/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/glossary/tabs/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/glossary/telegram-search/",
+     "values": [
+      2,
+      2,
+      50,
+      9
+     ]
+    },
+    {
+     "key": "/glossary/toast-notification/",
+     "values": [
+      2,
+      2,
+      50,
+      7
+     ]
+    },
+    {
+     "key": "/glossary/ux-sitemap/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/glossary/widget/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/libraries/",
+     "values": [
+      2,
+      2,
+      0,
+      472
+     ]
+    },
+    {
+     "key": "/partners/",
+     "values": [
+      2,
+      2,
+      50,
+      138.5
+     ]
+    },
+    {
+     "key": "/redirect",
+     "values": [
+      2,
+      2,
+      50,
+      15.5
+     ]
+    },
+    {
+     "key": "/sites/atelier-kowalski-tilda-ws/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/sites/c/business/psychology/",
+     "values": [
+      2,
+      2,
+      0,
+      252
+     ]
+    },
+    {
+     "key": "/sites/c/event/",
+     "values": [
+      2,
+      2,
+      50,
+      1007
+     ]
+    },
+    {
+     "key": "/sites/c/other/education/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/sites/c/portfolio/interior/",
+     "values": [
+      2,
+      1,
+      0,
+      566
+     ]
+    },
+    {
+     "key": "/sites/honigarde-ru/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/sites/julia-ryabchenkova-tilda-ws/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/sites/madeon-studio/",
+     "values": [
+      2,
+      1,
+      0,
+      19.5
+     ]
+    },
+    {
+     "key": "/sites/mialine-ru/",
+     "values": [
+      2,
+      2,
+      50,
+      12
+     ]
+    },
+    {
+     "key": "/sites/outmeet-tilda-ws/",
+     "values": [
+      2,
+      2,
+      50,
+      9
+     ]
+    },
+    {
+     "key": "/startups/aiesa-ru-api-dlya-rechi/",
+     "values": [
+      2,
+      2,
+      0,
+      21.5
+     ]
+    },
+    {
+     "key": "/startups/c/ai/",
+     "values": [
+      2,
+      2,
+      50,
+      65
+     ]
+    },
+    {
+     "key": "/startups/c/finansy/",
+     "values": [
+      2,
+      2,
+      0,
+      1644
+     ]
+    },
+    {
+     "key": "/startups/c/for-developers/",
+     "values": [
+      2,
+      1,
+      0,
+      24
+     ]
+    },
+    {
+     "key": "/startups/c/nejroseti-marketing-prodaji/",
+     "values": [
+      2,
+      1,
+      0,
+      197.5
+     ]
+    },
+    {
+     "key": "/startups/c/uslugi/",
+     "values": [
+      2,
+      2,
+      0,
+      72
+     ]
+    },
+    {
+     "key": "/startups/connecta/",
+     "values": [
+      2,
+      2,
+      50,
+      12
+     ]
+    },
+    {
+     "key": "/startups/decision-matrix-ai/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/startups/ecommetriya/",
+     "values": [
+      2,
+      2,
+      50,
+      8.5
+     ]
+    },
+    {
+     "key": "/startups/emuser/",
+     "values": [
+      2,
+      2,
+      0,
+      82
+     ]
+    },
+    {
+     "key": "/startups/finrazbor/",
+     "values": [
+      2,
+      2,
+      50,
+      40.5
+     ]
+    },
+    {
+     "key": "/startups/fleshka/",
+     "values": [
+      2,
+      2,
+      0,
+      15.5
+     ]
+    },
+    {
+     "key": "/startups/gemdoc/",
+     "values": [
+      2,
+      2,
+      50,
+      8.5
+     ]
+    },
+    {
+     "key": "/startups/generator-kp/",
+     "values": [
+      2,
+      2,
+      0,
+      106
+     ]
+    },
+    {
+     "key": "/startups/get-well/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/startups/goods-hands/",
+     "values": [
+      2,
+      2,
+      0,
+      17
+     ]
+    },
+    {
+     "key": "/startups/harvi/",
+     "values": [
+      2,
+      2,
+      100,
+      0
+     ]
+    },
+    {
+     "key": "/startups/isweesh/",
+     "values": [
+      2,
+      2,
+      50,
+      32.5
+     ]
+    },
+    {
+     "key": "/startups/kanalik/",
+     "values": [
+      2,
+      2,
+      50,
+      347
+     ]
+    },
+    {
+     "key": "/startups/kinometch/",
+     "values": [
+      2,
+      2,
+      0,
+      28
+     ]
+    },
+    {
+     "key": "/startups/klipni/",
+     "values": [
+      2,
+      1,
+      0,
+      16
+     ]
+    },
+    {
+     "key": "/startups/kontent-most/",
+     "values": [
+      2,
+      2,
+      0,
+      20
+     ]
+    },
+    {
+     "key": "/startups/legalsimple/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/startups/litkarta/",
+     "values": [
+      2,
+      2,
+      50,
+      1999.5
+     ]
+    },
+    {
+     "key": "/startups/litkritik/",
+     "values": [
+      2,
+      2,
+      0,
+      232.5
+     ]
+    },
+    {
+     "key": "/startups/logarifmika/",
+     "values": [
+      2,
+      2,
+      0,
+      15
+     ]
+    },
+    {
+     "key": "/startups/logishift/",
+     "values": [
+      2,
+      1,
+      0,
+      646.5
+     ]
+    },
+    {
+     "key": "/startups/marketly/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/startups/mediczinskie-kommunikaczii/",
+     "values": [
+      2,
+      2,
+      50,
+      9.5
+     ]
+    },
+    {
+     "key": "/startups/midex-oracle/",
+     "values": [
+      2,
+      2,
+      0,
+      154
+     ]
+    },
+    {
+     "key": "/startups/nanimai/",
+     "values": [
+      2,
+      2,
+      50,
+      9.5
+     ]
+    },
+    {
+     "key": "/startups/platforma-kolczo/",
+     "values": [
+      2,
+      2,
+      0,
+      17.5
+     ]
+    },
+    {
+     "key": "/startups/rapport-ai/",
+     "values": [
+      2,
+      2,
+      50,
+      11
+     ]
+    },
+    {
+     "key": "/startups/routineops/",
+     "values": [
+      2,
+      2,
+      0,
+      45
+     ]
+    },
+    {
+     "key": "/startups/seofetcher/",
+     "values": [
+      2,
+      2,
+      0,
+      39
+     ]
+    },
+    {
+     "key": "/startups/shmotki/",
+     "values": [
+      2,
+      2,
+      50,
+      9.5
+     ]
+    },
+    {
+     "key": "/startups/solvit/",
+     "values": [
+      2,
+      2,
+      50,
+      14
+     ]
+    },
+    {
+     "key": "/startups/soshlos/",
+     "values": [
+      2,
+      2,
+      0,
+      562
+     ]
+    },
+    {
+     "key": "/startups/sprutmonitor/",
+     "values": [
+      2,
+      2,
+      50,
+      7.5
+     ]
+    },
+    {
+     "key": "/startups/ta-samaya-anketa/",
+     "values": [
+      2,
+      2,
+      100,
+      1.5
+     ]
+    },
+    {
+     "key": "/startups/tabrika/",
+     "values": [
+      2,
+      2,
+      0,
+      17.5
+     ]
+    },
+    {
+     "key": "/startups/trenazhyor-marketologa/",
+     "values": [
+      2,
+      2,
+      100,
+      1
+     ]
+    }
+   ]
+  },
+  "daily": {
+   "totals": [
+    3204,
+    2740
+   ],
+   "rows": [
+    {
+     "key": "2026-11-14",
+     "values": [
+      85,
+      78
+     ]
+    },
+    {
+     "key": "2026-11-15",
+     "values": [
+      82,
+      78
+     ]
+    },
+    {
+     "key": "2026-11-16",
+     "values": [
+      117,
+      113
+     ]
+    },
+    {
+     "key": "2026-11-17",
+     "values": [
+      91,
+      86
+     ]
+    },
+    {
+     "key": "2026-11-18",
+     "values": [
+      97,
+      89
+     ]
+    },
+    {
+     "key": "2026-11-19",
+     "values": [
+      129,
+      121
+     ]
+    },
+    {
+     "key": "2026-11-20",
+     "values": [
+      70,
+      69
+     ]
+    },
+    {
+     "key": "2026-11-21",
+     "values": [
+      64,
+      61
+     ]
+    },
+    {
+     "key": "2026-11-22",
+     "values": [
+      78,
+      78
+     ]
+    },
+    {
+     "key": "2026-11-23",
+     "values": [
+      84,
+      83
+     ]
+    },
+    {
+     "key": "2026-11-24",
+     "values": [
+      79,
+      72
+     ]
+    },
+    {
+     "key": "2026-11-25",
+     "values": [
+      120,
+      114
+     ]
+    },
+    {
+     "key": "2026-11-26",
+     "values": [
+      108,
+      100
+     ]
+    },
+    {
+     "key": "2026-11-27",
+     "values": [
+      92,
+      85
+     ]
+    },
+    {
+     "key": "2026-11-28",
+     "values": [
+      86,
+      82
+     ]
+    },
+    {
+     "key": "2026-11-29",
+     "values": [
+      76,
+      72
+     ]
+    },
+    {
+     "key": "2026-11-30",
+     "values": [
+      119,
+      116
+     ]
+    },
+    {
+     "key": "2026-12-01",
+     "values": [
+      134,
+      131
+     ]
+    },
+    {
+     "key": "2026-12-02",
+     "values": [
+      169,
+      156
+     ]
+    },
+    {
+     "key": "2026-12-03",
+     "values": [
+      207,
+      201
+     ]
+    },
+    {
+     "key": "2026-12-04",
+     "values": [
+      197,
+      176
+     ]
+    },
+    {
+     "key": "2026-12-05",
+     "values": [
+      100,
+      97
+     ]
+    },
+    {
+     "key": "2026-12-06",
+     "values": [
+      112,
+      103
+     ]
+    },
+    {
+     "key": "2026-12-07",
+     "values": [
+      146,
+      142
+     ]
+    },
+    {
+     "key": "2026-12-08",
+     "values": [
+      127,
+      115
+     ]
+    },
+    {
+     "key": "2026-12-09",
+     "values": [
+      142,
+      135
+     ]
+    },
+    {
+     "key": "2026-12-10",
+     "values": [
+      149,
+      141
+     ]
+    },
+    {
+     "key": "2026-12-11",
+     "values": [
+      144,
+      134
+     ]
+    }
+   ]
+  },
+  "goalsAny": {
+   "totals": [
+    622
+   ],
+   "rows": [
+    {
+     "key": "Search engine traffic",
+     "values": [
+      294
+     ]
+    },
+    {
+     "key": "Direct traffic",
+     "values": [
+      238
+     ]
+    },
+    {
+     "key": "Link traffic",
+     "values": [
+      64
+     ]
+    },
+    {
+     "key": "Internal traffic",
+     "values": [
+      19
+     ]
+    },
+    {
+     "key": "Social network traffic",
+     "values": [
+      7
+     ]
+    }
+   ]
+  },
+  "leads": {
+   "goals": [
+    {
+     "id": 683171301,
+     "name": "Заявка с сайта (форма)"
+    },
+    {
+     "id": 678987064,
+     "name": "Автоцель: отправка формы"
+    },
+    {
+     "id": 683171348,
+     "name": "Запись на консультацию (календарь)"
+    }
+   ],
+   "bySource": {
+    "totals": [
+     3,
+     77,
+     4
+    ],
+    "rows": [
+     {
+      "key": "Direct traffic",
+      "values": [
+       3,
+       28,
+       3
+      ]
+     },
+     {
+      "key": "Internal traffic",
+      "values": [
+       0,
+       12,
+       0
+      ]
+     },
+     {
+      "key": "Search engine traffic",
+      "values": [
+       0,
+       36,
+       1
+      ]
+     },
+     {
+      "key": "Social network traffic",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   "byLanding": {
+    "totals": [
+     3,
+     77,
+     4
+    ],
+    "rows": [
+     {
+      "key": "/",
+      "values": [
+       3,
+       11,
+       2
+      ]
+     },
+     {
+      "key": "/account/",
+      "values": [
+       0,
+       16,
+       0
+      ]
+     },
+     {
+      "key": "/design-systems/admiral-ds/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/design-systems/react-aria/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/5by7/",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/adderley-bold/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/geo-audit/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/glossary/product/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/seo-audit/",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "/site-audit/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/lizagoroshko-com/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/multanov-com/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/secretbiz-ru-jev-crystal/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/startups/audience-help/",
+      "values": [
+       0,
+       5,
+       0
+      ]
+     },
+     {
+      "key": "/startups/blix-auto/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/business-scout/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/startups/chto-smotrim/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/emuser/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/kanalik/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/koroche-pereskaz-youtube/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/logishift/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/marketplejs-datasetov/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/nejroinzhener/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/psy-dnevnik-emoczij-ai/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/rezon/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/routineops/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/startups/yetreply-telegram-autrich/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/youtube-v-tekst/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/zapuskai/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/tools/click-ru/",
+      "values": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "key": "/tools/cohere/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/tools/refero/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/ui-libraries/aceternity-ui-pro/",
+      "values": [
+       0,
+       0,
+       1
+      ]
+     }
+    ]
+   },
+   "daily": {
+    "totals": [
+     3,
+     77,
+     4
+    ],
+    "rows": [
+     {
+      "key": "2026-11-14",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-15",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-16",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-17",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-18",
+      "values": [
+       1,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-20",
+      "values": [
+       1,
+       2,
+       1
+      ]
+     },
+     {
+      "key": "2026-11-21",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-24",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-27",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-28",
+      "values": [
+       0,
+       5,
+       0
+      ]
+     },
+     {
+      "key": "2026-11-30",
+      "values": [
+       0,
+       5,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-01",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-02",
+      "values": [
+       0,
+       10,
+       1
+      ]
+     },
+     {
+      "key": "2026-12-03",
+      "values": [
+       0,
+       7,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-04",
+      "values": [
+       0,
+       6,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-05",
+      "values": [
+       0,
+       7,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-06",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-07",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-09",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-10",
+      "values": [
+       1,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "2026-12-11",
+      "values": [
+       0,
+       2,
+       2
+      ]
+     }
+    ]
+   },
+   "byLanding90": {
+    "totals": [
+     3,
+     100,
+     4
+    ],
+    "rows": [
+     {
+      "key": "/",
+      "values": [
+       3,
+       21,
+       2
+      ]
+     },
+     {
+      "key": "/account/",
+      "values": [
+       0,
+       16,
+       0
+      ]
+     },
+     {
+      "key": "/design-systems/admiral-ds/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/design-systems/react-aria/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/5by7/",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "/fonts/adderley-bold/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/geo-audit/",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "/glossary/product/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/glossary/topvisor/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/seo-audit/",
+      "values": [
+       0,
+       4,
+       0
+      ]
+     },
+     {
+      "key": "/site-audit/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/sites/lizagoroshko-com/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/multanov-com/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/sites/secretbiz-ru-jev-crystal/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/startups/audience-help/",
+      "values": [
+       0,
+       5,
+       0
+      ]
+     },
+     {
+      "key": "/startups/blix-auto/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/business-scout/",
+      "values": [
+       0,
+       3,
+       0
+      ]
+     },
+     {
+      "key": "/startups/chto-smotrim/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/doka-lokalnyj-ai-agent/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/emuser/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/georisk/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/interview-boost-ai/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/kanalik/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/koroche-pereskaz-youtube/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/lanolstream/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/logishift/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/marketplejs-datasetov/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/medstat-pro/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/nejrochek/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/nejroinzhener/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/psy-dnevnik-emoczij-ai/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/rezon/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/routineops/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/startups/servis-ochen-szhatyh-url/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/yetreply-telegram-autrich/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/youtube-v-tekst/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/startups/zapuskai/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/tools/click-ru/",
+      "values": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "key": "/tools/cohere/",
+      "values": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "key": "/tools/refero/",
+      "values": [
+       0,
+       2,
+       0
+      ]
+     },
+     {
+      "key": "/ui-libraries/aceternity-ui-pro/",
+      "values": [
+       0,
+       0,
+       1
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
