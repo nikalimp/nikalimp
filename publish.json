@@ -2,6 +2,9 @@
   "project": "nikalimp.ru",
   "repo": "nikalimp/nikalimp",
   "site_dir": ".site",
+  "targets": {
+    "prod": { "url": "https://nikalimp.ru", "ftp_dir_secret": "FTP_DIR", "ssh_dir_secret": "SITE_DIR", "indexable": true }
+  },
   "url": "https://nikalimp.ru",
   "adapter": "ssh-ftp",
   "mode": "auto",

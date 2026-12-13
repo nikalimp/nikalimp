@@ -34,6 +34,7 @@ jobs:
       adapter: ssh-ftp
       site_dir: ".site"
       out_dir: out
+      target: prod
       url: https://nikalimp.ru
     secrets:
       SSH_KEY: ${{ secrets.SSH_KEY }}
