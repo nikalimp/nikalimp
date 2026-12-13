@@ -158,8 +158,17 @@ export function AuditReport({ record, onCopy, copied }: { record: AuditRecord; o
         </div>
       </div>
 
+      {report?.l0Blocked && (
+        <div className="rounded-lg border border-red-500/30 bg-red-500/5 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300">
+          <strong>Обнаружен блокер доступа (L0):</strong> страница закрыта от индексации или не пускает ботов, поэтому итог ограничен до {record.score}/100.
+          {typeof report.scoreIfIndexable === "number" && (
+            <> Потенциал сайта без блокера: <strong>{report.scoreIfIndexable}/100</strong>.</>
+          )}
+        </div>
+      )}
+
       {report?.sections && report.sections.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn("grid gap-3", report.sections.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
           {report.sections.map((s) => (
             <div key={s.label} className="rounded-lg border bg-background px-3.5 py-3">
               <div className="flex items-baseline justify-between text-xs">
@@ -221,6 +230,11 @@ export function AuditReport({ record, onCopy, copied }: { record: AuditRecord; o
           </div>
         </details>
       )}
+
+      <p className="rounded-lg bg-muted/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+        Автоматика проверила уровни <strong className="text-foreground">L0–L3</strong> (доступ ботов, HTML без JS, структуру и форму ответа). Уровни{" "}
+        <strong className="text-foreground">L4–L5</strong> (авторитетность, внешние упоминания и цитирование в ответах нейросетей) оцениваются в полном GEO-аудите.
+      </p>
 
       <div className="flex flex-col gap-3 rounded-xl border border-brand/30 bg-brand-bg/50 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
