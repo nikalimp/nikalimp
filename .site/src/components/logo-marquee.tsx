@@ -23,7 +23,7 @@ export function LogoMarquee() {
         <ul key={k} className="marquee-group" aria-hidden={k > 0 ? true : undefined}>
           {logos.map((l) => (
             <li key={l.src}>
-              <img src={l.src} width={l.width} height={l.height} alt={k === 0 ? l.alt : ""} decoding="async" draggable={false} className={l.square ? "logo-square" : l.wide ? "logo-wide" : undefined} />
+              <img src={l.src} width={l.width} height={l.height} alt={k === 0 ? l.alt : ""} loading="lazy" decoding="async" draggable={false} className={l.square ? "logo-square" : l.wide ? "logo-wide" : undefined} />
             </li>
           ))}
         </ul>
