@@ -241,7 +241,109 @@ export type AuditRecord = {
   created_at: string;
 };
 
-export type AccountTab = "analytics" | "audit" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
+export type ReportHealthBot = {
+  agent: string;
+  status: number;
+  allowed: boolean;
+};
+
+export type ReportHealth = {
+  checkedAt: string;
+  homeStatus: number;
+  robotsStatus: number;
+  bots: ReportHealthBot[];
+  formStatus?: string | null;
+  pagespeedMobile?: number | null;
+  pagespeedUrl?: string | null;
+  actionsStatus?: string | null;
+};
+
+export type ReportSeoPeriod = {
+  periodLabel: string;
+  prevPeriodLabel?: string;
+  clicks: number;
+  prevClicks?: number | null;
+  impressions?: number | null;
+  prevImpressions?: number | null;
+  position?: number | null;
+  prevPosition?: number | null;
+  ctr?: number | null;
+};
+
+export type ReportPublication = {
+  date: string;
+  title: string;
+  url?: string | null;
+  clicks?: number | null;
+  impressions?: number | null;
+};
+
+export type ProjectReport = {
+  id: string;
+  date: string;
+  createdAt: string;
+  period: string;
+  prevPeriod?: string;
+  source: "weekly" | "monthly" | "live";
+  host: string;
+  projectName: string;
+  summary: string[];
+  signals?: string[];
+  health: ReportHealth;
+  seo?: {
+    google?: ReportSeoPeriod | null;
+    yandex?: ReportSeoPeriod | null;
+  };
+  leads?: {
+    label: string;
+    count: number;
+    prevCount?: number | null;
+    periodLabel?: string;
+  } | null;
+  publications?: {
+    count: number;
+    prevCount?: number | null;
+    items: ReportPublication[];
+  } | null;
+  notes?: string[];
+};
+
+export type MasterReportRow = {
+  projectName: string;
+  host: string;
+  homeStatus: number;
+  robotsOk: boolean;
+  botsOk: boolean;
+  formStatus: string;
+  pagespeedMobile?: number | null;
+  pagespeedUrl?: string | null;
+  publications?: { cur: number; prev?: number | null } | null;
+  googleClicks?: { cur: number; prev?: number | null } | null;
+  yandexClicks?: { cur: number; prev?: number | null } | null;
+  leads?: { cur: number; prev?: number | null; label?: string } | null;
+  summary28d?: {
+    googleCur?: number | null;
+    googlePrev?: number | null;
+    yandexCur?: number | null;
+    yandexPrev?: number | null;
+  } | null;
+};
+
+export type MasterReport = {
+  id: string;
+  date: string;
+  createdAt: string;
+  period: string;
+  prevPeriod?: string;
+  source: "weekly" | "monthly" | "live";
+  signals: string[];
+  healthSummary: string;
+  rows: MasterReportRow[];
+  summary28dLabel?: string;
+  passportDiffs?: string[];
+};
+
+export type AccountTab = "analytics" | "reports" | "audit" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 

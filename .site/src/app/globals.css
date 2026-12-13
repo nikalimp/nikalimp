@@ -499,3 +499,27 @@ main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: au
   .print-audit table { width: 100%; border-collapse: collapse; }
   .print-audit td, .print-audit th { border-bottom: 1px solid #ccc; padding: 4pt 6pt; text-align: left; }
 }
+
+/* Печать отчётов кабинета в PDF — чистая светлая страница в стиле nikalimp */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .report-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .report-sheet section {
+    break-inside: avoid;
+  }
+}
