@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BarChart3,
   Calendar,
+  FileBarChart2,
   FolderKanban,
   HelpCircle,
   KeyRound,
@@ -33,6 +34,7 @@ import { AccountCart } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
+import { ReportsTab } from "./reports-tab";
 import { SemanticsTab } from "./semantics-tab";
 import { SitemapTab } from "./sitemap-tab";
 import {
@@ -57,6 +59,7 @@ type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ clas
 
 const NAV: NavItem[] = [
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
+  { id: "reports", label: "Отчёты", icon: FileBarChart2 },
   { id: "audit", label: "SEO-аудит", icon: SearchCheck },
   { id: "semantics", label: "Поисковые запросы", icon: KeyRound },
   { id: "sitemap", label: "Карта сайта", icon: Network },
@@ -70,6 +73,7 @@ const SIDEBAR_ACTION = "inline-flex h-9 flex-1 items-center justify-center gap-1
 
 const TAB_HELP: Record<AccountTab, string> = {
   analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
+  reports: "Недельные и живые отчёты по здоровью сайта, ИИ-ботам, поисковому трафику, заявкам и публикациям. Можно сформировать свежий отчёт или скачать PDF.",
   audit: "Бесплатные проверки сайта для поиска и нейросетей. Здесь же можно заказать замер упоминаний бизнеса в ответах нейросетей.",
   semantics: "Фразы, по которым люди уже видят ваш сайт в Яндексе и Google. Здесь также можно предложить тему для новой страницы или статьи.",
   sitemap: "Все страницы сайта списком и\u00A0на\u00A0графе со\u00A0статусами index, noindex, draft и\u00A0archive. Внешняя окружность на\u00A0графе показывает показы, внутренний круг\u00A0— клики.",
@@ -253,6 +257,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [snapshot, setSnapshot] = useState<AccountSnapshot | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const [hasPassport, setHasPassport] = useState(false);
+  const [isMasterAdmin, setIsMasterAdmin] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
@@ -329,9 +334,10 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       : Promise.resolve();
 
     boot
-      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[] }>("me"))
+      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean }>("me"))
       .then(async (res) => {
         if (res.access) setAccess(res.access);
+        setIsMasterAdmin(res.isMasterAdmin === true);
         if (res.user) {
           setUser(res.user);
           const list = res.projects ?? [];
@@ -568,19 +574,19 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex bg-background text-foreground">
+    <div className="fixed inset-0 z-50 flex bg-background text-foreground print:static print:block print:bg-white print:text-black">
       <AccountCart key={user.id} projectId={activeProject?.id ?? 0}>
-      <aside className="hidden w-64 shrink-0 border-r bg-card md:block">{sidebarContent}</aside>
+      <aside className="hidden w-64 shrink-0 border-r bg-card md:block print:hidden">{sidebarContent}</aside>
 
       {mobileNav && (
-        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Меню кабинета">
+        <div className="fixed inset-0 z-50 flex md:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Меню кабинета">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileNav(false)} />
           <aside className="relative z-10 w-64 max-w-[82vw] border-r bg-card shadow-xl">{sidebarContent}</aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               ref={mobileMenuTrigger}
@@ -618,8 +624,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12">
-          <div className="mx-auto max-w-5xl">
+        <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12 print:overflow-visible print:p-0">
+          <div className="mx-auto max-w-5xl print:max-w-none">
             {visibleTab === "analytics" && (
               <>
                 <AnalyticsTab
@@ -642,6 +648,13 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                   </Button>
                 </section>
               </>
+            )}
+            {visibleTab === "reports" && (
+              <ReportsTab
+                key={activeProject?.id ?? 0}
+                project={activeProject}
+                isMasterAdmin={isMasterAdmin}
+              />
             )}
             {visibleTab === "audit" && (
               <AuditTab

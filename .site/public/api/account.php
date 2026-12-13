@@ -11,6 +11,7 @@ require __DIR__ . '/collection-orders.php';
 require __DIR__ . '/project-geo.php';
 require __DIR__ . '/clients.php';
 require __DIR__ . '/brief.php';
+require __DIR__ . '/reports.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -436,7 +437,13 @@ switch ($a) {
     $u = acc_user();
     if (!$u) out(200, array('user' => null, 'bot' => $bot));
     $db->prepare('UPDATE users SET seen_at = ? WHERE id = ?')->execute(array(date('c'), $u['id']));
-    out(200, array('user' => public_user($u), 'bot' => $bot, 'access' => acc_v($cfg['access'], new stdClass()), 'projects' => user_projects($db, $u)));
+    out(200, array(
+      'user' => public_user($u),
+      'bot' => $bot,
+      'access' => acc_v($cfg['access'], new stdClass()),
+      'projects' => user_projects($db, $u),
+      'isMasterAdmin' => reports_is_master_admin($u, $cfg),
+    ));
 
   case 'onboarding':
     need_post($method);
@@ -885,6 +892,42 @@ switch ($a) {
     acc_quota($u['id'], 'summary:' . date('Y-m-d'), 5, true);
     $db->prepare('UPDATE audits SET summary = ? WHERE id = ?')->execute(array($text, $row['id']));
     out(200, array('summary' => $text));
+
+  // --- Отчёты (проектные и сводный мастер-отчёт) ------------------------------------------------------
+  case 'reports':
+    $u = need_user();
+    $pid = (int)acc_v($_GET['project_id'], 0);
+    $project = $pid > 0 ? geo_project($db, $u['id'], $pid) : null;
+    $isAdmin = reports_is_master_admin($u, $cfg);
+    $projectReports = $project ? reports_list_project($project['host']) : array();
+    $masterReports = $isAdmin ? reports_list_master() : array();
+    out(200, array(
+      'reports' => $projectReports,
+      'masterReports' => $masterReports,
+      'isMasterAdmin' => $isAdmin,
+    ));
+
+  case 'report_generate':
+    need_post($method);
+    $u = need_user();
+    $scope = acc_v($in['scope'], 'project') === 'master' ? 'master' : 'project';
+    $isAdmin = reports_is_master_admin($u, $cfg);
+    if ($scope === 'master') {
+      if (!$isAdmin) out(403, array('error' => 'Мастер-отчёт доступен только администратору'));
+      $report = reports_generate_master($db, $u);
+      out(200, array(
+        'report' => $report,
+        'masterReports' => reports_list_master(),
+      ));
+    }
+    $pid = (int)acc_v($in['project_id'], 0);
+    $project = geo_project($db, $u['id'], $pid);
+    $report = reports_generate_project($u, $project);
+    if (!$report) out(400, array('error' => 'Не удалось сформировать отчёт для проекта'));
+    out(200, array(
+      'report' => $report,
+      'reports' => reports_list_project($project['host']),
+    ));
 
   default:
     out(404, array('error' => 'Неизвестное действие'));
