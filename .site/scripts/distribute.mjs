@@ -27,7 +27,6 @@ const SITE_ORIGIN = "https://nikalimp.ru";
 const DEFAULT_PLATFORMS = {
   vc: { label: "VC.ru", mode: "browser", lang: "ru", url: "https://vc.ru" },
   dzen: { label: "Дзен", mode: "browser", lang: "ru", url: "https://dzen.ru" },
-  habr: { label: "Хабр", mode: "browser", lang: "ru", url: "https://habr.com" },
   tenchat: { label: "TenChat", mode: "browser", lang: "ru", url: "https://tenchat.ru" },
   teletype: { label: "Teletype", mode: "browser", lang: "ru", url: "https://teletype.in" },
   linkedin: { label: "LinkedIn", mode: "browser", lang: "ru", url: "https://www.linkedin.com" },
