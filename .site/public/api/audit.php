@@ -156,7 +156,7 @@ $h = array('title' => null, 'description' => null, 'robots' => null, 'canonical'
   'imagesLazy' => 0, 'imagesNoSize' => 0, 'links' => 0, 'internal' => 0, 'external' => 0, 'nofollow' => 0, 'emptyLinks' => 0, 'words' => 0, 'text' => '',
   'scripts' => 0, 'scriptsExternal' => 0, 'styles' => 0, 'iframes' => 0, 'forms' => 0, 'favicon' => false, 'manifest' => false, 'appleIcon' => false,
   'verification' => array(), 'analytics' => array(), 'generator' => null, 'microdata' => false, 'textRatio' => 0, 'inlineStylesBytes' => 0, 'deprecated' => 0,
-  'lists' => 0, 'tables' => 0, 'tel' => 0, 'mailto' => 0, 'times' => 0, 'metaAuthor' => null, 'sameAs' => 0, 'author' => false, 'dates' => false, 'lead' => null, 'leadWords' => 0);
+  'lists' => 0, 'tables' => 0, 'tel' => 0, 'mailto' => 0, 'times' => 0, 'timesNoDatetime' => 0, 'metaAuthor' => null, 'sameAs' => 0, 'author' => false, 'dates' => false, 'lead' => null, 'leadWords' => 0, 'jsonldWarnings' => array());
 
 if ($html !== '' && strpos($ct, 'html') !== false) {
   libxml_use_internal_errors(true);
@@ -185,6 +185,9 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
       'source' => $final));
   }
   foreach ($xp->query('//meta[starts-with(@name,"twitter:")]') as $n) $h['twitter'][$n->getAttribute('name')] = mb_substr($n->getAttribute('content'), 0, 300);
+  $orgTypes = array('Organization', 'LocalBusiness', 'Corporation', 'ProfessionalService', 'Store', 'OnlineStore', 'MedicalBusiness', 'EducationalOrganization', 'Restaurant');
+  $articleTypes = array('Article', 'BlogPosting', 'NewsArticle', 'TechArticle');
+  $faqQuestions = array();
   foreach ($xp->query('//script[@type="application/ld+json"]') as $n) {
     $j = json_decode(trim($n->textContent), true);
     if ($j === null) { $h['jsonld'][] = '!ошибка JSON'; continue; }
@@ -192,7 +195,37 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     while ($stack) {
       $x = array_pop($stack);
       if (!is_array($x)) continue;
-      if (isset($x['@type'])) foreach ((array)$x['@type'] as $t) $h['jsonld'][] = (string)$t;
+      if (isset($x['@type'])) {
+        foreach ((array)$x['@type'] as $t) {
+          $ts = (string)$t;
+          $h['jsonld'][] = $ts;
+          if (in_array($ts, $orgTypes, true)) {
+            $miss = array();
+            if (empty($x['name'])) $miss[] = 'name';
+            if (empty($x['url'])) $miss[] = 'url';
+            if ($miss) $h['jsonldWarnings'][] = $ts . ': нет полей ' . implode(', ', $miss);
+          } elseif (in_array($ts, $articleTypes, true)) {
+            $miss = array();
+            if (empty($x['headline'])) $miss[] = 'headline';
+            if (empty($x['author'])) $miss[] = 'author';
+            if (empty($x['datePublished'])) $miss[] = 'datePublished';
+            if ($miss) $h['jsonldWarnings'][] = $ts . ': нет полей ' . implode(', ', $miss);
+          } elseif ($ts === 'WebSite') {
+            $miss = array();
+            if (empty($x['name'])) $miss[] = 'name';
+            if (empty($x['url'])) $miss[] = 'url';
+            if ($miss) $h['jsonldWarnings'][] = 'WebSite: нет полей ' . implode(', ', $miss);
+          } elseif ($ts === 'FAQPage') {
+            if (empty($x['mainEntity']) || !is_array($x['mainEntity'])) {
+              $h['jsonldWarnings'][] = 'FAQPage: пустой mainEntity';
+            } else {
+              foreach ($x['mainEntity'] as $qItem) {
+                if (is_array($qItem) && !empty($qItem['name'])) $faqQuestions[] = (string)$qItem['name'];
+              }
+            }
+          }
+        }
+      }
       if (isset($x['sameAs'])) $h['sameAs'] += count((array)$x['sameAs']);
       if (isset($x['author'])) $h['author'] = true;
       if (isset($x['datePublished']) || isset($x['dateModified'])) $h['dates'] = true;
@@ -200,6 +233,7 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
     }
   }
   $h['jsonld'] = array_values(array_unique($h['jsonld']));
+  $h['jsonldWarnings'] = array_values(array_unique($h['jsonldWarnings']));
   foreach ($xp->query('//link[@hreflang]') as $n) $h['hreflang'][] = $n->getAttribute('hreflang');
   foreach ($xp->query('//img') as $n) {
     $h['images']++;
@@ -239,7 +273,8 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
   $h['tables'] = $xp->query('//body//table')->length;
   $h['tel'] = $xp->query('//a[starts-with(@href,"tel:")]')->length;
   $h['mailto'] = $xp->query('//a[starts-with(@href,"mailto:")]')->length;
-  $h['times'] = $xp->query('//time[@datetime]')->length;
+  $h['times'] = $xp->query('//time[@datetime and normalize-space(@datetime)!=""]')->length;
+  $h['timesNoDatetime'] = $xp->query('//time[not(@datetime) or normalize-space(@datetime)=""]')->length;
   $h['metaAuthor'] = $one('//meta[@name="author"]/@content');
   // Первый абзац с мыслью — кандидат в «прямой ответ», который цитируют нейросети
   $h['lead'] = null; $h['leadWords'] = 0;
@@ -258,9 +293,22 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
   if (preg_match('~googletagmanager\.com/gtag|google-analytics\.com|gtag\(~', $html)) $h['analytics'][] = 'Google Analytics';
   if (preg_match('~googletagmanager\.com/gtm\.js~', $html)) $h['analytics'][] = 'Google Tag Manager';
   if (preg_match('~top-fwz1\.mail\.ru|vk\.com/rtrg~', $html)) $h['analytics'][] = 'Пиксель VK';
-  foreach ($xp->query('//script|//style|//noscript|//svg') as $n) $n->parentNode->removeChild($n);
+  foreach ($xp->query('//script|//style|//noscript|//svg|//template|//*[@hidden]|//*[@aria-hidden="true"]|//*[contains(translate(@style,"ABCDEFGHIJKLMNOPQRSTUVWXYZ ","abcdefghijklmnopqrstuvwxyz"),"display:none")]|//*[contains(translate(@style,"ABCDEFGHIJKLMNOPQRSTUVWXYZ ","abcdefghijklmnopqrstuvwxyz"),"visibility:hidden")]') as $n) {
+    if ($n->parentNode) $n->parentNode->removeChild($n);
+  }
   $body = $xp->query('//body');
   $text = $body->length ? trim(preg_replace('/\s+/u', ' ', $body->item(0)->textContent)) : '';
+  if (!empty($faqQuestions) && $text !== '') {
+    $lowText = mb_strtolower($text, 'UTF-8');
+    $faqFound = false;
+    foreach ($faqQuestions as $qName) {
+      $snippet = mb_strtolower(mb_substr(trim($qName), 0, 28, 'UTF-8'), 'UTF-8');
+      if (mb_strlen($snippet, 'UTF-8') >= 8 && mb_strpos($lowText, $snippet, 0, 'UTF-8') !== false) {
+        $faqFound = true; break;
+      }
+    }
+    if (!$faqFound) $h['jsonldWarnings'][] = 'FAQPage: вопросы из разметки не найдены в видимом тексте';
+  }
   $h['words'] = preg_match_all('/[\p{L}\p{N}]{2,}/u', $text, $mm);
   $h['text'] = mb_substr($text, 0, 600);
   $h['textRatio'] = strlen($html) ? round(strlen($text) / strlen($html) * 100) : 0;

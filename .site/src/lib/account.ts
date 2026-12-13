@@ -228,6 +228,8 @@ export type AuditRecord = {
   score: number;
   report: {
     prevScore?: number;
+    l0Blocked?: boolean;
+    scoreIfIndexable?: number;
     counts?: Record<string, number>;
     sections?: { label: string; score: number }[];
     top?: { id?: string; title: string; detail: string; status: string; value?: string }[];

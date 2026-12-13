@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LeadForm } from "./lead-form";
 import { AlertTriangle, ArrowRight, Check, ChevronDown, Copy, Download, Info, Loader2, Search, Send, X } from "lucide-react";
-import { audit, priorities, reportText, score, type Facts, type Mode, type Status } from "@/lib/audit";
+import { audit, priorities, reportText, score, scoreDetails, type Facts, type Mode, type Status } from "@/lib/audit";
 import { site } from "@/lib/site";
 
 const API = "/api/audit.php";
@@ -62,14 +62,33 @@ export function AuditTool({ mode }: { mode: Mode }) {
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [facts, setFacts] = useState<Facts | null>(null);
+  const [cmpUrl, setCmpUrl] = useState("");
+  const [cmpState, setCmpState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [cmpError, setCmpError] = useState("");
+  const [cmpFacts, setCmpFacts] = useState<Facts | null>(null);
   const [psi, setPsi] = useState<Psi | null | "loading" | "error">(null);
   const [copied, setCopied] = useState(false);
   const started = useRef(false);
 
   const groups = useMemo(() => (facts ? audit(facts, mode) : []), [facts, mode]);
-  const total = groups.length ? score(groups) : 0;
+  const details = useMemo(() => (groups.length ? scoreDetails(groups) : { score: 0, rawScore: 0, l0Blocked: false, scoreIfIndexable: 0 }), [groups]);
+  const total = details.score;
+  const cmpGroups = useMemo(() => (cmpFacts ? audit(cmpFacts, mode) : []), [cmpFacts, mode]);
+  const cmpDetails = useMemo(() => (cmpGroups.length ? scoreDetails(cmpGroups) : null), [cmpGroups]);
   const top = useMemo(() => priorities(groups), [groups]);
-  const counts = useMemo(() => groups.flatMap((g) => g.checks).reduce((a, k) => ({ ...a, [k.status]: (a[k.status] ?? 0) + 1 }), {} as Record<Status, number>), [groups]);
+  const counts = useMemo(() => groups.flatMap((g) => g.checks).reduce((a, k) => (k.advisory ? a : { ...a, [k.status]: (a[k.status] ?? 0) + 1 }), {} as Record<Status, number>), [groups]);
+
+  const runCompare = async (target: string) => {
+    const u = target.trim();
+    if (!u) return;
+    setCmpState("loading"); setCmpError(""); setCmpFacts(null);
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }) });
+      const d = await r.json().catch(() => ({ error: "Сервер проверки не ответил" }));
+      if (!r.ok || !d.ok) throw new Error(d.error || "Не получилось проверить конкурента");
+      setCmpFacts(d.facts); setCmpState("done");
+    } catch (e) { setCmpError((e as Error).message); setCmpState("error"); }
+  };
 
   const run = async (target: string) => {
     const u = target.trim();
@@ -141,6 +160,54 @@ export function AuditTool({ mode }: { mode: Mode }) {
             </div>
           </div>
 
+          {details.l0Blocked && (
+            <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/5 px-5 py-3.5 text-sm text-red-700 dark:text-red-300">
+              <strong>Блокер доступа (L0):</strong> страница закрыта от индексации или не пускает ботов, поэтому итог ограничен до {total}/100. Потенциал без блокера: <strong>{details.scoreIfIndexable}/100</strong>.
+            </div>
+          )}
+
+          <div className="mt-6 rounded-2xl border bg-card p-5 print:hidden">
+            <p className="text-sm font-medium">Сравнить с конкурентом</p>
+            <form onSubmit={(e) => { e.preventDefault(); void runCompare(cmpUrl); }} className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+              <input value={cmpUrl} onChange={(e) => setCmpUrl(e.target.value)} type="text" inputMode="url" placeholder="competitor.ru" className="h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40" />
+              <button type="submit" disabled={cmpState === "loading" || !cmpUrl.trim()} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-medium hover:bg-accent disabled:opacity-50">
+                {cmpState === "loading" ? <><Loader2 className="size-4 animate-spin" />Сравниваю…</> : "Сравнить"}
+              </button>
+            </form>
+            {cmpState === "error" && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{cmpError}</p>}
+            {cmpState === "done" && cmpFacts && cmpDetails && (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b text-xs text-muted-foreground">
+                      <th className="py-2 pr-3 font-medium">Группа</th>
+                      <th className="px-3 py-2 font-medium">{facts.final.replace(/^https?:\/\//, "").replace(/\/$/, "")}</th>
+                      <th className="pl-3 py-2 font-medium">{cmpFacts.final.replace(/^https?:\/\//, "").replace(/\/$/, "")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    <tr className="font-semibold">
+                      <td className="py-2 pr-3">Итого</td>
+                      <td className={`px-3 py-2 tabular-nums ${tone(total)}`}>{total}/100</td>
+                      <td className={`pl-3 py-2 tabular-nums ${tone(cmpDetails.score)}`}>{cmpDetails.score}/100</td>
+                    </tr>
+                    {groups.map((g, i) => {
+                      const sA = score([g]);
+                      const sB = cmpGroups[i] ? score([cmpGroups[i]]) : 0;
+                      return (
+                        <tr key={g.title}>
+                          <td className="py-2 pr-3 text-muted-foreground">{g.title}</td>
+                          <td className={`px-3 py-2 tabular-nums ${tone(sA)}`}>{sA}/100</td>
+                          <td className={`pl-3 py-2 tabular-nums ${tone(sB)}`}>{sB}/100</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
           {top.length > 0 && (
             <div className="mt-6 rounded-2xl border border-brand/30 bg-brand-bg p-6">
               <h2 className="text-lg font-semibold">Исправьте в первую очередь</h2>
@@ -166,7 +233,7 @@ export function AuditTool({ mode }: { mode: Mode }) {
                         <details className="group px-5 py-3.5" open={k.status === "fail"}>
                           <summary className="flex cursor-pointer list-none items-start gap-3 [&::-webkit-details-marker]:hidden">
                             <span className="mt-0.5 shrink-0">{ICON[k.status]}</span>
-                            <span className="min-w-0 flex-1"><span className="font-medium">{k.title}</span>{k.value && <span className="mt-0.5 block break-words text-sm text-muted-foreground">{k.value}</span>}</span>
+                            <span className="min-w-0 flex-1"><span className="font-medium">{k.title}</span>{k.advisory && <span className="ml-2 inline-block rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">совет</span>}{k.value && <span className="mt-0.5 block break-words text-sm text-muted-foreground">{k.value}</span>}</span>
                             <ChevronDown className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 print:hidden" />
                           </summary>
                           <div className="mt-2 pl-7 text-sm text-muted-foreground">
@@ -181,6 +248,13 @@ export function AuditTool({ mode }: { mode: Mode }) {
               );
             })}
           </div>
+
+          {mode === "geo" && (
+            <p className="mt-6 rounded-xl border bg-muted/40 px-5 py-3.5 text-sm text-muted-foreground">
+              Автоматика проверяет уровни <strong className="text-foreground">L0–L3</strong> (доступ ботов, видимый HTML, структуру, форму ответа). Уровни{" "}
+              <strong className="text-foreground">L4–L5</strong> (авторитетность, внешние упоминания и реальное цитирование в Алисе, ChatGPT, Perplexity) проверяются в полном GEO-аудите.
+            </p>
+          )}
 
           <div className="mt-8 rounded-2xl border bg-foreground p-6 text-background sm:p-8 print:hidden">
             <LeadForm offer="audit" siteUrl={url} dark />
