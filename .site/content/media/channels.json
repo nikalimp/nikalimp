@@ -183,6 +183,11 @@
   "website-lead-measurement-checklist": {
    "tg": "https://t.me/nikalimpru/21",
    "max": "off"
+  },
+  "keyword-frequency-and-backlinks-guide": {
+   "tg": "error",
+   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "max": "off"
   }
  }
 }
