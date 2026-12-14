@@ -525,5 +525,24 @@
         "url": "https://nikalimp.ru/events/"
       }
     ]
+  },
+  "recommendations": {
+    "title": "Рекомендации и пошаговые инструкции",
+    "description": "Библиотека прикладных инструкций и промптов на 5–15 минут: чеклисты, таблицы и готовые сценарии под частые задачи клиентов.",
+    "example": "/recommendations/",
+    "tags": [
+      "it",
+      "marketing",
+      "education",
+      "design",
+      "finance-law"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/recommendations/"
+      }
+    ]
   }
 }
