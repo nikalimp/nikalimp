@@ -115,7 +115,7 @@ function PageSpeedBadge({ score, url }: { score?: number | null; url?: string | 
         rel="noreferrer"
         className="inline-flex items-center gap-1 text-xs text-muted-foreground underline decoration-border underline-offset-2 hover:text-foreground"
       >
-        без оценки <ExternalLink className="size-3" />
+        без оценки <ExternalLink className="size-3" />
       </a>
     ) : (
       <span className="text-xs text-muted-foreground">—</span>
@@ -429,7 +429,7 @@ function MasterReportView({ report }: { report: MasterReport }) {
           <div className="mt-1.5 text-2xl font-semibold tabular-nums">
             {healthySites} / {totalSites}
           </div>
-          <div className="mt-1 text-[11px] text-muted-foreground">HTTP 200 на главной</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">HTTP 200 на главной</div>
         </div>
         <div className="rounded-lg border bg-background/60 p-4">
           <div className="text-xs text-muted-foreground">Клики за период</div>
@@ -628,7 +628,7 @@ export function ReportsTab({
         setScope("master");
       }
     } catch (e) {
-      toast({ title: "Не удалось загрузить отчёты", description: e instanceof Error ? e.message : "Попробуйте позже" });
+      toast({ title: "Не удалось загрузить отчёты", description: e instanceof Error ? e.message : "Попробуйте позже" });
     } finally {
       setLoading(false);
     }
@@ -669,7 +669,7 @@ export function ReportsTab({
       });
     } catch (e) {
       toast({
-        title: "Не удалось сформировать отчёт",
+        title: "Не удалось сформировать отчёт",
         description: e instanceof Error ? e.message : "Попробуйте позже",
       });
     } finally {
@@ -751,9 +751,9 @@ export function ReportsTab({
         <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border bg-card p-6 text-center">
           <FileBarChart2 className="size-8 text-muted-foreground/60" />
           <div>
-            <p className="font-medium text-foreground">Отчётов пока нет</p>
+            <p className="font-medium text-foreground">Отчётов пока нет</p>
             <p className="mt-1 max-w-md text-sm text-muted-foreground">
-              Нажмите «Сформировать отчёт», чтобы прямо сейчас проверить доступность сайта, ИИ-ботов и собрать цифры из последнего снимка. По воскресеньям система добавляет сюда полный отчёт автоматически.
+              Нажмите «Сформировать отчёт», чтобы прямо сейчас проверить доступность сайта, ИИ-ботов и собрать цифры из последнего снимка. По воскресеньям система добавляет сюда полный отчёт автоматически.
             </p>
           </div>
           <Button type="button" size="sm" onClick={handleGenerate} disabled={generating}>

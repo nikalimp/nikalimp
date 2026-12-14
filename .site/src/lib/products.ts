@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, ClipboardCheck, FileSearch, FileSignature, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
+import { Blocks, BookOpen, Bot, CalendarDays, ClipboardCheck, FileSearch, FileSignature, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
 
 // Общий список продуктов: шапка, подвал, страница /products/ и главная берут его отсюда
 export type Product = {
@@ -106,6 +106,15 @@ export const products: Product[] = [
 
 // Библиотеки — справочные базы сайта: отдельный пункт меню после «Продуктов» и страница /libraries/
 export const libraries: Product[] = [
+  {
+    href: "/events/",
+    label: "Календарь мероприятий",
+    title: "IT- и\u00A0маркетинг-мероприятия России и\u00A0СНГ",
+    text: "Конференции по разработке, SEO, маркетингу, ИИ и хакатоны по месяцам",
+    about: "Годовой календарь IT-конференций, форумов по маркетингу, SEO, ИИ и хакатонов в России и СНГ: фильтры по месяцам, странам, формату, цене и призовым фондам.",
+    icon: CalendarDays,
+    free: true,
+  },
   {
     href: "/platforms/",
     label: "Внешние площадки",

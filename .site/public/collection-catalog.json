@@ -504,5 +504,26 @@
         "url": "https://nikalimp.ru/platforms/"
       }
     ]
+  },
+  "events": {
+    "title": "Календарь мероприятий и хакатонов",
+    "description": "Календарь отраслевых конференций, форумов и хакатонов по месяцам с фильтрами по странам, формату, цене, разметкой Event JSON-LD и выгрузкой в .ics.",
+    "example": "/events/",
+    "tags": [
+      "it",
+      "marketing",
+      "events",
+      "education",
+      "design",
+      "industry",
+      "culture"
+    ],
+    "projects": [
+      {
+        "name": "Сайт NikAlimp",
+        "host": "nikalimp.ru",
+        "url": "https://nikalimp.ru/events/"
+      }
+    ]
   }
 }
