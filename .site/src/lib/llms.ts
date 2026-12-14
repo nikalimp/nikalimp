@@ -7,6 +7,7 @@ import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
 import { getPlatforms } from "./platforms";
+import { getEvents } from "./events";
 import { processAnswer, processSteps } from "./process";
 import { methodAnswer, methodLimits, methodPath, methodReport, methodSteps, methodTitle } from "./method";
 
@@ -62,6 +63,10 @@ ${getBusinessClubs().map((c) => `- [${c.title}](${site.url}/business-clubs/${c.s
 ## Внешние площадки и соцсети для SEO и GEO
 - [Внешние площадки для дистрибуции контента](${site.url}/platforms/): база из 26 площадок и соцсетей (Дзен, Хабр, VC.ru, Zenodo, Wikipedia, Telegram, YouTube, Reddit и др.) с тегами форматов контента и стран.
 ${getPlatforms().map((p) => `- [${p.title}](${site.url}/platforms/${p.slug}/): ${p.short}`).join("\n")}
+
+## Календарь IT- и маркетинг-мероприятий России и СНГ
+- [Календарь IT- и маркетинг-мероприятий](${site.url}/events/): годовой календарь конференций по разработке, маркетингу, SEO, ИИ и хакатонов в России, Казахстане, Беларуси, Узбекистане и Армении.
+${getEvents().map((e) => `- [${e.title}](${site.url}/events/${e.slug}/): ${e.datesLabel}, ${e.city} — ${e.short}`).join("\n")}
 
 ## Глоссарий
 - [Глоссарий GEO, AEO и SEO](${site.url}/glossary/): термины продвижения в нейросетях и поиске простыми словами.

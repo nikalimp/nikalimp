@@ -14,6 +14,7 @@ const plugins: CollectionLink = { href: "/plugins/", title: "Плагины и 
 const recommendations: CollectionLink = { href: "/recommendations/", title: "Рекомендации", text: "лайфхаки и пошаговые инструкции по SEO, GEO и сайтам" };
 const businessClubs: CollectionLink = { href: "/business-clubs/", title: "Бизнес-клубы России и\u00A0СНГ", text: "каталог деловых сообществ с\u00A0условиями входа и\u00A0форматами" };
 const platforms: CollectionLink = { href: "/platforms/", title: "Внешние площадки и\u00A0соцсети", text: "база площадок для\u00A0SEO, GEO и\u00A0дистрибуции контента" };
+const events: CollectionLink = { href: "/events/", title: "Календарь IT и\u00A0маркетинг-мероприятий", text: "конференции, форумы и\u00A0хакатоны России и\u00A0СНГ по\u00A0месяцам" };
 
 const bySubcategory: Record<string, CollectionLink[]> = {
   "Конструкторы сайтов": [sites, styles],
@@ -33,10 +34,10 @@ const byCategory: Record<string, CollectionLink[]> = {
   "UI/UX дизайн": [systems, styles, libraries, fonts],
   "Графический дизайн и бренд": [styles, fonts, sites],
   "No-code и CMS": [sites, styles],
-  "AI и LLM": [agents, plugins, recommendations],
-  "Веб-разработка": [plugins, agents, systems],
-  "SEO": [recommendations, platforms, businessClubs],
-  "GEO и AI-поиск": [recommendations, platforms, agents],
+  "AI и LLM": [agents, plugins, events],
+  "Веб-разработка": [plugins, agents, events],
+  "SEO": [recommendations, platforms, events],
+  "GEO и AI-поиск": [recommendations, platforms, events],
 };
 
 /** Для карточки инструмента: своя страница в коллекции (если есть) + подборки по подкатегории */

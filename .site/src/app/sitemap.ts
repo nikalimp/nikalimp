@@ -16,6 +16,7 @@ import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
 import { getRecommendations } from "@/lib/recommendations";
 import { getBusinessClubs } from "@/lib/business-clubs";
 import { getPlatforms } from "@/lib/platforms";
+import { getEvents } from "@/lib/events";
 
 export const dynamic = "force-static";
 
@@ -61,6 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getBusinessClubs().map((c) => ({ url: `${site.url}/business-clubs/${c.slug}/`, lastModified: c.updated ?? c.date, priority: 0.6 })),
     ...(getPlatforms().length ? [{ url: `${site.url}/platforms/`, lastModified: getPlatforms().map((p) => p.updated ?? p.date).sort().at(-1), priority: 0.8 }] : []),
     ...getPlatforms().map((p) => ({ url: `${site.url}/platforms/${p.slug}/`, lastModified: p.updated ?? p.date, priority: 0.6 })),
+    ...(getEvents().length ? [{ url: `${site.url}/events/`, lastModified: getEvents().map((e) => e.updated ?? e.date).sort().at(-1), priority: 0.8 }] : []),
+    ...getEvents().map((e) => ({ url: `${site.url}/events/${e.slug}/`, lastModified: e.updated ?? e.date, priority: 0.6 })),
     ...getTerms().map((t) => ({ url: `${site.url}/glossary/${t.slug}/`, priority: 0.5 })),
     ...(getTools().length ? [{ url: `${site.url}/tools/`, priority: 0.7 }] : []),
     ...getTools().map((t) => ({ url: `${site.url}/tools/${t.slug}/`, priority: t.rich ? 0.7 : 0.5 })),

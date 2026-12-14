@@ -14,6 +14,7 @@ const GROUPS = {
   blog: ["blog"], glossary: ["glossary"], tools: ["tools"], startups: ["startups"], fonts: ["fonts"], sites: ["sites"],
   clubs: ["business-clubs"],
   platforms: ["platforms"],
+  events: ["events"],
   design: ["art-direction", "design-systems", "ui-libraries", "libraries"],
   agents: ["agents", "plugins"],
 };
