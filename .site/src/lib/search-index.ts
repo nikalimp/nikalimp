@@ -11,7 +11,7 @@ import { getPlugins } from "./plugins";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
 import { getPlatforms } from "./platforms";
-import { getEvents } from "./events";
+import { EVENT_SLICES, getEvents } from "./events";
 import { getSystems, getUiLibraries } from "./design-systems";
 import { getFonts } from "./fonts";
 import { processAnswer } from "./process";
@@ -98,6 +98,7 @@ export function buildSearchIndex(): SearchDoc[] {
     ...getRecommendations().map((r) => ({ t: plain(r.title), u: `/recommendations/${r.slug}/`, s: "Рекомендации", d: plain(r.short), k: `${r.category} ${r.tools.join(" ")}`, b: cut(plain(r.body)) })),
     ...getBusinessClubs().map((c) => ({ t: plain(c.title), u: `/business-clubs/${c.slug}/`, s: "Бизнес-клубы", d: plain(c.short), k: `${c.country} ${c.cities.join(" ")} ${c.segment} ${c.formats.join(" ")}`, b: cut(plain(c.body)) })),
     ...getPlatforms().map((p) => ({ t: plain(p.title), u: `/platforms/${p.slug}/`, s: "Площадки", d: plain(p.short), k: `${p.category} ${p.formats.join(" ")} ${p.regions.join(" ")} ${p.geoValue}`, b: cut(plain(p.body)) })),
+    ...EVENT_SLICES.map((s) => ({ t: plain(s.h1), u: `/events/${s.slug}/`, s: "Мероприятия", d: plain(s.description), k: `${s.shortLabel} ${s.category} календарь мероприятий` })),
     ...getEvents().map((e) => ({ t: plain(e.title), u: `/events/${e.slug}/`, s: "Мероприятия", d: plain(e.short), k: `${e.category} ${e.country} ${e.city} ${e.format} ${e.organizer} ${e.topics.join(" ")}`, b: cut(plain(e.body)) })),
     ...getSystems().map((x) => ({ t: x.name, u: `/design-systems/${x.slug}/`, s: "Дизайн-системы", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),
     ...getUiLibraries().map((x) => ({ t: x.name, u: `/ui-libraries/${x.slug}/`, s: "UI-библиотеки", d: plain(x.short), k: x.frameworks.join(" "), b: cut(plain(x.about)) })),

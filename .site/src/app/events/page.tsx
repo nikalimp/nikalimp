@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { EVENT_CATEGORIES, EVENT_COUNTRIES, MONTHS_RU, getEvents } from "@/lib/events";
+import Link from "next/link";
+import { EVENT_CATEGORIES, EVENT_COUNTRIES, EVENT_SLICES, MONTHS_RU, getEvents } from "@/lib/events";
 import { site } from "@/lib/site";
 import { metaDesc, metaTitle } from "@/lib/utils";
 import { Container, Section } from "@/components/container";
@@ -92,6 +93,21 @@ export default function EventsPage() {
           <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-muted-foreground">
             {items.length} ключевых конференций, форумов и хакатонов на 12 месяцев: разработка, маркетинг, SEO, ИИ и продукты в России, Казахстане, Беларуси, Узбекистане и Армении. Фильтруйте по месяцу, стране, формату и цене.
           </p>
+
+          <nav
+            aria-label="Тематические подборки мероприятий"
+            className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2 text-xs"
+          >
+            {EVENT_SLICES.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/events/${s.slug}/`}
+                className="rounded-full border bg-card px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-brand"
+              >
+                {s.shortLabel} →
+              </Link>
+            ))}
+          </nav>
 
           <EventsCalendar
             items={cards}

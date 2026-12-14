@@ -19,6 +19,7 @@ import {
   getEvent,
   getEvents,
   monthName,
+  sliceForCategory,
 } from "@/lib/events";
 import { linkTerms } from "@/lib/glossary";
 import { site } from "@/lib/site";
@@ -72,6 +73,7 @@ export default async function EventDetailPage({
     .filter((x): x is NonNullable<typeof x> => !!x);
   const url = `/events/${e.slug}/`;
   const host = eventHost(e.website);
+  const categorySlice = sliceForCategory(e.category);
   const locationText =
     e.country === "Онлайн / СНГ" ? e.city : `${e.country}, ${e.city}`;
 
@@ -160,7 +162,14 @@ export default async function EventDetailPage({
           </nav>
 
           <p className="text-center font-mono text-xs uppercase tracking-wider text-brand">
-            {e.category} · {monthName(e.month)} · {e.format}
+            {categorySlice ? (
+              <Link href={`/events/${categorySlice.slug}/`} className="hover:underline">
+                {e.category}
+              </Link>
+            ) : (
+              e.category
+            )}{" "}
+            · {monthName(e.month)} · {e.format}
           </p>
           <h1 className="mx-auto mt-2 max-w-3xl text-balance text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {e.title}

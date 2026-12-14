@@ -7,7 +7,7 @@ import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
 import { getPlatforms } from "./platforms";
-import { getEvents } from "./events";
+import { EVENT_SLICES, getEvents } from "./events";
 import { processAnswer, processSteps } from "./process";
 import { methodAnswer, methodLimits, methodPath, methodReport, methodSteps, methodTitle } from "./method";
 
@@ -66,6 +66,7 @@ ${getPlatforms().map((p) => `- [${p.title}](${site.url}/platforms/${p.slug}/): $
 
 ## Календарь IT- и маркетинг-мероприятий России и СНГ
 - [Календарь IT- и маркетинг-мероприятий](${site.url}/events/): годовой календарь конференций по разработке, маркетингу, SEO, ИИ и хакатонов в России, Казахстане, Беларуси, Узбекистане и Армении.
+${EVENT_SLICES.map((s) => `- [${s.h1}](${site.url}/events/${s.slug}/): ${s.description}`).join("\n")}
 ${getEvents().map((e) => `- [${e.title}](${site.url}/events/${e.slug}/): ${e.datesLabel}, ${e.city} — ${e.short}`).join("\n")}
 
 ## Глоссарий

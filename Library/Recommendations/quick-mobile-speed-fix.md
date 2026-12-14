@@ -25,7 +25,7 @@ related: find-broken-links-and-404, ctr-snippet-upgrade, second-page-queries-to-
 
 ## Пошаговая инструкция
 
-1. Откройте **PageSpeed Insights** (или вкладку **Lighthouse** в Chrome DevTools) и проверьте страницу в мобильном режиме.
+1. Запустите проверку на https://pagespeed.web.dev (или во вкладке **Lighthouse** в Chrome DevTools) в мобильном режиме.
 2. Посмотрите блок **LCP-элемент** — отчёт прямо укажет, какая картинка или заголовок грузится дольше всех.
 3. Пережмите главную картинку в **WebP** или **AVIF** с шириной не больше 1600 px (вес — до 150–200 КБ), уберите с неё `loading="lazy"` и добавьте `fetchpriority="high"`.
 4. Всем картинкам ниже первого экрана добавьте `loading="lazy"` и обязательно укажите атрибуты `width` и `height`, чтобы макет не прыгал при загрузке.
