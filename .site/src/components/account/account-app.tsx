@@ -16,6 +16,7 @@ import {
   Network,
   Newspaper,
   SearchCheck,
+  Target,
   Lock,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ import { AuditTab } from "./audit-tab";
 import { BlogTab, NewsTab } from "./content-tabs";
 import { AccountCart } from "./account-cart";
 import { CollectionCards } from "./collection-cards";
+import { CompetitorsTab } from "./competitors-tab";
 import { ProfileTab } from "./profile-tab";
 import { ProjectSwitcher } from "./project-switcher";
 import { ReportsTab } from "./reports-tab";
@@ -62,6 +64,7 @@ const NAV: NavItem[] = [
   { id: "reports", label: "Отчёты", icon: FileBarChart2 },
   { id: "audit", label: "SEO-аудит", icon: SearchCheck },
   { id: "semantics", label: "Поисковые запросы", icon: KeyRound },
+  { id: "competitors", label: "Конкуренты", icon: Target },
   { id: "sitemap", label: "Карта сайта", icon: Network },
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
@@ -75,7 +78,8 @@ const TAB_HELP: Record<AccountTab, string> = {
   analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
   reports: "Недельные и живые отчёты по здоровью сайта, ИИ-ботам, поисковому трафику, заявкам и публикациям. Можно сформировать свежий отчёт или скачать PDF.",
   audit: "Бесплатные проверки сайта для поиска и нейросетей. Здесь же можно заказать замер упоминаний бизнеса в ответах нейросетей.",
-  semantics: "Фразы, по которым люди уже видят ваш сайт в Яндексе и Google. Здесь также можно предложить тему для новой страницы или статьи.",
+  semantics: "Облако целевых запросов проекта и фактический спрос из Яндекса и Google. Запросы используются для SEO, контент-завода и GEO-замеров.",
+  competitors: "Список прямых и поисковых конкурентов проекта. Используется для ежемесячного мониторинга, GEO-аудита и страниц сравнения.",
   sitemap: "Все страницы сайта списком и\u00A0на\u00A0графе со\u00A0статусами index, noindex, draft и\u00A0archive. Внешняя окружность на\u00A0графе показывает показы, внутренний круг\u00A0— клики.",
   collections: "Программные подборки и справочники страниц под вашу нишу — привлекают целевой поисковый трафик и цитируются нейросетями.",
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
@@ -666,7 +670,22 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 onAutoRan={() => setAutoHost("")}
               />
             )}
-            {visibleTab === "semantics" && <SemanticsTab key={activeProject?.id ?? 0} project={activeProject} report={snapshot?.analytics} blog={snapshot?.blog} />}
+            {visibleTab === "semantics" && (
+              <SemanticsTab
+                key={activeProject?.id ?? 0}
+                project={activeProject}
+                report={snapshot?.analytics}
+                blog={snapshot?.blog}
+                passportQueries={snapshot?.queries}
+              />
+            )}
+            {visibleTab === "competitors" && (
+              <CompetitorsTab
+                key={activeProject?.id ?? 0}
+                project={activeProject}
+                passportCompetitors={snapshot?.competitors}
+              />
+            )}
             {visibleTab === "sitemap" && (
               <SitemapTab
                 key={activeProject?.id ?? 0}

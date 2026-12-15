@@ -9,6 +9,7 @@
 require __DIR__ . '/account-lib.php';
 require __DIR__ . '/collection-orders.php';
 require __DIR__ . '/project-geo.php';
+require __DIR__ . '/project-market.php';
 require __DIR__ . '/clients.php';
 require __DIR__ . '/brief.php';
 require __DIR__ . '/reports.php';
@@ -670,6 +671,28 @@ switch ($a) {
     }
     out(200, geo_data($db, $pid));
 
+  case 'market_data':
+  case 'queries_save':
+  case 'competitors_save':
+    $u = need_user();
+    $write = $a === 'queries_save' || $a === 'competitors_save';
+    if ($write) need_post($method);
+    $pid = (int)($write ? acc_v($in['project_id'], 0) : acc_v($_GET['project_id'], 0));
+    geo_project($db, $u['id'], $pid);
+    market_db($db);
+    if ($a === 'queries_save') {
+      $saved = market_queries_save($db, $pid, acc_v($in['queries'], array()));
+      out(200, array('queries' => $saved));
+    }
+    if ($a === 'competitors_save') {
+      $saved = market_competitors_save($db, $pid, acc_v($in['competitors'], array()));
+      out(200, array('competitors' => $saved));
+    }
+    out(200, array(
+      'queries' => market_queries_get($db, $pid),
+      'competitors' => market_competitors_get($db, $pid),
+    ));
+
   // --- Данные кабинета: снимок от плагина NikitOS + чеклист запуска -----------------------------------
   case 'data':
     $u = need_user();
@@ -689,7 +712,7 @@ switch ($a) {
       }
     }
     if (is_array($snap) && !$hasPassport) {
-      unset($snap['collections'], $snap['news'], $snap['blog'], $snap['channels'], $snap['activity'], $snap['sitemap']);
+      unset($snap['collections'], $snap['news'], $snap['blog'], $snap['channels'], $snap['activity'], $snap['sitemap'], $snap['queries'], $snap['competitors']);
     }
     $st = $db->prepare('SELECT step_id, done FROM roadmap WHERE user_id = ? AND project_id = ?');
     $st->execute(array($u['id'], $pid));
