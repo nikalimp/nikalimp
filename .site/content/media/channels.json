@@ -186,7 +186,7 @@
   },
   "keyword-frequency-and-backlinks-guide": {
    "tg": "error",
-   "tg_error": "fetch failed",
+   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
    "max": "off"
   },
   "retailcrm-vs-altcraft-vs-sendsay": {
