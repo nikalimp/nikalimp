@@ -244,7 +244,7 @@ export function SemanticsTab({
     e.preventDefault();
     const lines = (bulkMode ? newQuery.split(/\r?\n/) : [newQuery]).map((s) => s.trim()).filter(Boolean);
     if (!lines.length) {
-      setError("Введите хотя бы один запрос.");
+      setError("Введите хотя бы один запрос.");
       return;
     }
     const today = new Date().toISOString().slice(0, 10);
@@ -469,7 +469,7 @@ export function SemanticsTab({
         ) : (
           <div className="px-4 py-6 text-center text-xs text-muted-foreground">
             {cloud.length === 0
-              ? "Облако пока пустое. Добавьте целевые запросы выше или перенесите фразы из таблицы фактического спроса ниже."
+              ? "Облако пока пустое. Добавьте целевые запросы выше или перенесите фразы из таблицы фактического спроса ниже."
               : "По выбранному фильтру запросов нет."}
           </div>
         )}

@@ -168,7 +168,7 @@ export function CompetitorsTab({
         <div>
           <h2 className="text-sm font-semibold">Добавить конкурента</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Укажите сайты, с которыми вы сравниваете себя в поиске и ответах нейросетей. Список автоматически синхронизируется с паспортом проекта.
+            Укажите сайты, с которыми вы сравниваете себя в поиске и ответах нейросетей. Список автоматически синхронизируется с паспортом проекта.
           </p>
         </div>
 
@@ -215,7 +215,7 @@ export function CompetitorsTab({
         <input
           type="text"
           maxLength={300}
-          placeholder="Заметка: чем силён конкурент или что отслеживать (необязательно)"
+          placeholder="Заметка: чем силён конкурент или что отслеживать (необязательно)"
           value={note}
           disabled={busy}
           onChange={(e) => setNote(e.target.value)}
@@ -316,7 +316,7 @@ export function CompetitorsTab({
         ) : (
           <div className="px-4 py-8 text-center text-xs text-muted-foreground">
             {items.length === 0
-              ? "Список пока пуст. Добавьте 3–5 главных конкурентов — они попадут в ежемесячный аудит и GEO-замер."
+              ? "Список пока пуст. Добавьте 3⁠–⁠5 главных конкурентов — они попадут в ежемесячный аудит и GEO-замер."
               : "По выбранному типу конкурентов нет."}
           </div>
         )}
