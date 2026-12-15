@@ -179,6 +179,27 @@ export type SocialChannel = {
   url?: string;
 };
 
+export type ProjectQuery = {
+  text: string;
+  kind: "commercial" | "info" | "brand" | "geo";
+  cluster?: string;
+  region?: string;
+  priority?: "high" | "mid" | "low";
+  source?: "manual" | "gsc" | "yandex" | "wordstat" | "client" | "audit";
+  targetUrl?: string;
+  status?: "active" | "covered" | "paused";
+  addedAt?: string;
+};
+
+export type ProjectCompetitor = {
+  domain: string;
+  name?: string;
+  kind?: "direct" | "indirect" | "serp" | "ai";
+  note?: string;
+  source?: "manual" | "client" | "audit";
+  addedAt?: string;
+};
+
 export type AccountSnapshot = {
   site: string;
   updatedAt: string;
@@ -189,6 +210,8 @@ export type AccountSnapshot = {
   news?: NewsItem[];
   blog?: BlogItem[];
   activity?: ActivityItem[];
+  queries?: ProjectQuery[];
+  competitors?: ProjectCompetitor[];
 };
 
 type SnapshotQuery = Omit<NonNullable<SeoSource["queries"]>[number], "query"> & {
@@ -343,7 +366,7 @@ export type MasterReport = {
   passportDiffs?: string[];
 };
 
-export type AccountTab = "analytics" | "reports" | "audit" | "semantics" | "sitemap" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "reports" | "audit" | "semantics" | "competitors" | "sitemap" | "collections" | "news" | "blog" | "profile";
 
 const API = "/api/account.php";
 
