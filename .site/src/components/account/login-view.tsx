@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Loader2, Lock, RefreshCw, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, Loader2, Lock, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
@@ -65,6 +65,11 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
     return () => clearInterval(t);
   }, [opened, success]);
 
+  useEffect(() => {
+    if (!opened || success) return;
+    document.getElementById("acc-code")?.focus();
+  }, [opened, success]);
+
   async function verify(digits: string) {
     setVerifyBusy(true);
     setError("");
@@ -120,23 +125,45 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
 
   const expired = opened && (left === 0 || /заново|устарел/i.test(error));
 
+  if (!opened) {
+    return (
+      <div className="mx-auto max-w-md space-y-6 py-10 md:py-16">
+        <div className="space-y-3 text-center">
+          <h1 className="text-3xl font-semibold tracking-tight">Вход в личный кабинет</h1>
+          {requestedSite && <AuditTeaser site={requestedSite} />}
+        </div>
+
+        <div className="space-y-4">
+          <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
+            <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
+              {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
+              Войти через Telegram
+            </a>
+          </Button>
+
+          {error && (
+            <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-md space-y-6 py-10 md:py-16">
       <div className="space-y-3 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">Вход в личный кабинет</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Введите код из Telegram</h1>
+        <p className="text-sm text-muted-foreground">
+          Нажмите «Запустить» в боте — он пришлёт 6 цифр для входа.
+        </p>
         {requestedSite && <AuditTeaser site={requestedSite} />}
       </div>
 
       <form onSubmit={submit} className="space-y-5">
-        <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
-          <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
-            {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
-            Войти через Telegram
-          </a>
-        </Button>
-
         <div>
-          <label htmlFor="acc-code" className="mb-2 block text-sm font-medium">
+          <label htmlFor="acc-code" className="sr-only">
             Код из сообщения бота
           </label>
           <OtpField
@@ -149,27 +176,25 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
               if (error) setError("");
             }}
           />
-          {opened && (
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-              {expired ? (
-                <button type="button" onClick={() => void restart()} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
-                  <RefreshCw className="size-3.5" /> Код устарел — получить новый код
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+            {expired ? (
+              <button type="button" onClick={() => void restart()} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+                <RefreshCw className="size-3.5" /> Код устарел — получить новый код
+              </button>
+            ) : verifyBusy ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" /> Проверяем код…
+              </>
+            ) : (
+              <>
+                <Clock className="size-3.5" /> Код действует {fmtTimer(left)}
+                <span aria-hidden="true">·</span>
+                <button type="button" onClick={() => void restart()} className="font-medium text-brand hover:underline">
+                  Получить новый код
                 </button>
-              ) : verifyBusy ? (
-                <>
-                  <Loader2 className="size-3.5 animate-spin" /> Проверяем код…
-                </>
-              ) : (
-                <>
-                  <Clock className="size-3.5" /> Код действует {fmtTimer(left)}
-                  <span aria-hidden="true">·</span>
-                  <button type="button" onClick={() => void restart()} className="font-medium text-brand hover:underline">
-                    Получить новый код
-                  </button>
-                </>
-              )}
-            </p>
-          )}
+              </>
+            )}
+          </p>
         </div>
 
         {error && (
@@ -205,6 +230,18 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
               </Link>
             </span>
           </label>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
+          {link && (
+            <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
+              <Send className="size-3" /> Открыть бота ещё раз
+            </a>
+          )}
+          <span aria-hidden="true">·</span>
+          <button type="button" onClick={() => void restart()} className="inline-flex items-center gap-1 hover:text-foreground hover:underline">
+            <ArrowLeft className="size-3" /> Назад
+          </button>
         </div>
       </form>
     </div>
