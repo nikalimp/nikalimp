@@ -11,7 +11,6 @@ import {
   Send,
   Sparkles,
   UserRound,
-  X,
 } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
 import { getDigests } from "@/lib/digests";
@@ -33,6 +32,7 @@ import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
+import { FreshTabs } from "@/components/fresh-tabs";
 import { site } from "@/lib/site";
 
 const featureIcons = {
@@ -71,12 +71,6 @@ const GROWTH_TIMELINE = [
   { period: "6+ месяцев", title: "Накопительный эффект", text: "Каждая новая статья и кейс усиливают домен: стоимость заявки падает, а органика растёт без рекламы." },
 ];
 
-const NOT_FOR = [
-  "Нужны заявки «завтра» — для мгновенного теста лучше контекстная реклама, органика и GEO работают вдолгую",
-  "Сайт нужен «для галочки» без обновлений, кейсов и развития после запуска",
-  "Нужна «гарантия первого места» в ChatGPT или Яндексе — мы гарантируем объём работ и качество кода, а не алгоритмы третьих сторон",
-  "Нет одного часа в месяц, чтобы согласовать факты для статей и кейсов",
-];
 
 const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
@@ -263,18 +257,6 @@ export default function Home() {
               </li>
             ))}
           </ol>
-
-          <div className="mt-10">
-            <h3 className="text-center text-xl font-semibold tracking-tight">Кому мы не подойдём</h3>
-            <ul className="mt-5 grid gap-x-6 gap-y-4 text-sm leading-relaxed text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
-              {NOT_FOR.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <X className="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </Container>
       </Section>
 
@@ -299,65 +281,81 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 6. Последние статьи блога */}
-      <Section className="border-t bg-card">
+      {/* 6. Статьи блога и новостной дайджест — одна секция с вкладками */}
+      <Section id="fresh" className="scroll-mt-14 border-t bg-card">
         <Container>
-          <Eyebrow className="text-center">Блог</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Последние статьи</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            {posts.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
-                {p.cover && <img src={p.cover} alt="" loading="lazy" width={1200} height={630} className="aspect-[40/21] w-full border-b object-cover" />}
-                <div className="flex flex-1 flex-col p-5">
-                  <p className="text-sm text-muted-foreground">{formatDate(p.date)}</p>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{p.title}</h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-10 text-center">
-            <Button asChild variant="outline">
-              <Link href="/blog/">
-                Все статьи <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </Container>
-      </Section>
-
-      {/* 7. Новостной дайджест */}
-      <Section id="digest" className="border-t">
-        <Container>
-          <Eyebrow className="text-center">Ежедневный обзор</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Новостной дайджест</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
-            Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
-          </p>
-          {digests.length > 0 && (
-            <div className="mt-10 grid gap-6 sm:grid-cols-3">
-              {digests.map((d) => (
-                <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
-                  {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[40/21] w-full border-b object-cover" />}
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-sm text-muted-foreground">
-                      {formatDate(d.date)}
-                      {d.count > 0 && <> · {d.count} сюж.</>}
+          <Eyebrow className="text-center">Блог и дайджест</Eyebrow>
+          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Свежие материалы</h2>
+          <FreshTabs
+            label="Статьи и дайджест"
+            tabs={[
+              {
+                id: "blog",
+                label: "Статьи",
+                panel: (
+                  <>
+                    <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
+                      Разборы и сравнения сервисов для SEO, GEO и разработки сайтов.
                     </p>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-          <div className="mt-10 text-center">
-            <Button asChild variant="outline">
-              <Link href="/digest/">
-                Все выпуски <ArrowRight />
-              </Link>
-            </Button>
-          </div>
+                    <div className="mt-8 grid gap-6 sm:grid-cols-3">
+                      {posts.map((p) => (
+                        <Link key={p.slug} href={`/blog/${p.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
+                          {p.cover && <img src={p.cover} alt="" loading="lazy" width={1200} height={630} className="aspect-[40/21] w-full border-b object-cover" />}
+                          <div className="flex flex-1 flex-col p-5">
+                            <p className="text-sm text-muted-foreground">{formatDate(p.date)}</p>
+                            <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{p.title}</h3>
+                            <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.description}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-10 text-center">
+                      <Button asChild variant="outline">
+                        <Link href="/blog/">
+                          Все статьи <ArrowRight />
+                        </Link>
+                      </Button>
+                    </div>
+                  </>
+                ),
+              },
+              {
+                id: "digest",
+                label: "Дайджест",
+                panel: (
+                  <>
+                    <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
+                      Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
+                    </p>
+                    {digests.length > 0 && (
+                      <div className="mt-8 grid gap-6 sm:grid-cols-3">
+                        {digests.map((d) => (
+                          <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
+                            {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[40/21] w-full border-b object-cover" />}
+                            <div className="flex flex-1 flex-col p-5">
+                              <p className="text-sm text-muted-foreground">
+                                {formatDate(d.date)}
+                                {d.count > 0 && <> · {d.count} сюж.</>}
+                              </p>
+                              <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
+                              <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-10 text-center">
+                      <Button asChild variant="outline">
+                        <Link href="/digest/">
+                          Все выпуски <ArrowRight />
+                        </Link>
+                      </Button>
+                    </div>
+                  </>
+                ),
+              },
+            ]}
+          />
         </Container>
       </Section>
 

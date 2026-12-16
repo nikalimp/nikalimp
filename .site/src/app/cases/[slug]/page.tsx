@@ -117,7 +117,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
         )}
       />
       <Section className="pt-12">
-        <Container className="max-w-4xl">
+        <Container>
           <nav className="mb-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:text-foreground">Главная</Link> / <Link href="/cases/" className="hover:text-foreground">Кейсы</Link></nav>
           <p className="text-center"><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${c.status === "Запущен" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400"}`}>{c.type} · {c.status}</span></p>
           <h1 className="mx-auto mt-4 max-w-3xl text-balance text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{c.title}</h1>

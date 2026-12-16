@@ -74,7 +74,7 @@ export default async function FontPage({ params }: { params: Promise<{ slug: str
         breadcrumbs([{ name: "Главная", path: "/" }, { name: "Шрифты", path: "/fonts/" }, { name: f.n, path: url }]),
       )} />
       <Section className="pt-12">
-        <Container className="max-w-4xl">
+        <Container>
           <nav aria-label="Хлебные крошки" className="mb-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:text-foreground">Главная</Link> / <Link href="/fonts/" className="hover:text-foreground">Шрифты</Link></nav>
           <h1 className="mx-auto max-w-3xl text-balance text-center text-3xl font-semibold tracking-tight sm:text-4xl">Шрифт {f.n}</h1>
           <p className="mt-3 text-center text-muted-foreground">{f.st.length} {word(f.st.length)} · {f.c ? "для коммерции" : "для личного использования"}{authors && ` · ${authors}`}</p>
@@ -103,7 +103,7 @@ export default async function FontPage({ params }: { params: Promise<{ slug: str
                 </div>
               ))}
             </dl>
-            <article className="prose-site mt-10">
+            <article className="prose-site mx-auto mt-10 max-w-3xl">
               {f.about && <><h2>О шрифте</h2><p>{f.about}</p></>}
               <h2>Можно ли использовать в коммерции</h2>
               <p>{f.c ? `Да. ${f.n} ${use(f)}: его можно ставить на сайт, в рекламу, презентации, упаковку и логотипы.` : `Нет. ${f.n} ${use(f)}: учёба, портфолио, личные открытки и некоммерческие проекты. Для рекламы, продукта или сайта компании напишите автору и купите коммерческую лицензию.`} Условия лицензии всегда лежат в архиве со шрифтом — прочитайте их перед запуском проекта.</p>

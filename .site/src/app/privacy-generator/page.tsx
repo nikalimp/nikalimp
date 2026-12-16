@@ -54,7 +54,7 @@ export default function PrivacyGeneratorPage() {
       </Section>
 
       <Section className="hero border-t bg-card pt-10">
-        <Container className="max-w-6xl">
+        <Container>
           <PrivacyGenerator />
         </Container>
       </Section>

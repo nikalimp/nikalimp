@@ -24,7 +24,7 @@ export function AuditPage({ mode, path, h1, lead, checks, how, faq }: Props) {
         </Container>
       </Section>
       <Section className="border-t bg-card print:hidden">
-        <Container className="max-w-4xl">
+        <Container>
           <h2 className="text-2xl font-semibold tracking-tight">Что проверяем</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {checks.map((c) => (

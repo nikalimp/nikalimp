@@ -77,7 +77,7 @@ export default async function SubcategoryPage({ params }: { params: Promise<{ su
         breadcrumbs([{ name: "Главная", path: "/" }, { name: "Инструменты", path: "/tools/" }, { name: g.name, path: p }]),
       )} />
       <Section className="pt-12">
-        <Container className="max-w-4xl">
+        <Container>
           <nav className="mb-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:text-foreground">Главная</Link> / <Link href="/tools/" className="hover:text-foreground">Инструменты</Link></nav>
           <h1 className="mx-auto max-w-3xl text-balance text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{g.name}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-muted-foreground">
