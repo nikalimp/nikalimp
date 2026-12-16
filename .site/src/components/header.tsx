@@ -118,9 +118,9 @@ function MobileMenu() {
         {group("Бесплатные продукты", products, { href: "/products/", label: "Все продукты" })}
         {group("Библиотеки", libraries, { href: "/libraries/", label: "Все библиотеки" })}
         <div className="mt-5 flex flex-col gap-2">
-          <ConsultationButton size="lg">Обсудить проект (30 мин)</ConsultationButton>
+          <Button asChild size="lg"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
+          <ConsultationButton size="lg" variant="outline">Обсудить проект (30 мин)</ConsultationButton>
           <Button asChild size="lg" variant="outline"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
-          <Button asChild size="lg" variant="secondary"><Link href="/account/"><User className="size-4" />Личный кабинет</Link></Button>
         </div>
       </div>
     </details>
@@ -144,15 +144,9 @@ export function Header() {
         </nav>
         <div className="flex items-center justify-end gap-1.5">
           <SiteSearch />
-          <Link
-            href="/account/"
-            aria-label="Личный кабинет"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <User className="size-4" />
-            <span className="hidden xl:inline">Кабинет</span>
-          </Link>
-          <ConsultationButton size="sm" className="hidden md:inline-flex">Обсудить проект</ConsultationButton>
+          <Button asChild size="sm">
+            <Link href="/account/" aria-label="Личный кабинет"><User className="size-4" />Кабинет</Link>
+          </Button>
           <MobileMenu />
         </div>
       </Container>
