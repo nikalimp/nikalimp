@@ -8,6 +8,7 @@ import { site } from "@/lib/site";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
 import { ServiceCard } from "@/components/service-card";
+import { SupportBillingToggle } from "@/components/support-billing-toggle";
 import { ExpressBand, GeoFit, GeoHowAiChooses, GeoSourcesByAi, GeoWorkGrid } from "@/components/geo-sections";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -149,7 +150,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               </div>
             </>
           )}
-          {(s.slug === "personal-website" || s.slug === "corporate-website") && (
+          {s.slug === "website" && (
             <Link href="/services/#process" className="mt-8 inline-flex text-sm text-brand hover:underline">Подробно: что происходит на каждом этапе и что нужно от вас →</Link>
           )}
         </Container>
@@ -159,6 +160,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Container className="max-w-3xl">
           <Eyebrow>Стоимость</Eyebrow>
           <h2 className="mb-8 text-2xl font-semibold tracking-tight">Сколько стоит</h2>
+          {s.slug === "website-support" && <SupportBillingToggle className="mb-6" />}
           <div className="divide-y rounded-xl border">
             {s.prices.map((p) => (
               <div key={p.name} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -236,7 +238,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Section>
       )}
 
-      <Cta offer={({ "personal-website": "personal", "corporate-website": "corporate", "content-factory": "content", "web-service-development": "service", "ai-agents": "agents", "telegram-bots": "telegram", "website-support": "support", "website-analytics": "analytics" } as const)[s.slug as "personal-website"] ?? "site"} />
+      <Cta offer={({ website: "site", "content-factory": "content", collections: "collections", consultation: "consultation", "web-service-development": "service", "ai-agents": "agents", "telegram-bots": "telegram", "website-support": "support", "website-analytics": "analytics" } as const)[s.slug as "website"] ?? "site"} />
     </>
   );
 }

@@ -70,7 +70,7 @@ export default function QrGeneratorPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-muted-foreground">Метки для ссылки в QR-коде — в <Link href="/utm-generator/" className="text-brand hover:underline">генераторе UTM-меток</Link>. QR-визитка входит в <Link href="/services/personal-website/" className="text-brand hover:underline">личный сайт</Link> под ключ.</p>
+          <p className="mt-8 text-muted-foreground">Метки для ссылки в QR-коде — в <Link href="/utm-generator/" className="text-brand hover:underline">генераторе UTM-меток</Link>. QR-визитку можно подключить к <Link href="/services/website/" className="text-brand hover:underline">новому сайту</Link> под ключ.</p>
         </Container>
       </Section>
 

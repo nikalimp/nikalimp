@@ -59,8 +59,8 @@ RedirectMatch 301 ^/uslugi/geo-prodvizhenie-telegram/?$ https://nikalimp.ru/geo-
 RedirectMatch 301 ^/uslugi/ekspertnye-stati/?$ https://nikalimp.ru/services/content-factory/
 RedirectMatch 301 ^/uslugi/kontent-zavod/?$ https://nikalimp.ru/services/content-factory/
 RedirectMatch 301 ^/uslugi/prodvizhenie-u-blogerov/?$ https://nikalimp.ru/services/content-factory/
-RedirectMatch 301 ^/uslugi/lending/?$ https://nikalimp.ru/services/personal-website/
-RedirectMatch 301 ^/uslugi/korporativnyj-sajt/?$ https://nikalimp.ru/services/corporate-website/
+RedirectMatch 301 ^/uslugi/lending/?$ https://nikalimp.ru/services/website/
+RedirectMatch 301 ^/uslugi/korporativnyj-sajt/?$ https://nikalimp.ru/services/website/
 RedirectMatch 301 ^/uslugi/razrabotka-veb-servisa/?$ https://nikalimp.ru/services/web-service-development/
 RedirectMatch 301 ^/uslugi/admin-panel-i-dashboard/?$ https://nikalimp.ru/services/web-service-development/
 RedirectMatch 301 ^/uslugi/administrirovanie-sajtov/?$ https://nikalimp.ru/services/website-support/
@@ -143,7 +143,9 @@ RedirectMatch 301 ^/services/website-geo/?$ https://nikalimp.ru/geo-audit/
 RedirectMatch 301 ^/services/telegram-geo/?$ https://nikalimp.ru/geo-audit/
 RedirectMatch 301 ^/services/expert-articles/?$ https://nikalimp.ru/services/content-factory/
 RedirectMatch 301 ^/services/influencer-marketing/?$ https://nikalimp.ru/services/content-factory/
-RedirectMatch 301 ^/services/landing-page/?$ https://nikalimp.ru/services/personal-website/
+RedirectMatch 301 ^/services/landing-page/?$ https://nikalimp.ru/services/website/
+RedirectMatch 301 ^/services/personal-website/?$ https://nikalimp.ru/services/website/
+RedirectMatch 301 ^/services/corporate-website/?$ https://nikalimp.ru/services/website/
 RedirectMatch 301 ^/services/admin-panel-dashboard/?$ https://nikalimp.ru/services/web-service-development/
 RedirectMatch 301 ^/process/?$ https://nikalimp.ru/services/#process
 

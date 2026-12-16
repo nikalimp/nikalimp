@@ -260,7 +260,7 @@ export function AuditTool({ mode }: { mode: Mode }) {
             <LeadForm offer="audit" siteUrl={url} dark />
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-background/20 pt-5 text-sm">
               <a href={site.telegram} target="_blank" rel="noopener" onClick={copy} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"><Send className="size-4" />{copied ? "Отчёт скопирован — вставьте в Telegram" : "Скопировать отчёт и отправить в Telegram"}</a>
-              <a href={mode === "seo" ? "/geo-audit/" : mode === "geo" ? "#full-audit" : "/services/corporate-website/"} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{mode === "seo" ? "GEO-проверка: готов ли сайт к нейросетям" : mode === "geo" ? "Полный GEO-аудит с замером ответов" : "Новый сайт без этих ошибок"}<ArrowRight className="size-4" /></a>
+              <a href={mode === "seo" ? "/geo-audit/" : mode === "geo" ? "#full-audit" : "/services/website/"} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{mode === "seo" ? "GEO-проверка: готов ли сайт к нейросетям" : mode === "geo" ? "Полный GEO-аудит с замером ответов" : "Новый сайт без этих ошибок"}<ArrowRight className="size-4" /></a>
             </div>
           </div>
         </div>

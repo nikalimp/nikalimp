@@ -102,9 +102,9 @@ export function servicesFor(x: DsItem): string[] {
   const text = `${x.best_for ?? ""} ${x.about} ${x.types.join(" ")}`.toLowerCase();
   const app = /дашборд|админ|сервис|saas|приложен|кабинет|charts|enterprise|корпоративн.*интерфейс|b2b/.test(text);
   const site = /лендинг|маркетинг|сайт|промо|blocks|templates|animations|портфолио/.test(text);
-  if (app && !site) return ["web-service-development", "corporate-website"];
-  if (site && !app) return ["corporate-website", "personal-website"];
-  return ["corporate-website", "web-service-development"];
+  if (app && !site) return ["web-service-development", "website"];
+  if (site && !app) return ["website", "collections"];
+  return ["website", "web-service-development"];
 }
 
 /** Вопросы и ответы для страницы — из полей записи */

@@ -1,39 +1,64 @@
-// Ниша с 27.10.2026: личные сайты и допродажа корпоративных. Цены — единый источник для главной, услуг и FAQ.
-// features — что внутри (теги с иконкой), audience — для кого (теги другого вида).
-export type OfferFeature = { icon: "design" | "qr" | "pack" | "parser" | "account" | "admin" | "factory" | "press"; label: string; tip: string };
-
-export const offers = {
-  personal: {
-    title: "Личный сайт",
-    features: [
-      { icon: "design", label: "Эксклюзивный дизайн", tip: "Дизайн с нуля под ваш характер и сферу: без шаблонов, со своей типографикой, цветами и анимацией" },
-      { icon: "parser", label: "Парсер заявок в Telegram", tip: "Бот следит за чатами и каналами по вашей теме и присылает сообщения, где ищут специалиста как вы" },
-      { icon: "pack", label: "Упаковка продуктов/услуг", tip: "Описываю, что вы продаёте: для кого, что входит, сколько стоит и какой результат — клиент сразу понимает, что выбрать" },
-      { icon: "qr", label: "QR-визитка", tip: "QR-код для визитки, бейджа и презентации: открывает сайт или сразу сохраняет ваш контакт в телефон" },
-    ] as OfferFeature[],
-    audience: "предпринимателям и артистам",
-    price: "150 000 ₽",
-    href: "/services/personal-website/",
-  },
-  corporate: {
-    title: "Корпоративный сайт",
-    features: [
-      { icon: "admin", label: "Админ-панель", tip: "Тексты, цены, заявки и пользователи — меняете сами, без программиста" },
-      { icon: "account", label: "Личный кабинет", tip: "Вход для клиентов: заказы, документы и статусы в одном месте, без переписки в мессенджерах" },
-      { icon: "factory", label: "Контент-завод", tip: "Блог, который пишется и выходит по плану: статьи под запросы клиентов, обложки и посты в Telegram" },
-      { icon: "press", label: "Внешние источники", tip: "Статьи и упоминания о компании на VC, Хабре, Дзене и в каталогах — источники, на которые опираются нейросети" },
-    ] as OfferFeature[],
-    audience: "бизнесам и стартапам",
-    price: "250 000 ₽",
-    href: "/services/corporate-website/",
-  },
-  bundle: {
-    title: "Личный + корпоративный сайт",
-    saving: "Выгода 50 000 ₽",
-    price: "350 000 ₽",
-    oldPrice: "400 000 ₽", // зачёркнутая — личный и корпоративный по отдельности
-  },
+// Продуктовая матрица NikAlimp: единый источник цен для главной, услуг, брифа, партнёрки и FAQ.
+// features — что внутри (теги с иконкой), audience — для кого.
+export type OfferFeature = {
+  icon: "design" | "geo" | "admin" | "analytics" | "support" | "factory" | "collections" | "consultation";
+  label: string;
+  tip: string;
 };
 
-// Администрирование: первый год — в стоимости проекта
-export const support = { price: "50 000 ₽ в год" };
+export type BundleItem = {
+  title: string;
+  price: string;
+  href: string;
+};
+
+export const support = {
+  price: "100 000 ₽ в год",
+  shortPrice: "100 000 ₽",
+  monthlyPrice: "10 000 ₽/мес",
+  monthlyYearlyTotal: "120 000 ₽",
+  yearlySaving: "Выгода 20 000 ₽",
+};
+
+export const offers = {
+  website: {
+    title: "Новый сайт",
+    features: [
+      { icon: "design", label: "Эксклюзивный дизайн", tip: "Дизайн с нуля под ваш бизнес или личный бренд: без шаблонов, со своей типографикой, цветами и анимацией" },
+      { icon: "geo", label: "AI-Ready и GEO-фундамент", tip: "Весь текст в HTML без JavaScript, разметка Schema.org, llms.txt и открытый доступ для ботов ChatGPT и Алисы" },
+      { icon: "admin", label: "Удобная структура и блог", tip: "Отдельная страница на каждую услугу, кейсы, FAQ и готовый раздел блога под поисковый спрос" },
+      { icon: "analytics", label: "Аналитика и заявки", tip: "Хостинг в РФ, SSL, Яндекс Метрика с целями, Вебмастер, Search Console и уведомления в Telegram" },
+    ] as OfferFeature[],
+    audience: "бизнесу, стартапам и экспертам",
+    price: "150 000 ₽",
+    href: "/services/website/",
+  },
+  contentFactory: {
+    title: "Контент-завод",
+    price: "50 000 ₽",
+    href: "/services/content-factory/",
+  },
+  collections: {
+    title: "Коллекции",
+    price: "30 000 ₽",
+    href: "/services/collections/",
+  },
+  consultation: {
+    title: "Консультация",
+    price: "20 000 ₽",
+    href: "/services/consultation/",
+  },
+  bundle: {
+    title: "Комплекс: новый сайт + рост на год",
+    saving: "Выгода 100 000 ₽",
+    price: "250 000 ₽",
+    oldPrice: "350 000 ₽",
+    items: [
+      { title: "Новый сайт", price: "150 000 ₽", href: "/services/website/" },
+      { title: "Администрирование на год", price: "100 000 ₽", href: "/services/website-support/" },
+      { title: "Контент-завод", price: "50 000 ₽", href: "/services/content-factory/" },
+      { title: "Коллекции", price: "30 000 ₽", href: "/services/collections/" },
+      { title: "Консультация", price: "20 000 ₽", href: "/services/consultation/" },
+    ] as BundleItem[],
+  },
+};

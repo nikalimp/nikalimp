@@ -179,7 +179,7 @@ export function UtmGenerator() {
           {mode === "single" ? (
             <Card step={1} title="Страница">
               <Field label="Адрес страницы" htmlFor="utm-url" hint="Можно без https:// — добавлю сам. Свои параметры и якорь #форма сохранятся.">
-                <input id="utm-url" value={s.url} onChange={(e) => setS((p) => ({ ...p, url: e.target.value }))} placeholder="nikalimp.ru/services/personal-website/" inputMode="url" className={inputCls} />
+                <input id="utm-url" value={s.url} onChange={(e) => setS((p) => ({ ...p, url: e.target.value }))} placeholder="nikalimp.ru/services/website/" inputMode="url" className={inputCls} />
               </Field>
             </Card>
           ) : (
