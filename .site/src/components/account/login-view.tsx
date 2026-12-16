@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, Loader2, Lock, RefreshCw, Send } f
 import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
-import { buildSeoReport, fetchAuditFacts, keepTeaserReport } from "@/lib/audit-run";
+import { buildSeoReport, fetchAuditFacts, keepLoginSite, keepTeaserReport } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
 
 /** Сервер принимает подтверждение в боте 15 минут после создания ссылки; обновляем ссылку заранее. */
@@ -19,13 +19,24 @@ function fmtTimer(s: number) {
   return `${m}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function LoginView({ requestedSite, onLogin }: { requestedSite: string; onLogin: (user: AccountUser) => void }) {
+/** Вход по кнопке из бота: токен входа и код уже известны, человеку остаётся дать согласие. */
+export type LinkLogin = { token: string; code: string };
+
+export function LoginView({
+  requestedSite,
+  linkLogin,
+  onLogin,
+}: {
+  requestedSite: string;
+  linkLogin?: LinkLogin | null;
+  onLogin: (user: AccountUser) => void;
+}) {
   const [consent, setConsent] = useState(false);
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(linkLogin?.token ?? "");
   const [link, setLink] = useState("");
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(Boolean(linkLogin));
   const [left, setLeft] = useState(CODE_TTL_S);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(linkLogin?.code ?? "");
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +46,7 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
       try {
         sessionStorage.setItem("nk_pending_site", requestedSite);
       } catch {}
+      keepLoginSite(requestedSite);
     }
   }, [requestedSite]);
 
@@ -50,8 +62,9 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
   }
 
   useEffect(() => {
-    void prepareLink();
-  }, []);
+    // При входе по кнопке из бота токен уже есть: новая ссылка понадобится, только если человек начнёт заново
+    if (!linkLogin) void prepareLink();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (opened) return;
@@ -95,6 +108,7 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
 
   async function restart() {
     setOpened(false);
+    setToken("");
     setCode("");
     setError("");
     setLeft(CODE_TTL_S);
@@ -154,9 +168,9 @@ export function LoginView({ requestedSite, onLogin }: { requestedSite: string; o
   return (
     <div className="mx-auto max-w-md space-y-6 py-10 md:py-16">
       <div className="space-y-3 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">Введите код из Telegram</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{linkLogin ? "Код уже введён" : "Введите код из Telegram"}</h1>
         <p className="text-sm text-muted-foreground">
-          Нажмите «Запустить» в боте — он пришлёт 6 цифр для входа.
+          {linkLogin ? "Отметьте согласие ниже и нажмите «Авторизоваться»." : "Нажмите «Запустить» в боте — он пришлёт 6 цифр для входа."}
         </p>
         {requestedSite && <AuditTeaser site={requestedSite} />}
       </div>
