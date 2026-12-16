@@ -44,6 +44,7 @@ export type AccountProject = {
 export type AccessInfo = {
   webmaster?: string;
   gsc?: string;
+  bing?: string;
 };
 
 export type SeoTotals = {
@@ -54,7 +55,7 @@ export type SeoTotals = {
 };
 
 export type SeoSource = SeoTotals & {
-  source: "all" | "yandex" | "google" | string;
+  source: "all" | "yandex" | "google" | "bing" | string;
   prev?: SeoTotals | null;
   daily?: { date: string; clicks: number; impressions: number }[];
   queries?: { query: string; clicks: number; impressions: number; position: number }[];
@@ -316,6 +317,7 @@ export type ProjectReport = {
   seo?: {
     google?: ReportSeoPeriod | null;
     yandex?: ReportSeoPeriod | null;
+    bing?: ReportSeoPeriod | null;
   };
   leads?: {
     label: string;

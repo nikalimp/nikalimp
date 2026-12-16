@@ -253,7 +253,31 @@ function GoogleGuideCard({ access }: { access: AccessInfo }) {
   );
 }
 
-const EMPTY_SOURCE = (source: "all" | "yandex" | "google"): SeoSource => ({ source, clicks: 0, impressions: 0, ctr: 0, position: 0 });
+function BingGuideCard({ access }: { access: AccessInfo }) {
+  return (
+    <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-foreground">Подключить Bing Webmaster</p>
+        <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+          Открыть <ExternalLink className="size-3" />
+        </a>
+      </div>
+      <ol className="list-decimal space-y-1 pl-4">
+        <li>Войдите в Bing Webmaster. Если сайта там нет, нажмите «Импорт» и выберите его из Google Search Console.</li>
+        <li>Откройте «Настройки» → «Управление пользователями».</li>
+        <li>
+          Добавьте{" "}
+          {access.bing ? <CopyBadge value={access.bing} /> : <span className="font-medium text-foreground">почту, которую пришлём в Telegram</span>} с ролью «Только чтение».
+        </li>
+      </ol>
+      <p>Индекс Bing использует Microsoft Copilot. Без Bing сайт реже попадает в его ответы.</p>
+    </div>
+  );
+}
+
+type SourceKey = "all" | "yandex" | "google" | "bing";
+
+const EMPTY_SOURCE = (source: SourceKey): SeoSource => ({ source, clicks: 0, impressions: 0, ctr: 0, position: 0 });
 
 export function AnalyticsTab({
   report,
@@ -270,24 +294,26 @@ export function AnalyticsTab({
 }) {
   const yandexSource = useMemo(() => report?.sources?.find((s) => s.source === "yandex") ?? null, [report]);
   const googleSource = useMemo(() => report?.sources?.find((s) => s.source === "google") ?? null, [report]);
+  const bingSource = useMemo(() => report?.sources?.find((s) => s.source === "bing") ?? null, [report]);
 
-  const tabs = useMemo<{ source: "all" | "yandex" | "google"; connected: boolean; data: SeoSource }[]>(() => {
+  const tabs = useMemo<{ source: SourceKey; connected: boolean; data: SeoSource }[]>(() => {
     const valid = report?.sources ?? [];
     const allData = valid.length > 1 ? combineSources(valid) : valid.length === 1 ? { ...valid[0], source: "all" } : EMPTY_SOURCE("all");
     return [
       { source: "all", connected: valid.length > 0, data: allData },
       { source: "yandex", connected: Boolean(yandexSource), data: yandexSource ?? EMPTY_SOURCE("yandex") },
       { source: "google", connected: Boolean(googleSource), data: googleSource ?? EMPTY_SOURCE("google") },
+      { source: "bing", connected: Boolean(bingSource), data: bingSource ?? EMPTY_SOURCE("bing") },
     ];
-  }, [report, yandexSource, googleSource]);
+  }, [report, yandexSource, googleSource, bingSource]);
 
-  const [srcKey, setSrcKey] = useState<"all" | "yandex" | "google">("all");
+  const [srcKey, setSrcKey] = useState<SourceKey>("all");
   const activeTab = tabs.find((t) => t.source === srcKey) ?? tabs[0];
   const src = activeTab.data;
   const tabHasData = activeTab.connected;
 
   const sourceLabel = (s: string) =>
-    s === "all" ? "Общее" : s === "yandex" ? "Яндекс Вебмастер" : s === "google" ? "Google Search Console" : s;
+    s === "all" ? "Общее" : s === "yandex" ? "Яндекс Вебмастер" : s === "google" ? "Google Search Console" : s === "bing" ? "Bing Webmaster" : s;
 
   if (loading && projectId) {
     return (
@@ -336,10 +362,13 @@ export function AnalyticsTab({
           <YandexGuideCard access={access} />
         ) : srcKey === "google" ? (
           <GoogleGuideCard access={access} />
+        ) : srcKey === "bing" ? (
+          <BingGuideCard access={access} />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <YandexGuideCard access={access} />
             <GoogleGuideCard access={access} />
+            <BingGuideCard access={access} />
           </div>
         )
       ) : (
@@ -383,8 +412,8 @@ export function AnalyticsTab({
             </div>
           )}
 
-          {srcKey === "all" && (!yandexSource || !googleSource) && (
-            !yandexSource ? <YandexGuideCard access={access} /> : <GoogleGuideCard access={access} />
+          {srcKey === "all" && (!yandexSource || !googleSource || !bingSource) && (
+            !yandexSource ? <YandexGuideCard access={access} /> : !googleSource ? <GoogleGuideCard access={access} /> : <BingGuideCard access={access} />
           )}
 
           <div className="rounded-xl border bg-card">

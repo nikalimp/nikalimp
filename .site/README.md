@@ -24,7 +24,7 @@ npm run preview  # просмотр out/ на http://localhost:3011
 - `/robots.txt` — открыт для GPTBot, PerplexityBot, ClaudeBot, YandexBot и др.
 - `/sitemap.xml`.
 - JSON-LD на каждой странице: WebSite, ProfessionalService, Person, Service, FAQPage, BlogPosting, BreadcrumbList.
-- Индексация: все термины глоссария в индексе, title 40–65 символов с расшифровкой (колонка «Расшифровка» в CSV); `lastmod` только у статей; IndexNow после каждой выкладки (`scripts/indexnow.mjs`). Подробно — гайд «Сайт NikAlimp — сборка и деплой».
+- Индексация: все термины глоссария в индексе, title 40–65 символов с расшифровкой (колонка «Расшифровка» в CSV); `lastmod` только у статей; IndexNow после каждой выкладки (`scripts/indexnow.mjs`): Яндекс и `api.indexnow.org` → Bing. Поисковые кабинеты — Яндекс Вебмастер, Google Search Console, Bing Webmaster; выгрузки по субботам — `specs/reports/{yandex,gsc,bing}/`. Подробно — гайд «Сайт NikAlimp — сборка и деплой».
 
 ## Деплой
 Хостинг в РФ (Vercel из России открывается нестабильно). Заливаем содержимое `out/` в корень сайта.
