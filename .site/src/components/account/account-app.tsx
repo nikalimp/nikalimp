@@ -26,7 +26,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "@/components/ui/toast";
 import { NotificationsBell } from "./notifications-bell";
-import { LoginView } from "./login-view";
+import { LoginView, type LinkLogin } from "./login-view";
 import { OnboardingView } from "./onboarding-view";
 import { AnalyticsTab } from "./analytics-tab";
 import { AuditTab } from "./audit-tab";
@@ -55,6 +55,7 @@ import {
   type BlogItem,
   type OnboardingData,
 } from "@/lib/account";
+import { takeLoginSite } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
 
 type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ className?: string }> };
@@ -267,6 +268,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [mobileNav, setMobileNav] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
+  const [linkLogin, setLinkLogin] = useState<LinkLogin | null>(null);
   // Сайт, который пришёл с главной: его аудит запускается сам один раз
   const [autoHost, setAutoHost] = useState("");
   const [skipping, setSkipping] = useState(false);
@@ -321,7 +323,13 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   }, [loading]);
 
   useEffect(() => {
-    const site = new URLSearchParams(window.location.search).get("site")?.trim() ?? "";
+    // Вход по кнопке из бота: #login=<токен>-<код>. Данные сразу убираем из адресной строки.
+    const loginHash = window.location.hash.match(/^#login=([a-f0-9]{24})-(\d{6})$/);
+    if (loginHash) {
+      setLinkLogin({ token: loginHash[1], code: loginHash[2] });
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    const site = new URLSearchParams(window.location.search).get("site")?.trim() || (loginHash ? takeLoginSite() : "");
     setRequestedSite(site);
     setAutoHost(siteHost(site));
     setTab(window.location.hash ? readHashTab() : site ? "audit" : "analytics");
@@ -496,6 +504,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     return (
       <LoginView
         requestedSite={requestedSite}
+        linkLogin={linkLogin}
         onLogin={(u) => {
           setUser(u);
           accGet<{ projects?: AccountProject[] }>("projects")

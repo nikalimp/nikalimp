@@ -84,25 +84,48 @@ type SeoReport = ReturnType<typeof buildSeoReport>;
 const TEASER_TTL_MS = 60 * 60 * 1000;
 const teaserKey = (host: string) => `nk_teaser_report_${host}`;
 
-/** Сохраняет полный отчёт превью, чтобы после входа не проверять сайт второй раз. Живёт час в sessionStorage. */
+/** Сохраняет полный отчёт превью, чтобы после входа не проверять сайт второй раз. Живёт час в localStorage: вход по кнопке из бота может открыть новую вкладку. */
 export function keepTeaserReport(site: string, result: SeoReport) {
   const host = auditHost(site);
   if (!host) return;
   try {
-    sessionStorage.setItem(teaserKey(host), JSON.stringify({ at: Date.now(), result }));
+    localStorage.setItem(teaserKey(host), JSON.stringify({ at: Date.now(), result }));
   } catch {}
 }
 
 /** Забирает отчёт превью для проекта (один раз). Устаревший или битый отчёт не возвращает. */
 export function takeTeaserReport(host: string): SeoReport | null {
   try {
-    const raw = sessionStorage.getItem(teaserKey(host));
+    const raw = localStorage.getItem(teaserKey(host));
     if (!raw) return null;
-    sessionStorage.removeItem(teaserKey(host));
+    localStorage.removeItem(teaserKey(host));
     const saved = JSON.parse(raw) as { at?: number; result?: SeoReport };
     if (!saved.result || typeof saved.result.total !== "number" || !saved.at || Date.now() - saved.at > TEASER_TTL_MS) return null;
     return saved.result;
   } catch {
     return null;
+  }
+}
+
+const LOGIN_SITE_KEY = "nk_login_site";
+
+/** Запоминает сайт из заявки на время входа: кнопка из бота может открыть кабинет в новой вкладке. */
+export function keepLoginSite(site: string) {
+  try {
+    localStorage.setItem(LOGIN_SITE_KEY, JSON.stringify({ at: Date.now(), site }));
+  } catch {}
+}
+
+/** Сайт из заявки, если вход начали не раньше часа назад. Читается один раз. */
+export function takeLoginSite(): string {
+  try {
+    const raw = localStorage.getItem(LOGIN_SITE_KEY);
+    localStorage.removeItem(LOGIN_SITE_KEY);
+    if (!raw) return "";
+    const saved = JSON.parse(raw) as { at?: number; site?: string };
+    if (typeof saved.site !== "string" || !saved.at || Date.now() - saved.at > TEASER_TTL_MS) return "";
+    return saved.site;
+  } catch {
+    return "";
   }
 }

@@ -149,7 +149,8 @@ switch ($a) {
     $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     $db->prepare('UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ? WHERE token = ?')
       ->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token));
-    out(200, array('code' => $code));
+    // Ссылка для кнопки в боте: код уже введён, человеку остаётся дать согласие. Данные — в хэше, в логи сервера не попадают.
+    out(200, array('code' => $code, 'link' => 'https://nikalimp.ru/account/#login=' . $token . '-' . $code));
 
   case 'login_verify':
     need_post($method);
