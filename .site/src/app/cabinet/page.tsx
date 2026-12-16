@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Личный кабинет",
   description: "Личный кабинет клиента nikalimp.ru: аналитика SEO и GEO, бесплатные аудиты сайта, сбор семантики и контент-завод.",
   robots: { index: false, follow: false },
-  alternates: { canonical: "/account/" },
+  alternates: { canonical: "/cabinet/" },
 };
 
 export default function AccountPage() {

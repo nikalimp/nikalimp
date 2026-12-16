@@ -11,6 +11,8 @@
   # Оставленные пары есть на диске папкой, условие !-d их не трогает.
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^tools/compare/(.+?)-vs-.+$ https://nikalimp.ru/tools/$1/ [R=301,L]
+  # Личный кабинет переехал с /account/ на /cabinet/ (16.12.2026). Якорь (#audit) браузер сохраняет сам.
+  RewriteRule ^account(/.*)?$ https://nikalimp.ru/cabinet$1 [R=301,L]
 </IfModule>
 
 # Защитные заголовки (HSTS включается галочкой в ISPmanager). IfModule — чтобы без mod_headers сайт не падал с 500.
@@ -20,7 +22,7 @@
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # Личный кабинет открывается в Telegram Mini App (iframe / WebView)
-  <If "%{REQUEST_URI} =~ m#^/account(/|$)#">
+  <If "%{REQUEST_URI} =~ m#^/(cabinet|account)(/|$)#">
     Header always unset X-Frame-Options
     Header always set Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://t.me"
   </If>

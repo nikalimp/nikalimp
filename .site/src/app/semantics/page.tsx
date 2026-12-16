@@ -78,7 +78,7 @@ export default function SemanticsPage() {
             </p>
             <div className="mt-6 flex justify-center">
               <Button asChild size="lg">
-                <Link href="/account/#semantics">
+                <Link href="/cabinet/#semantics">
                   Открыть сбор семантики <ArrowRight className="size-4" />
                 </Link>
               </Button>

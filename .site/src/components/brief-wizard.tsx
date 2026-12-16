@@ -118,7 +118,7 @@ export function BriefWizard({ user, onDone, className }: Props) {
         </div>
         <Button asChild size="lg" className="mt-6 w-full whitespace-normal sm:w-auto">
           {activated ? (
-            <Link href="/account/">Открыть кабинет</Link>
+            <Link href="/cabinet/">Открыть кабинет</Link>
           ) : (
             <a href={link} target="_blank" rel="noopener">
               <Send /> Активировать кабинет в Telegram
@@ -128,7 +128,7 @@ export function BriefWizard({ user, onDone, className }: Props) {
         {!activated && (
           <p className="mt-4 text-xs text-muted-foreground">
             Отвечу в Telegram в течение рабочего дня. Можно сразу{" "}
-            <Link href="/account/" className="underline underline-offset-2 hover:text-foreground">
+            <Link href="/cabinet/" className="underline underline-offset-2 hover:text-foreground">
               войти в кабинет по коду
             </Link>
             .

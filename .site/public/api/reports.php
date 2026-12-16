@@ -1,5 +1,5 @@
 <?php
-// Отчёты клиентского кабинета /account/ (проектные и сводный мастер-отчёт).
+// Отчёты клиентского кабинета /cabinet/ (проектные и сводный мастер-отчёт).
 // Хранение вне папки сайта (rsync --delete не трогает):
 //   /var/www/u3672757/data/account/reports/projects/<host>.json
 //   /var/www/u3672757/data/account/reports/master.json
