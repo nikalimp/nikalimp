@@ -183,6 +183,7 @@ function ReportHeader({
 function ProjectReportView({ report }: { report: ProjectReport }) {
   const google = report.seo?.google ?? null;
   const yandex = report.seo?.yandex ?? null;
+  const bing = report.seo?.bing ?? null;
   const botsAllowed = report.health.bots.filter((b) => b.allowed).length;
   const botsTotal = report.health.bots.length;
 
@@ -251,6 +252,19 @@ function ProjectReportView({ report }: { report: ProjectReport }) {
             {yandex ? (yandex.prevClicks !== null && yandex.prevClicks !== undefined ? `Было ${numFmt.format(yandex.prevClicks)} (${yandex.periodLabel})` : yandex.periodLabel) : "Нет данных"}
           </div>
         </div>
+
+        {bing && (
+          <div className="rounded-lg border bg-background/60 p-4">
+            <div className="text-xs text-muted-foreground">Клики · Bing</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-2xl font-semibold tabular-nums">{numFmt.format(bing.clicks)}</span>
+              <DeltaBadge cur={bing.clicks} prev={bing.prevClicks} />
+            </div>
+            <div className="mt-1 text-[11px] text-muted-foreground">
+              {bing.prevClicks !== null && bing.prevClicks !== undefined ? `Было ${numFmt.format(bing.prevClicks)} (${bing.periodLabel})` : bing.periodLabel}
+            </div>
+          </div>
+        )}
 
         <div className="rounded-lg border bg-background/60 p-4">
           <div className="text-xs text-muted-foreground">{report.leads?.label || "Заявки с сайта"}</div>

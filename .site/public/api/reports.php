@@ -251,6 +251,7 @@ function reports_generate_project($u, $project) {
 
   $google = $snap ? reports_extract_seo_source($snap, 'google') : null;
   $yandex = $snap ? reports_extract_seo_source($snap, 'yandex') : null;
+  $bing = $snap ? reports_extract_seo_source($snap, 'bing') : null;
 
   $blog = is_array(acc_v($snap['blog'])) ? $snap['blog'] : array();
   $weekCutoff = date('Y-m-d', time() - 7 * 86400);
@@ -297,10 +298,11 @@ function reports_generate_project($u, $project) {
   $summary[] = $health['homeStatus'] === 200
     ? 'Сайт доступен (HTTP 200), проверка ' . count($health['bots']) . ' поисковых и ИИ-ботов выполнена.'
     : 'Обнаружена проблема доступности сайта (HTTP ' . $health['homeStatus'] . ').';
-  if ($google || $yandex) {
+  if ($google || $yandex || $bing) {
     $parts = array();
     if ($google) $parts[] = 'Google: ' . $google['clicks'] . ' кликов';
     if ($yandex) $parts[] = 'Яндекс: ' . $yandex['clicks'] . ' кликов';
+    if ($bing) $parts[] = 'Bing: ' . $bing['clicks'] . ' кликов';
     $summary[] = 'Поисковый трафик по последнему снимку за 28 дней — ' . implode(', ', $parts) . '.';
   } else {
     $summary[] = 'Снимок поисковой аналитики пока не подключён к этому проекту.';
@@ -327,6 +329,7 @@ function reports_generate_project($u, $project) {
     'seo' => array(
       'google' => $google,
       'yandex' => $yandex,
+      'bing' => $bing,
     ),
     'leads' => null,
     'publications' => array(

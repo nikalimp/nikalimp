@@ -13,6 +13,7 @@ return array(
   'access' => array(
     'webmaster' => '', // логин Яндекс Вебмастера (например, nikalimp)
     'gsc' => '',       // почта Google Search Console (например, hello@nikalimp.ru)
+    'bing' => '',      // почта аккаунта Microsoft в Bing Webmaster (пользователь с ролью «Только чтение»)
   ),
 
   // Google Календарь для записи на консультацию (api/booking.php): занятость через freeBusy,

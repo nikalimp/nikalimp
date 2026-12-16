@@ -75,7 +75,7 @@ const CLIENT_TABS = new Set<AccountTab>(["collections", "news", "blog"]);
 const SIDEBAR_ACTION = "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60";
 
 const TAB_HELP: Record<AccountTab, string> = {
-  analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера и Google Search Console за 28 дней.",
+  analytics: "Клики, показы, CTR, средняя позиция и топ запросов из Яндекс Вебмастера, Google Search Console и Bing Webmaster за 28 дней.",
   reports: "Недельные и живые отчёты по здоровью сайта, ИИ-ботам, поисковому трафику, заявкам и публикациям. Можно сформировать свежий отчёт или скачать PDF.",
   audit: "Бесплатные проверки сайта для поиска и нейросетей. Здесь же можно заказать замер упоминаний бизнеса в ответах нейросетей.",
   semantics: "Облако целевых запросов проекта и фактический спрос из Яндекса и Google. Запросы используются для SEO, контент-завода и GEO-замеров.",
