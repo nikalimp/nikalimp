@@ -47,8 +47,8 @@ export default async function SitePage({ params }: { params: Promise<{ slug: str
   const niche = b.niches[it.k];
   const url = `/sites/${it.s}/`;
   const personal = it.c === "personal" || it.c === "portfolio";
-  const svc = services.find((s) => s.slug === (personal ? "personal-website" : "corporate-website"));
-  const upgrade = services.find((s) => s.slug === "corporate-website")?.prices.find((p) => /Апгрейд/.test(p.name))?.value ?? "от 40 000 ₽";
+  const svc = services.find((s) => s.slug === "website");
+  const upgrade = services.find((s) => s.slug === "website")?.prices.find((p) => /Апгрейд/.test(p.name))?.value ?? "от 40 000 ₽";
   const faq = siteFaq(it);
   const src = sourceOf(it);
   const similar = similarGallerySites(it);

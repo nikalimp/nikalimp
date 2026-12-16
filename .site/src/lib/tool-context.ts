@@ -4,7 +4,7 @@ import { offers } from "./offers";
 type Cta = { title: string; text: string; href: string; label: string };
 type Freebie = { href: string; title: string; text: string };
 
-const site: Cta = { title: "Нужен сайт, который видят нейросети?", text: `Сделаю личный или корпоративный сайт на коде: без ограничений конструктора, с разметкой для ChatGPT и Алисы и годом администрирования. От ${offers.personal.price}.`, href: "/services/", label: "Смотреть услуги" };
+const site: Cta = { title: "Нужен сайт, который видят нейросети?", text: `Сделаю новый сайт на коде: без ограничений конструктора, с разметкой для ChatGPT и Алисы. Новый сайт — ${offers.website.price}, комплекс с годом роста — ${offers.bundle.price}.`, href: "/services/", label: "Смотреть услуги" };
 const geo: Cta = { title: "Узнайте, что нейросети говорят о вашем бизнесе", text: "GEO-аудит: проверю 5 нейросетей по 20+ запросам клиентов, найду, кого советуют вместо вас, и дам план на 90 дней.", href: "/geo-audit/", label: "О GEO-аудите" };
 const content: Cta = { title: "Блог, который пишется без вас", text: "Контент-завод: статьи под поиск и нейросети по плану, обложки, Telegram и отчёт раз в неделю.", href: "/services/content-factory/", label: "О контент-заводе" };
 const service: Cta = { title: "Нужен свой веб-сервис или админка?", text: "Личный кабинет для клиентов, админка и дашборды для команды — на Next.js, по спецификации и с фиксированной ценой.", href: "/services/web-service-development/", label: "О веб-сервисе" };

@@ -7,7 +7,7 @@ import { ArrowRight, Sparkles, Wand2 } from "lucide-react";
 export function SiteLead({ url, personal, price, upgrade, className = "" }: { name?: string; url: string; personal: boolean; price: string; upgrade: string; className?: string }) {
   const host = url.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
   const [value, setValue] = useState(host);
-  const service = personal ? "/services/personal-website/" : "/services/corporate-website/";
+  const service = "/services/website/";
   return (
     <div className={`not-prose grid gap-4 md:grid-cols-2 ${className}`}>
       <aside aria-label="Бесплатно для владельца" className="rounded-2xl border border-brand/30 bg-brand-bg p-5 sm:p-6">
@@ -25,7 +25,7 @@ export function SiteLead({ url, personal, price, upgrade, className = "" }: { na
         <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand-bg text-brand"><Sparkles className="size-5" /></span>
         <p className="mt-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Хотите так же?</p>
         <p className="mt-1 text-lg font-semibold leading-snug">{personal ? "Личный сайт" : "Сайт компании"} такого уровня — и с трафиком из поиска</p>
-        <p className="mt-1.5 flex-1 text-sm text-muted-foreground">Дизайн не хуже, чем в этой коллекции, плюс то, чего обычно нет у конструкторов: страница на каждую услугу, разметка Schema.org и llms.txt, чтобы вас находили в Яндексе и рекомендовали нейросети. {price.replace(/ /g, "\u00a0")}, первый год администрирования включён.</p>
+        <p className="mt-1.5 flex-1 text-sm text-muted-foreground">Дизайн не хуже, чем в этой коллекции, плюс то, чего обычно нет у конструкторов: страница на каждую услугу, разметка Schema.org и llms.txt, чтобы вас находили в Яндексе и рекомендовали нейросети. {price.replace(/ /g, "\u00a0")} под ключ.</p>
         <a href={service} className="mt-4 inline-flex h-11 w-fit items-center gap-2 rounded-lg bg-foreground px-5 text-sm font-medium text-background hover:opacity-90">Обсудить сайт<ArrowRight className="size-4" /></a>
       </aside>
     </div>

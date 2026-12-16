@@ -7,8 +7,8 @@ import { offers } from "@/lib/offers";
 
 const priceOf = (s: string) => Number(s.replace(/[^\d]/g, ""));
 const freeServices = [
-  { title: offers.personal.title, price: priceOf(offers.personal.price) },
-  { title: offers.corporate.title, price: priceOf(offers.corporate.price) },
+  { title: offers.website.title, price: priceOf(offers.website.price) },
+  { title: offers.bundle.title, price: priceOf(offers.bundle.price) },
 ];
 
 const PRESETS = [150_000, 250_000, 350_000, 600_000];

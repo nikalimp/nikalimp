@@ -2,15 +2,15 @@ import { Fragment } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
+  Check,
   Factory,
+  Globe,
+  Layers,
   LayoutDashboard,
-  Newspaper,
-  Package,
+  MessageSquare,
   Palette,
-  QrCode,
-  Send,
-  Sparkles,
-  UserRound,
+  ShieldCheck,
 } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
 import { getDigests } from "@/lib/digests";
@@ -33,24 +33,25 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
 import { FreshTabs } from "@/components/fresh-tabs";
+import { SupportBillingToggle } from "@/components/support-billing-toggle";
 import { site } from "@/lib/site";
 
 const featureIcons = {
   design: Palette,
-  qr: QrCode,
-  pack: Package,
-  parser: Send,
-  account: UserRound,
+  geo: Globe,
   admin: LayoutDashboard,
+  analytics: BarChart3,
+  support: ShieldCheck,
   factory: Factory,
-  press: Newspaper,
+  collections: Layers,
+  consultation: MessageSquare,
 };
 
 const faq = [
-  { q: "Сколько стоит личный сайт?", a: `${offers.personal.price}: эксклюзивный дизайн, упаковка продуктов и услуг, парсер заявок в Telegram и QR-визитка. Первый год администрирования входит в стоимость.` },
-  { q: "Что входит в корпоративный сайт?", a: `${offers.corporate.price}: сайт с админ-панелью и личным кабинетом, контент-завод — блог, который пишется и публикуется по плану, — и публикации о компании во внешних ресурсах. Личный и корпоративный сайт вместе — ${offers.bundle.price}.` },
+  { q: "Сколько стоит новый сайт?", a: `Новый AI-ready сайт под ключ стоит ${offers.website.price}: эксклюзивный дизайн, структура под спрос, разметка Schema.org, llms.txt и запуск на хостинге в РФ. Срок — 2⁠–⁠4 недели.` },
+  { q: "Что входит в бандл за 250 000 ₽?", a: `В комплекс за ${offers.bundle.price} вместо ${offers.bundle.oldPrice} входят новый сайт (${offers.website.price}), администрирование на год (${support.shortPrice}), контент-завод (${offers.contentFactory.price}), коллекции (${offers.collections.price}) и стратегическая консультация (${offers.consultation.price}). Выгода — 100 000 ₽.` },
   { q: "Можно не показывать проект в портфолио?", a: "Можно. Мы собираем портфолио и делимся кейсами, чтобы показывать живые результаты, поэтому режим инкогнито стоит ×2 к цене проекта." },
-  { q: "Что будет после запуска?", a: `Мы администрируем все проекты: ежемесячные отчёты, новые инструменты и 2 бесплатные итерации правок в год. Первый год входит в стоимость, дальше — ${support.price}.` },
+  { q: "Что будет после запуска?", a: `Мы администрируем проекты: ежемесячные отчёты, новые инструменты и 2 итерации правок в год. Отдельно администрирование стоит ${support.monthlyPrice} по подписке или ${support.price} (${support.yearlySaving.toLowerCase()}), а в бандле за ${offers.bundle.price} первый год уже включён.` },
   { q: "Что такое GEO-продвижение?", a: "GEO (Generative Engine Optimization) — оптимизация сайта, контента и внешних упоминаний, чтобы нейросети вроде ChatGPT, Алисы AI, GigaChat и Perplexity упоминали и рекомендовали вас в своих ответах." },
   { q: "Какие нейросети важны в России?", a: "В первую очередь Алиса AI и нейропоиск Яндекса — они опираются на индекс Яндекса. Дальше GigaChat и DeepSeek, а для B2B и IT-аудитории — ChatGPT, Perplexity, Gemini и Claude." },
   { q: "Сколько ждать результат в нейросетях?", a: "Первые сигналы обычно появляются через 1⁠–⁠3 месяца, устойчивое присутствие в ответах — через 3⁠–⁠6 месяцев. Результат измеряем каждый месяц по пулу запросов." },
@@ -160,57 +161,69 @@ export default function Home() {
             </p>
           </div>
 
-          <ul className="mt-10 grid gap-4 text-left md:grid-cols-2">
-            {[offers.personal, offers.corporate].map((o) => (
-              <li key={o.title} className="card group relative flex h-full flex-col rounded-xl border bg-background p-6">
-                <p className="text-lg font-semibold">
-                  <Link href={o.href} className="after:absolute after:inset-0 after:rounded-xl">
-                    {o.title}
-                  </Link>{" "}
-                  <span className="text-muted-foreground">{o.audience}</span>
-                </p>
-                <ul className="offer-tips relative z-10 mt-4 flex flex-1 flex-wrap content-start gap-2" aria-label="Что внутри">
-                  {o.features.map((f, i) => {
-                    const Icon = featureIcons[f.icon];
-                    const id = `offer-${f.icon}-${i}`;
-                    return (
-                      <li key={f.label} className="tip">
-                        <span
-                          tabIndex={0}
-                          aria-describedby={id}
-                          className="inline-flex cursor-help items-center gap-1.5 rounded-md border bg-card px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <Icon className="size-4 text-brand" />
-                          {f.label}
-                        </span>
-                        <span role="tooltip" id={id} className="tip-body">
-                          {f.tip}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="mt-5 flex items-center justify-between border-t pt-4 text-2xl font-semibold tracking-tight tabular-nums">
-                  {o.price}
-                  <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
-                </p>
-              </li>
-            ))}
-          </ul>
-
-          <div className="border-beam mt-4 flex flex-col gap-4 rounded-xl border border-brand/40 bg-brand-bg p-5 text-left sm:flex-row sm:items-center sm:gap-6">
-            <div className="flex-1">
-              <p className="font-semibold">{offers.bundle.title}</p>
-              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight tabular-nums">
-                {offers.bundle.price}
-                <s className="font-normal text-muted-foreground decoration-2">{offers.bundle.oldPrice}</s>
+          <div className="mt-10 grid gap-4 text-left md:grid-cols-2">
+            <article className="card group relative flex h-full flex-col rounded-xl border bg-background p-6">
+              <p className="text-lg font-semibold">
+                <Link href={offers.website.href} className="after:absolute after:inset-0 after:rounded-xl">
+                  {offers.website.title}
+                </Link>{" "}
+                <span className="text-muted-foreground">{offers.website.audience}</span>
               </p>
-            </div>
-            <Button asChild size="lg" className="h-auto min-h-11 shrink-0 whitespace-normal py-2.5">
-              <Link href="/brief/">
-                Получить план сайта и смету <ArrowRight />
-              </Link>
-            </Button>
+              <ul className="offer-tips relative z-10 mt-4 flex flex-1 flex-wrap content-start gap-2" aria-label="Что внутри">
+                {offers.website.features.map((f, i) => {
+                  const Icon = featureIcons[f.icon];
+                  const id = `offer-${f.icon}-${i}`;
+                  return (
+                    <li key={f.label} className="tip">
+                      <span
+                        tabIndex={0}
+                        aria-describedby={id}
+                        className="inline-flex cursor-help items-center gap-1.5 rounded-md border bg-card px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Icon className="size-4 text-brand" />
+                        {f.label}
+                      </span>
+                      <span role="tooltip" id={id} className="tip-body">
+                        {f.tip}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-5 flex items-center justify-between border-t pt-4 text-2xl font-semibold tracking-tight tabular-nums">
+                {offers.website.price}
+                <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
+              </p>
+            </article>
+
+            <article className="border-beam flex h-full flex-col rounded-xl border border-brand/40 bg-brand-bg p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-lg font-semibold">{offers.bundle.title}</p>
+                <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-brand">{offers.bundle.saving}</span>
+              </div>
+              <ul className="mt-4 flex-1 space-y-2 text-sm" aria-label="Состав комплекса">
+                {offers.bundle.items.map((item) => (
+                  <li key={item.title} className="flex items-center justify-between gap-3">
+                    <Link href={item.href} className="inline-flex items-center gap-2 hover:text-brand">
+                      <Check className="size-4 shrink-0 text-brand" />
+                      <span>{item.title}</span>
+                    </Link>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">{item.price}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-brand/20 pt-4">
+                <p className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight tabular-nums">
+                  {offers.bundle.price}
+                  <s className="text-base font-normal text-muted-foreground decoration-2">{offers.bundle.oldPrice}</s>
+                </p>
+                <Button asChild size="sm">
+                  <Link href="/brief/">
+                    Получить план и смету <ArrowRight />
+                  </Link>
+                </Button>
+              </div>
+            </article>
           </div>
 
           <div className="mt-8 text-center">
@@ -235,11 +248,7 @@ export default function Home() {
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Мы отказываемся от мертворождённых сайтов «для галочки» и работаем только с проектами, где сайт стабильно растит присутствие в интернете и с каждым месяцем приводит больше бесплатных заявок.
             </p>
-            <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand-bg px-4 py-2.5 text-sm font-medium text-foreground">
-              <Sparkles className="size-4 shrink-0 text-brand" />
-              <span>Первый год администрирования и SEO / GEO / AEO-продвижения уже включён в стоимость проекта</span>
-              <span className="text-muted-foreground">· со второго года — {support.price}</span>
-            </div>
+            <SupportBillingToggle compact className="mt-8" />
           </div>
 
           <ol className="mt-10 grid gap-10 rounded-2xl border bg-background p-5 sm:p-6 lg:grid-cols-4 lg:gap-9">

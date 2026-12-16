@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, Bot, Building2, Factory, LayoutDashboard, LineChart, Send, UserRound } from "lucide-react";
+import { ArrowRight, BarChart3, Bot, Factory, Globe, Layers, LayoutDashboard, LineChart, MessageSquare, Send, ShieldCheck } from "lucide-react";
 import type { Service } from "@/lib/services";
 
 export const serviceIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  "personal-website": UserRound,
-  "corporate-website": Building2,
+  website: Globe,
   "content-factory": Factory,
+  collections: Layers,
+  consultation: MessageSquare,
   "web-service-development": LayoutDashboard,
   "ai-agents": Bot,
   "telegram-bots": Send,
+  "website-support": ShieldCheck,
+  "website-analytics": BarChart3,
 };
 
 export function ServiceCard({ s }: { s: Service }) {
