@@ -8,7 +8,7 @@ const aiBots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Cla
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: "/account/" }, ...aiBots.map((b) => ({ userAgent: b, allow: "/", disallow: "/account/" }))],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/cabinet/", "/account/"] }, ...aiBots.map((b) => ({ userAgent: b, allow: "/", disallow: ["/cabinet/", "/account/"] }))],
     sitemap: `${site.url}/sitemap.xml`,
     host: site.url,
   };

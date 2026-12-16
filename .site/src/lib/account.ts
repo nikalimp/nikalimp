@@ -1,4 +1,4 @@
-// Типы и API-клиент личного кабинета /account/
+// Типы и API-клиент личного кабинета /cabinet/
 
 export type OnboardingAudit = {
   goal: "audit";

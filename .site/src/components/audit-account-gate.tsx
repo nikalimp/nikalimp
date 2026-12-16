@@ -45,7 +45,7 @@ export function AuditAccountGate({ mode }: { mode: Mode }) {
           Вход по одноразовому коду в Telegram без паролей
         </span>
         <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-          <Link href="/account/#audit">
+          <Link href="/cabinet/#audit">
             Открыть личный кабинет <ArrowRight className="size-3.5" />
           </Link>
         </Button>

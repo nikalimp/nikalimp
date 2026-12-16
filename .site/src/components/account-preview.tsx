@@ -22,7 +22,7 @@ export function AccountPreview() {
   return (
     <div className="mx-auto mt-10 w-full max-w-5xl text-left">
       <Link
-        href="/account/"
+        href="/cabinet/"
         aria-label="Открыть личный кабинет nikalimp.ru"
         className="group block overflow-hidden rounded-2xl border bg-card shadow-xl transition-colors hover:border-brand/50"
       >
@@ -34,7 +34,7 @@ export function AccountPreview() {
             <span className="size-2.5 rounded-full bg-border" />
           </div>
           <span className="rounded-md border bg-muted/60 px-3 py-0.5 font-mono text-[11px] text-muted-foreground">
-            nikalimp.ru/account/
+            nikalimp.ru/cabinet/
           </span>
           <span className="text-[11px] font-medium text-brand group-hover:underline">Открыть →</span>
         </div>

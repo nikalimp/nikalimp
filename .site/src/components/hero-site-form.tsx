@@ -22,7 +22,7 @@ export function HeroSiteForm({
 
   return (
     <form
-      action="/account/#audit"
+      action="/cabinet/#audit"
       method="get"
       className={cn(animated && "hero-in", "mt-7 w-full max-w-lg text-left", className)}
       style={animated ? { animationDelay: "360ms" } : undefined}
