@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T05:12:32.272Z",
+  "updatedAt": "2026-12-16T04:18:03.180Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -95,6 +95,50 @@
         "url": "https://tenchat.ru/media/6455088-8-servisov-dlya-proverki-brenda-v-chatgpt-i-alise-ai-chto-vybrat-i-gde-podvokh",
         "publishedAt": "2026-12-13",
         "title": "8 сервисов для проверки бренда в ChatGPT и Алисе AI: что выбрать и где подвох"
+      }
+    ],
+    "ai-ready-website-checklist": [
+      {
+        "platform": "devto",
+        "label": "Dev.to",
+        "url": "https://dev.to/nikalimp/the-20-point-ai-ready-website-checklist-what-ai-crawlers-actually-check-3efb",
+        "publishedAt": "2026-12-16",
+        "title": "The 20-Point AI-Ready Website Checklist: What AI Crawlers Actually Check"
+      },
+      {
+        "platform": "vc",
+        "label": "VC.ru",
+        "url": "https://vc.ru/id6210641/3325364-pochemu-neiroseti-ne-vidyat-vash-sait-20-punktovyi-biznes-chek-list-na-30-minut",
+        "publishedAt": "2026-12-16",
+        "title": "Почему нейросети не видят ваш сайт: 20-пунктовый бизнес-чек-лист на 30 минут"
+      },
+      {
+        "platform": "teletype",
+        "label": "Teletype",
+        "url": "https://teletype.in/@nikalimp/AaIKj9Cl6Tl",
+        "publishedAt": "2026-12-16",
+        "title": "Сайт для нейросетей: полный чек-лист из 20 пунктов, который можно проверить за 30 минут"
+      },
+      {
+        "platform": "dzen",
+        "label": "Дзен",
+        "url": "https://dzen.ru/a/ayIP93vcgVgb4Ocy",
+        "publishedAt": "2026-12-16",
+        "title": "Как за 30 минут проверить, видят ли ваш сайт Алиса AI и ChatGPT: чек-лист из 20 пунктов"
+      },
+      {
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/pulse/%25D1%2587%25D0%25B5%25D0%25BA-%25D0%25BB%25D0%25B8%25D1%2581%25D1%2582-ai-ready-%25D1%2581%25D0%25B0%25D0%25B9%25D1%2582%25D0%25B0-20-%25D0%25BF%25D1%2583%25D0%25BD%25D0%25BA%25D1%2582%25D0%25BE%25D0%25B2-%25D0%25BA%25D0%25BE%25D1%2582%25D0%25BE%25D1%2580%25D1%258B%25D0%25B5-%25D0%25BF%25D1%2580%25D0%25BE%25D0%25B2%25D0%25B5%25D1%2580%25D1%258F%25D1%258E%25D1%2582-%25D0%25BF%25D0%25B5%25D1%2580%25D0%25B5%25D0%25B4-alimpiev-esunc/",
+        "publishedAt": "2026-12-16",
+        "title": "Чек-лист AI-ready сайта: 20 пунктов, которые проверяют нейросети перед цитированием"
+      },
+      {
+        "platform": "hashnode",
+        "label": "Hashnode",
+        "url": "https://nikalimp.hashnode.dev/making-websites-readable-for-ai-search-a-practical-20-point-engineering-checklist",
+        "publishedAt": "2026-12-16",
+        "title": "Making Websites Readable for AI Search: A Practical 20-Point Engineering Checklist"
       }
     ]
   }
