@@ -70,3 +70,39 @@ export async function fetchAuditFacts(url: string, fresh = false): Promise<Facts
   if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось проверить сайт");
   return d.facts as Facts;
 }
+
+/** Хост без протокола и www: по нему превью до входа находит проект после входа. */
+export function auditHost(site: string): string {
+  try {
+    return new URL(site.includes("://") ? site : `https://${site}`).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+type SeoReport = ReturnType<typeof buildSeoReport>;
+const TEASER_TTL_MS = 60 * 60 * 1000;
+const teaserKey = (host: string) => `nk_teaser_report_${host}`;
+
+/** Сохраняет полный отчёт превью, чтобы после входа не проверять сайт второй раз. Живёт час в sessionStorage. */
+export function keepTeaserReport(site: string, result: SeoReport) {
+  const host = auditHost(site);
+  if (!host) return;
+  try {
+    sessionStorage.setItem(teaserKey(host), JSON.stringify({ at: Date.now(), result }));
+  } catch {}
+}
+
+/** Забирает отчёт превью для проекта (один раз). Устаревший или битый отчёт не возвращает. */
+export function takeTeaserReport(host: string): SeoReport | null {
+  try {
+    const raw = sessionStorage.getItem(teaserKey(host));
+    if (!raw) return null;
+    sessionStorage.removeItem(teaserKey(host));
+    const saved = JSON.parse(raw) as { at?: number; result?: SeoReport };
+    if (!saved.result || typeof saved.result.total !== "number" || !saved.at || Date.now() - saved.at > TEASER_TTL_MS) return null;
+    return saved.result;
+  } catch {
+    return null;
+  }
+}

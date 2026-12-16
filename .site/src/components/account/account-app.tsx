@@ -271,6 +271,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [autoHost, setAutoHost] = useState("");
   const [skipping, setSkipping] = useState(false);
   const [skipFailed, setSkipFailed] = useState(false);
+  // Проекты пользователя загружены: только после этого решаем, добавлять ли сайт из ссылки.
+  const [projectsReady, setProjectsReady] = useState(false);
+  const [autoAdding, setAutoAdding] = useState(false);
+  const [autoAddError, setAutoAddError] = useState("");
+  const autoAddTried = useRef(false);
 
   const dataRequest = useRef(0);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
@@ -346,6 +351,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           setUser(res.user);
           const list = res.projects ?? [];
           setProjects(list);
+          setProjectsReady(true);
           const firstId = initialProjectId(list, site);
           setActiveProjectId(firstId);
           loadProjectData(firstId);
@@ -360,6 +366,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             setUser(tma.user);
             const list = tma.projects ?? [];
             setProjects(list);
+            setProjectsReady(true);
             const firstId = initialProjectId(list, site);
             setActiveProjectId(firstId);
             loadProjectData(firstId);
@@ -398,6 +405,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         setRequestedSite("");
         setUser((prev) => (prev ? { ...prev, onboarding: { goal: "audit", site: site.trim(), target: "" } as OnboardingData, onboardedAt: new Date().toISOString() } : prev));
         setProjects(list);
+        setProjectsReady(true);
         const id = list.find((p) => p.host === host)?.id ?? list[0]?.id ?? null;
         setActiveProjectId(id);
         loadProjectData(id);
@@ -409,6 +417,28 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       })
       .finally(() => setSkipping(false));
   }, [user, requestedSite]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Вошедший пользователь пришёл с адресом сайта, которого нет в его проектах: добавляем сайт сам.
+  // Превью аудита человек уже видел при входе, переспрашивать «Проверим сайт?» не нужно.
+  useEffect(() => {
+    if (!user?.onboardedAt || !projectsReady || autoAddTried.current) return;
+    const site = requestedSite.trim();
+    const host = siteHost(site);
+    if (!host || projects.some((p) => p.host === host)) return;
+    autoAddTried.current = true;
+    try {
+      sessionStorage.removeItem("nk_pending_site");
+    } catch {}
+    setAutoAdding(true);
+    accPost<{ id: number; projects: AccountProject[] }>("project_add", { url: site })
+      .then((res) => {
+        setAutoHost(host);
+        handleProjectsChange(res.projects, res.id);
+        selectTab("audit");
+      })
+      .catch((err: Error) => setAutoAddError(err.message))
+      .finally(() => setAutoAdding(false));
+  }, [user, projectsReady, requestedSite, projects]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function selectTab(next: AccountTab) {
     setTab(next);
@@ -472,6 +502,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             .then((r) => {
               const list = Array.isArray(r.projects) ? r.projects : [];
               setProjects(list);
+              setProjectsReady(true);
               const firstId = initialProjectId(list, requestedSite);
               setActiveProjectId(firstId);
               loadProjectData(firstId);
@@ -501,7 +532,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           setUser({ ...user, onboarding: data, onboardedAt: new Date().toISOString() });
           if (updatedProjects) {
             setProjects(updatedProjects);
-            const firstId = updatedProjects[0]?.id ?? null;
+            setProjectsReady(true);
+            // Цель «аудит»: открываем введённый сайт и проверяем его сразу, без лишнего нажатия.
+            const host = data.goal === "audit" ? siteHost(data.site ?? "") : "";
+            if (host) setAutoHost(host);
+            const firstId = (host ? updatedProjects.find((p) => p.host === host)?.id : undefined) ?? updatedProjects[0]?.id ?? null;
             setActiveProjectId(firstId);
             loadProjectData(firstId);
           }
@@ -512,7 +547,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   }
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
-  const siteToAdd = siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
+  const siteToAdd = autoAdding || siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
   const visibleTab = CLIENT_TABS.has(tab) && !hasPassport ? "audit" : tab;
   const pageTitle = visibleTab === "profile" ? "Профиль" : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
   const img = avatarUrl(user);
@@ -665,6 +700,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 key={activeProject?.id ?? 0}
                 project={activeProject}
                 requestedSite={siteToAdd}
+                addError={autoAddError}
                 onProjectAdded={handleProjectsChange}
                 autoRun={Boolean(autoHost) && activeProject?.host === autoHost}
                 onAutoRan={() => setAutoHost("")}

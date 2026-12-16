@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, Loader2, Lock, RefreshCw, Send } f
 import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
-import { buildSeoReport, fetchAuditFacts } from "@/lib/audit-run";
+import { buildSeoReport, fetchAuditFacts, keepTeaserReport } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
 
 /** Сервер принимает подтверждение в боте 15 минут после создания ссылки; обновляем ссылку заранее. */
@@ -275,7 +275,9 @@ function AuditTeaser({ site }: { site: string }) {
     } catch {}
     fetchAuditFacts(site)
       .then((facts) => {
-        const { total, report } = buildSeoReport(facts);
+        const result = buildSeoReport(facts);
+        const { total, report } = result;
+        keepTeaserReport(site, result);
         const next: Teaser = { score: total, fails: report.counts.fail ?? 0, warns: report.counts.warn ?? 0, titles: report.top.map((t) => t.title) };
         if (!alive) return;
         setData(next);
