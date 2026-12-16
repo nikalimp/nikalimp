@@ -70,7 +70,7 @@ export default function PartnersPage() {
       </Section>
 
       <Section className="hero border-t bg-card pt-10">
-        <Container className="max-w-6xl">
+        <Container>
           <Eyebrow>Калькулятор</Eyebrow>
           <h2 className="mb-6 text-2xl font-semibold tracking-tight">Сколько принесёт клиент</h2>
           <PartnerCalculator />

@@ -55,7 +55,7 @@ export default function AuditPage() {
       </Section>
 
       <Section className="border-t bg-card print:hidden">
-        <Container className="max-w-4xl">
+        <Container>
           <Eyebrow>Ручная проверка</Eyebrow>
           <h2 className="text-2xl font-semibold tracking-tight">Что нейросети отвечают о вас</h2>
           <p className="mt-3 text-muted-foreground">Напишите, чем вы занимаетесь, — соберу три запроса, какие задают клиенты. Каждый открывается в нейросети одной кнопкой, ответ видите сразу.</p>
@@ -64,7 +64,7 @@ export default function AuditPage() {
       </Section>
 
       <Section className="border-t print:hidden">
-        <Container className="max-w-4xl">
+        <Container>
           <Eyebrow>Что проверяем</Eyebrow>
           <h2 className="text-2xl font-semibold tracking-tight">Три блока GEO-проверки</h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-3">

@@ -75,7 +75,7 @@ export default async function PlatformDetailPage({ params }: { params: Promise<{
         )}
       />
       <Section className="pt-12">
-        <Container className="max-w-4xl">
+        <Container>
           <nav aria-label="Хлебные крошки" className="mb-6 text-center text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground">Главная</Link> /{" "}
             <Link href="/libraries/" className="hover:text-foreground">Библиотеки</Link> /{" "}

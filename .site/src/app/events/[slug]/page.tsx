@@ -143,7 +143,7 @@ export default async function EventDetailPage({
         )}
       />
       <Section className="pt-12">
-        <Container className="max-w-4xl">
+        <Container>
           <nav
             aria-label="Хлебные крошки"
             className="mb-6 text-center text-sm text-muted-foreground"
