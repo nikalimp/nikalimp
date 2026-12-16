@@ -8,7 +8,7 @@ import { GeoMeasurements } from "./geo-workspace";
 import { AuditReport } from "./audit-report";
 import { ProjectFavicon } from "./project-favicon";
 import { ProjectForm } from "./project-form";
-import { buildSeoReport, fetchAuditFacts } from "@/lib/audit-run";
+import { buildSeoReport, fetchAuditFacts, takeTeaserReport } from "@/lib/audit-run";
 import { refreshEvents } from "./notifications-bell";
 import { accGet, accPost, type AccountProject, type AuditRecord } from "@/lib/account";
 import { cn } from "@/lib/utils";
@@ -60,12 +60,15 @@ function formatAuditMarkdown(record: AuditRecord): string {
 export function AuditTab({
   project,
   requestedSite,
+  addError = "",
   onProjectAdded,
   autoRun = false,
   onAutoRan,
 }: {
   project: AccountProject | null;
   requestedSite: string;
+  /** Почему сайт из ссылки не добавился сам, например лимит проектов. */
+  addError?: string;
   /** Запустить проверку сама, если у проекта ещё нет аудита (пришли с главной с адресом сайта). */
   autoRun?: boolean;
   onAutoRan?: () => void;
@@ -127,8 +130,9 @@ export function AuditTab({
     setRunning(true);
     setError("");
     try {
-      const facts = await fetchAuditFacts(project.url, Boolean(active));
-      const { total, report } = buildSeoReport(facts);
+      // Первый аудит проекта берёт готовое превью, которое человек видел до входа: сайт не проверяем второй раз.
+      const cached = active ? null : takeTeaserReport(project.host);
+      const { total, report } = cached ?? buildSeoReport(await fetchAuditFacts(project.url, Boolean(active)));
       await accPost<{ id: number }>("audit_save", {
         project_id: project.id,
         mode: "seo",
@@ -178,7 +182,15 @@ export function AuditTab({
       {requestedSite && (
         <div className="rounded-xl border border-brand/30 bg-brand-bg/40 p-4">
           <p className="mb-3 text-sm">
-            Проверим <strong className="break-all">{requestedSite}</strong>? Добавьте сайт в проекты — проверка начнётся сама.
+            {addError ? (
+              <>
+                Не удалось добавить <strong className="break-all">{requestedSite}</strong>: {addError}
+              </>
+            ) : (
+              <>
+                Проверим <strong className="break-all">{requestedSite}</strong>? Добавьте сайт в проекты — проверка начнётся сама.
+              </>
+            )}
           </p>
           <ProjectForm suggestedUrl={requestedSite} submitLabel="Добавить и проверить" onAdded={onProjectAdded} />
         </div>
