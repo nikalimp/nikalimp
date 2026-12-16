@@ -193,6 +193,11 @@
    "tg": "error",
    "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
    "max": "off"
+  },
+  "topvisor-keysso-seranking-review": {
+   "tg": "error",
+   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "max": "off"
   }
  }
 }
