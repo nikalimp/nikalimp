@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T04:18:03.180Z",
+  "updatedAt": "2026-12-16T04:22:46.678Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -139,6 +139,13 @@
         "url": "https://nikalimp.hashnode.dev/making-websites-readable-for-ai-search-a-practical-20-point-engineering-checklist",
         "publishedAt": "2026-12-16",
         "title": "Making Websites Readable for AI Search: A Practical 20-Point Engineering Checklist"
+      },
+      {
+        "platform": "tenchat",
+        "label": "TenChat",
+        "url": "https://tenchat.ru/media/6463376-cheklist-aiready-sayta-20-punktov-dlya-vidimosti-biznesa-v-neyrosetyakh",
+        "publishedAt": "2026-12-16",
+        "title": "Чек-лист AI-ready сайта: 20 пунктов для видимости бизнеса в нейросетях"
       }
     ]
   }
