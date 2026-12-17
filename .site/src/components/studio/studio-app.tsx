@@ -1,0 +1,111 @@
+"use client";
+
+// Студия в кабинете: разделы по адресу #studio/…, ссылку можно отправить коллеге (specs/studio.md §8).
+// Права проверяет сервер (api/admin.php). Флаг studio из me только показывает пункт меню.
+import { useCallback, useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { parseStudioRoute, studioGet, studioHash, StudioApiError, type StaffMember, type StudioRole, type StudioRoute, type StudioView } from "@/lib/studio";
+import { StudioBoard } from "./studio-board";
+import { StudioClient, StudioClients, StudioDeal, StudioJournal, StudioStages, StudioTrash } from "./studio-pages";
+import { ErrorState, Loading } from "./studio-shared";
+
+type Who = { role: StudioRole; name: string; userId: number; staff: StaffMember[] };
+
+const TABS: { view: StudioView; label: string; admin?: boolean }[] = [
+  { view: "board", label: "Доска" },
+  { view: "clients", label: "Клиенты" },
+  { view: "stages", label: "Этапы" },
+  { view: "trash", label: "Корзина", admin: true },
+  { view: "journal", label: "Журнал", admin: true },
+];
+
+function readRoute(): StudioRoute {
+  return typeof window === "undefined" ? { view: "board", params: {} } : parseStudioRoute(window.location.hash);
+}
+
+export function StudioApp() {
+  const [who, setWho] = useState<Who | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [route, setRoute] = useState<StudioRoute>(readRoute);
+
+  const load = useCallback(() => {
+    setError(null);
+    studioGet<Who>("whoami").then(setWho).catch(setError);
+  }, []);
+  useEffect(load, [load]);
+
+  useEffect(() => {
+    const onHash = () => setRoute(readRoute());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const go = useCallback((next: StudioRoute) => {
+    const hash = studioHash(next);
+    if (window.location.hash !== hash) window.location.hash = hash;
+    setRoute(next);
+  }, []);
+
+  const setParams = useCallback((params: Record<string, string>) => go({ view: route.view, params }), [go, route.view]);
+  const onSearch = useCallback((q: string) => go({ view: "board", params: { q } }), [go]);
+
+  if (error) return <ErrorState error={error} onRetry={load} />;
+  if (!who) return <Loading />;
+
+  const isAdmin = who.role === "admin";
+  const tabs = TABS.filter((t) => !t.admin || isAdmin);
+  const current = route.view === "deal" ? "board" : route.view === "client" ? "clients" : route.view;
+  const adminOnly = (route.view === "trash" || route.view === "journal") && !isAdmin;
+
+  return (
+    <div className="space-y-5">
+      <nav className="flex gap-1 overflow-x-auto border-b" aria-label="Разделы Студии">
+        {tabs.map((t) => (
+          <a
+            key={t.view}
+            href={studioHash({ view: t.view, params: {} })}
+            aria-current={current === t.view ? "page" : undefined}
+            className={cn(
+              "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm transition-colors",
+              current === t.view ? "border-brand font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.label}
+          </a>
+        ))}
+      </nav>
+
+      {adminOnly ? (
+        <ErrorState error={new StudioApiError("Раздел доступен только администратору", 403)} />
+      ) : route.view === "board" ? (
+        <StudioBoard q={route.params.q ?? ""} onSearch={onSearch} onOpenDeal={(id) => go({ view: "deal", id, params: {} })} />
+      ) : route.view === "deal" && route.id ? (
+        <StudioDeal
+          key={route.id}
+          id={route.id}
+          role={who.role}
+          staff={who.staff}
+          onOpenClient={(id) => go({ view: "client", id, params: {} })}
+          onBack={() => go({ view: "board", params: {} })}
+        />
+      ) : route.view === "clients" ? (
+        <StudioClients params={route.params} onParams={setParams} onOpenClient={(id) => go({ view: "client", id, params: {} })} />
+      ) : route.view === "client" && route.id ? (
+        <StudioClient
+          key={route.id}
+          id={route.id}
+          role={who.role}
+          staff={who.staff}
+          onOpenDeal={(id) => go({ view: "deal", id, params: {} })}
+          onBack={() => go({ view: "clients", params: {} })}
+        />
+      ) : route.view === "stages" ? (
+        <StudioStages />
+      ) : route.view === "trash" ? (
+        <StudioTrash />
+      ) : (
+        <StudioJournal params={route.params} onParams={setParams} />
+      )}
+    </div>
+  );
+}
