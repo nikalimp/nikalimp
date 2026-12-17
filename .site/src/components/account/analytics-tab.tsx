@@ -211,15 +211,35 @@ function CopyBadge({ value }: { value: string }) {
   );
 }
 
-function YandexGuideCard({ access }: { access: AccessInfo }) {
+function WaitingBadge() {
   return (
-    <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-foreground">Подключить Яндекс Вебмастер</p>
-        <a href="https://webmaster.yandex.ru/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+      <span className="size-1.5 rounded-full bg-amber-500" />
+      Ждём доступ
+    </span>
+  );
+}
+
+function GuideHeader({ title, href }: { title: string; href: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <div className="flex items-center gap-3">
+        <WaitingBadge />
+        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
           Открыть <ExternalLink className="size-3" />
         </a>
       </div>
+    </div>
+  );
+}
+
+const STATUS_NOTE = "Статус обновляется раз в день. Когда доступ появится, здесь будут данные.";
+
+function YandexGuideCard({ access }: { access: AccessInfo }) {
+  return (
+    <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+      <GuideHeader title="Подключить Яндекс Вебмастер" href="https://webmaster.yandex.ru/" />
       <ol className="list-decimal space-y-1 pl-4">
         <li>Откройте нужный сайт в Яндекс Вебмастере.</li>
         <li>Перейдите в «Настройки» → «Права доступа».</li>
@@ -228,6 +248,7 @@ function YandexGuideCard({ access }: { access: AccessInfo }) {
           {access.webmaster ? <CopyBadge value={access.webmaster} /> : <span className="font-medium text-foreground">уточним в Telegram после заявки</span>} и сохраните.
         </li>
       </ol>
+      <p>{STATUS_NOTE}</p>
     </div>
   );
 }
@@ -235,12 +256,7 @@ function YandexGuideCard({ access }: { access: AccessInfo }) {
 function GoogleGuideCard({ access }: { access: AccessInfo }) {
   return (
     <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-foreground">Подключить Google Search Console</p>
-        <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
-          Открыть <ExternalLink className="size-3" />
-        </a>
-      </div>
+      <GuideHeader title="Подключить Google Search Console" href="https://search.google.com/search-console" />
       <ol className="list-decimal space-y-1 pl-4">
         <li>Выберите ресурс сайта в Google Search Console.</li>
         <li>Откройте «Настройки» → «Пользователи и разрешения».</li>
@@ -249,6 +265,7 @@ function GoogleGuideCard({ access }: { access: AccessInfo }) {
           {access.gsc ? <CopyBadge value={access.gsc} /> : <span className="font-medium text-foreground">почту пришлём в Telegram</span>} с ролью «Полный доступ» или «Ограниченный».
         </li>
       </ol>
+      <p>{STATUS_NOTE}</p>
     </div>
   );
 }
@@ -256,20 +273,18 @@ function GoogleGuideCard({ access }: { access: AccessInfo }) {
 function BingGuideCard({ access }: { access: AccessInfo }) {
   return (
     <div className="space-y-2 rounded-xl border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-foreground">Подключить Bing Webmaster</p>
-        <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
-          Открыть <ExternalLink className="size-3" />
-        </a>
-      </div>
+      <GuideHeader title="Подключить Bing Webmaster" href="https://www.bing.com/webmasters" />
       <ol className="list-decimal space-y-1 pl-4">
-        <li>Войдите в Bing Webmaster. Если сайта там нет, нажмите «Импорт» и выберите его из Google Search Console.</li>
-        <li>Откройте «Настройки» → «Управление пользователями».</li>
+        <li>Войдите в Bing Webmaster. Подойдёт аккаунт Microsoft или Google.</li>
+        <li>Если сайта там нет, нажмите «Import» и выберите его из Google Search Console.</li>
+        <li>Откройте «Settings» → «User management» и нажмите «Add user».</li>
         <li>
-          Добавьте{" "}
-          {access.bing ? <CopyBadge value={access.bing} /> : <span className="font-medium text-foreground">почту, которую пришлём в Telegram</span>} с ролью «Только чтение».
+          Укажите{" "}
+          {access.bing ? <CopyBadge value={access.bing} /> : <span className="font-medium text-foreground">почту, которую пришлём в Telegram</span>}, выберите роль «Read only» и сохраните.
         </li>
       </ol>
+      <p>Нам придёт приглашение. Мы примем его сами.</p>
+      <p>{STATUS_NOTE}</p>
       <p>Индекс Bing использует Microsoft Copilot. Без Bing сайт реже попадает в его ответы.</p>
     </div>
   );
