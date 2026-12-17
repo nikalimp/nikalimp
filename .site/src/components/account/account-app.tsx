@@ -516,8 +516,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         linkLogin={linkLogin}
         onLogin={(u) => {
           setUser(u);
-          accGet<{ projects?: AccountProject[] }>("projects")
+          accGet<{ access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean }>("me")
             .then((r) => {
+              if (r.access) setAccess(r.access);
+              setIsMasterAdmin(r.isMasterAdmin === true);
+              setIsStudio(r.studio === true);
               const list = Array.isArray(r.projects) ? r.projects : [];
               setProjects(list);
               setProjectsReady(true);
@@ -714,7 +717,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                   <div>
                     <h2 className="text-lg font-semibold">План и смета для нового сайта</h2>
                     <p className="mt-1 max-w-lg text-sm text-muted-foreground">
-                      Расскажите о задаче в коротком брифе. Я предложу структуру сайта и пришлю смету в Telegram.
+                      Расскажите о задаче в коротком брифе. Я предложу структуру сайта и пришлю смету.
                     </p>
                   </div>
                   <Button type="button" aria-haspopup="dialog" onClick={(event) => openBrief(event.currentTarget)}>
@@ -824,7 +827,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               user={user}
               onDone={() => {
                 setBriefOpen(false);
-                toast({ title: "Бриф отправлен", description: "План и смету пришлю в Telegram." });
+                toast({ title: "Бриф отправлен", description: user.hasTelegram ? "План и смету пришлю в Telegram." : "План и смету пришлю на почту." });
               }}
               className="border-0 p-0 shadow-none sm:p-0"
             />

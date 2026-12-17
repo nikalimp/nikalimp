@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpToLine, Check, ExternalLink, Lo
 import { Button } from "@/components/ui/button";
 import { accPost, accUploadAvatar, avatarUrl, initials, type AccountProject, type AccountUser } from "@/lib/account";
 import { ProjectFavicon } from "./project-favicon";
+import { EmailCodeForm } from "./email-code-form";
 
 function ProjectRow({
   project,
@@ -207,6 +208,7 @@ export function ProfileTab({
   const [projError, setProjError] = useState("");
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [linkingEmail, setLinkingEmail] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -347,15 +349,18 @@ export function ProfileTab({
       <form onSubmit={saveProfile} className="space-y-4 rounded-xl border bg-card p-5">
         <h2 className="text-sm font-semibold">Личные данные</h2>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Telegram</label>
-          <input
-            type="text"
-            readOnly
-            value={user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Привязан"}
-            className="h-10 w-full rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground outline-none"
-          />
-        </div>
+        {user.hasTelegram && (
+          <div className="space-y-1.5">
+            <label htmlFor="prof-telegram" className="text-xs font-medium text-muted-foreground">Telegram</label>
+            <input
+              id="prof-telegram"
+              type="text"
+              readOnly
+              value={user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Привязан"}
+              className="h-10 w-full rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground outline-none"
+            />
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <label htmlFor="prof-name" className="text-xs font-medium">Имя</label>
@@ -370,7 +375,7 @@ export function ProfileTab({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="prof-email" className="text-xs font-medium">Электронная почта</label>
+          <label htmlFor="prof-email" className="text-xs font-medium">Почта для связи</label>
           <input
             id="prof-email"
             type="email"
@@ -405,6 +410,25 @@ export function ProfileTab({
           </Button>
         </div>
       </form>
+
+      <section className="space-y-3 rounded-xl border bg-card p-5" aria-labelledby="profile-sign-in">
+        <h2 id="profile-sign-in" className="text-sm font-semibold">Вход по почте</h2>
+        {user.loginEmail ? (
+          <p className="break-all text-sm" role="status">{user.loginEmail} <span className="text-muted-foreground">· Подтверждена</span></p>
+        ) : linkingEmail ? (
+          <EmailCodeForm
+            mode="link"
+            initialEmail={email}
+            onCancel={() => setLinkingEmail(false)}
+            onLinked={(loginEmail) => { onUpdate({ loginEmail }); setLinkingEmail(false); }}
+          />
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">Подтвердите адрес, чтобы входить в этот кабинет по коду из письма.</p>
+            <Button type="button" variant="outline" onClick={() => setLinkingEmail(true)}>Подтвердить адрес</Button>
+          </>
+        )}
+      </section>
 
       <section className="space-y-3 rounded-xl border bg-card p-5" aria-labelledby="profile-projects">
         <div>

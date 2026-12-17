@@ -7,6 +7,7 @@
 //
 // Все действия — ?a=<действие>, тело — JSON (кроме загрузки аватарки). Ответ — JSON.
 require __DIR__ . '/account-lib.php';
+require __DIR__ . '/account-email.php';
 require __DIR__ . '/collection-orders.php';
 require __DIR__ . '/project-geo.php';
 require __DIR__ . '/project-market.php';
@@ -100,6 +101,7 @@ function public_user($u) {
   return array(
     'id' => (int)$u['id'], 'tgUsername' => $u['tg_username'], 'tgName' => $u['tg_name'],
     'name' => $u['name'], 'email' => $u['email'], 'birthday' => $u['birthday'], 'avatar' => (int)$u['avatar'],
+    'hasTelegram' => acc_has_telegram($u), 'loginEmail' => acc_login_email($u['id']),
     'projectLimit' => isset($u['project_limit']) ? (int)$u['project_limit'] : 2,
     'onboarding' => $u['onboarding'] ? json_decode($u['onboarding'], true) : null, 'onboardedAt' => $u['onboarded_at'],
     'createdAt' => $u['created_at'],
@@ -129,6 +131,15 @@ function rate($db, $ip, $max) {
 switch ($a) {
 
   // --- Вход -------------------------------------------------------------------------------------------
+  case 'email_start':
+  case 'email_verify':
+    need_post($method);
+    $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
+    if ($mediaType !== 'application/json') out(415, array('error' => 'Ожидается JSON'));
+    if ($a === 'email_start') acc_email_start($db, $cfg, $in);
+    acc_email_verify($db, $in, $origin);
+    break;
+
   case 'login_start':
     need_post($method);
     rate($db, $ip, 20);
@@ -183,11 +194,7 @@ switch ($a) {
       $u = $st->fetch();
       acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
     }
-    $sess = bin2hex(random_bytes(32));
-    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
-    $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
-    $secure = !preg_match('~^http://localhost~', $origin);
-    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
+    acc_session_cookie(acc_create_session($db, $u['id']), !preg_match('~^http://localhost~', $origin));
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
     client_log($db, $u, 'login', $u['onboarded_at'] ? 'Вход в кабинет' : 'Регистрация в кабинете');
@@ -233,10 +240,7 @@ switch ($a) {
       $u = $st->fetch();
       acc_lead($u, 'account-signup-tma', '', 'Регистрация через Telegram Mini App');
     }
-    $sess = bin2hex(random_bytes(32));
-    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
-    $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
-    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'None'));
+    acc_session_cookie(acc_create_session($db, $u['id']), true, 'None');
     $st->execute(array($tgId));
     $u = $st->fetch();
     client_log($db, $u, 'login', 'Вход через Telegram Mini App');
@@ -432,10 +436,7 @@ switch ($a) {
     $st->execute(array($b['user_id']));
     $u = $st->fetch();
     if (!$u) out(400, array('error' => 'Пользователь не найден'));
-    $sess = bin2hex(random_bytes(32));
-    $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')->execute(array(hash('sha256', $sess), $u['id'], time() + ACC_SESSION_DAYS * 86400));
-    $secure = !preg_match('~^http://localhost~', $origin);
-    setcookie(ACC_COOKIE, $sess, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
+    acc_session_cookie(acc_create_session($db, $u['id']), !preg_match('~^http://localhost~', $origin));
     out(200, array('user' => public_user($u), 'projects' => user_projects($db, $u)));
 
   // --- Профиль ----------------------------------------------------------------------------------------
@@ -487,8 +488,10 @@ switch ($a) {
   case 'profile':
     need_post($method);
     $u = need_user();
-    $email = acc_clean(acc_v($in['email'], ''), 120);
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) out(400, array('error' => 'Похоже, в почте ошибка'));
+    $email = $in['email'] ?? '';
+    if (!is_string($email)) out(400, array('error' => 'Похоже, в почте ошибка'));
+    $email = trim($email);
+    if ($email !== '' && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) out(400, array('error' => 'Похоже, в почте ошибка'));
     $bd = (string)acc_v($in['birthday'], '');
     if ($bd !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bd) || $bd > date('Y-m-d') || $bd < '1900-01-01')) out(400, array('error' => 'Проверьте дату рождения'));
     $db->prepare('UPDATE users SET name = ?, email = ?, birthday = ? WHERE id = ?')->execute(array(acc_clean(acc_v($in['name'], ''), 80), $email, $bd, $u['id']));

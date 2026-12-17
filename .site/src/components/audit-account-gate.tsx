@@ -11,7 +11,7 @@ const labels: Record<Mode, { title: string; desc: string }> = {
   },
   seo: {
     title: "SEO-аудит сайта теперь доступен в личном кабинете",
-    desc: "Проверяем индексацию, заголовки, разметку Schema.org, технику и готовность к нейросетям в одном отчёте. Вход по коду в Telegram занимает 15 секунд.",
+    desc: "Проверяем индексацию, заголовки, разметку Schema.org, технику и готовность к нейросетям в одном отчёте. Войти можно через Telegram или по почте.",
   },
   geo: {
     title: "Бесплатная GEO-проверка переехала в личный кабинет",
@@ -42,7 +42,7 @@ export function AuditAccountGate({ mode }: { mode: Mode }) {
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="size-3.5 text-brand" />
-          Вход по одноразовому коду в Telegram без паролей
+          Вход по одноразовому коду через Telegram или почту
         </span>
         <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
           <Link href="/cabinet/#audit">

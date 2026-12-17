@@ -9,6 +9,9 @@ return array(
   // Общий секрет между воркером бота и account.php?a=tg_confirm (сгенерировать: openssl rand -hex 24)
   'bot_secret' => '',
 
+  // Отправитель одноразовых кодов через PHP mail().
+  'auth_email_from' => 'noreply@nikalimp.ru',
+
   // Логины, которым клиент выдаёт доступ в инструкции на вкладке «Аналитика»
   'access' => array(
     'webmaster' => '', // логин Яндекс Вебмастера (например, nikalimp)
