@@ -113,6 +113,11 @@ function need_user() {
   return $u;
 }
 function need_post($method) { if ($method !== 'POST') out(405, array('error' => 'Метод не поддерживается')); }
+function need_json_post($method) {
+  need_post($method);
+  $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
+  if ($mediaType !== 'application/json') out(415, array('error' => 'Ожидается JSON'));
+}
 function project_category($value) {
   if ($value === null || $value === '') return null;
   $file = dirname(__DIR__) . '/account/categories.json';
@@ -133,19 +138,29 @@ switch ($a) {
   // --- Вход -------------------------------------------------------------------------------------------
   case 'email_start':
   case 'email_verify':
-    need_post($method);
-    $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
-    if ($mediaType !== 'application/json') out(415, array('error' => 'Ожидается JSON'));
+    need_json_post($method);
     if ($a === 'email_start') acc_email_start($db, $cfg, $in);
     acc_email_verify($db, $in, $origin);
     break;
 
   case 'login_start':
-    need_post($method);
+  case 'telegram_link_start':
+    $scope = '';
+    if ($a === 'telegram_link_start') {
+      need_json_post($method);
+      $u = need_user();
+      if (acc_has_telegram($u)) out(409, array('error' => 'Telegram уже подтверждён'));
+      $scope = hash('sha256', $_COOKIE[ACC_COOKIE]);
+      if (!acc_recent_session($db, $scope)) {
+        out(403, array('error' => 'Войдите по почте снова, затем подтвердите Telegram в профиле.'));
+      }
+    } else {
+      need_post($method);
+    }
     rate($db, $ip, 20);
     $db->prepare('DELETE FROM logins WHERE created_at < ?')->execute(array(time() - 86400));
     $token = bin2hex(random_bytes(12));
-    $db->prepare('INSERT INTO logins (token, created_at, ip) VALUES (?, ?, ?)')->execute(array($token, time(), $ip));
+    $db->prepare('INSERT INTO logins (token, created_at, ip, link_scope) VALUES (?, ?, ?, ?)')->execute(array($token, time(), $ip, $scope));
     out(200, array('token' => $token, 'link' => 'https://t.me/' . $bot . '?start=login_' . $token));
 
   case 'tg_confirm':
@@ -155,27 +170,51 @@ switch ($a) {
     if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
     $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
     $tgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['tg_id'], ''));
-    $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
-    $st->execute(array($token, time() - 900));
-    if (!$tgId || !$st->fetch()) out(404, array('error' => 'Ссылка для входа устарела. Вернитесь на сайт и нажмите «Получить новый код».'));
+    if (!$tgId) out(400, array('error' => 'Нет данных пользователя Telegram'));
     $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-    $db->prepare('UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ? WHERE token = ?')
-      ->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token));
+    $st = $db->prepare("UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ?
+      WHERE token = ? AND used = 0 AND created_at > ? AND (link_scope = '' OR code_hash IS NULL)");
+    $st->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token, time() - 900));
+    if (!$st->rowCount()) out(404, array('error' => 'Ссылка больше не действует. Запросите новый код на сайте.'));
+    $st = $db->prepare('SELECT link_scope FROM logins WHERE token = ?');
+    $st->execute(array($token));
+    if ($st->fetchColumn() !== '') out(200, array('code' => $code));
     // Ссылка для кнопки в боте: код уже введён, человеку остаётся дать согласие. Данные — в хэше, в логи сервера не попадают.
     out(200, array('code' => $code, 'link' => 'https://nikalimp.ru/cabinet/#login=' . $token . '-' . $code));
 
   case 'login_verify':
-    need_post($method);
-    if (acc_v($in['consent']) !== true) out(400, array('error' => 'Поставьте галочку согласия на обработку персональных данных'));
-    $token = preg_replace('/[^a-f0-9]/', '', (string)acc_v($in['token'], ''));
-    $code = preg_replace('/\D/', '', (string)acc_v($in['code'], ''));
-    $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND used = 0 AND created_at > ?');
-    $st->execute(array($token, time() - 600));
+  case 'telegram_link_verify':
+    $scope = '';
+    $link = $a === 'telegram_link_verify';
+    if ($link) {
+      need_json_post($method);
+      need_user();
+      $scope = hash('sha256', $_COOKIE[ACC_COOKIE]);
+    } else {
+      need_post($method);
+      if (acc_v($in['consent']) !== true) out(400, array('error' => 'Поставьте галочку согласия на обработку персональных данных'));
+    }
+    $token = $in['token'] ?? '';
+    $code = $in['code'] ?? '';
+    if (!is_string($token) || !preg_match('/\A[0-9a-f]{24}\z/', $token) || !is_string($code) || !preg_match('/\A[0-9]{6}\z/', $code)) {
+      out(400, array('error' => 'Введите 6 цифр из сообщения бота'));
+    }
+    $db->exec('BEGIN IMMEDIATE');
+    $user = $link ? acc_user() : null;
+    $st = $db->prepare('SELECT * FROM logins WHERE token = ? AND link_scope = ? AND used = 0 AND created_at > ?');
+    $st->execute(array($token, $scope, time() - 600));
     $row = $st->fetch();
-    if (!$row || !$row['code_hash']) out(400, array('error' => 'Сначала откройте бота и нажмите «Запустить» — он пришлёт код'));
-    if ($row['attempts'] >= 5) out(429, array('error' => 'Пять неверных попыток. Начните вход заново.'));
+    if (!$row || !$row['code_hash']) {
+      $db->exec('ROLLBACK');
+      out(400, array('error' => 'Код недоступен. Откройте бота или запросите новый код.'));
+    }
+    if ($row['attempts'] >= 5) {
+      $db->exec('ROLLBACK');
+      out(429, array('error' => 'Пять неверных попыток. Запросите новый код.'));
+    }
     if (!hash_equals($row['code_hash'], hash('sha256', $token . $code))) {
       $db->prepare('UPDATE logins SET attempts = attempts + 1 WHERE token = ?')->execute(array($token));
+      $db->exec('COMMIT');
       usleep(300000);
       out(400, array('error' => 'Код не подходит'));
     }
@@ -184,19 +223,37 @@ switch ($a) {
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
     $db->prepare('UPDATE logins SET used = 1 WHERE token = ?')->execute(array($token));
+    if ($link) {
+      if (!$user) {
+        $db->exec('ROLLBACK');
+        out(401, array('error' => 'Войдите в кабинет'));
+      }
+      if ($u || acc_has_telegram($user)) {
+        $db->exec('COMMIT');
+        out(409, array('error' => $u ? 'Этот Telegram уже связан с кабинетом. Войдите через него, чтобы открыть тот кабинет.' : 'Telegram уже подтверждён'));
+      }
+      $db->prepare('UPDATE users SET tg_id = ?, tg_username = ?, tg_name = ? WHERE id = ?')
+        ->execute(array($row['tg_id'], $row['tg_username'], $row['tg_name'], $user['id']));
+      $st->execute(array($row['tg_id']));
+      $u = $st->fetch();
+      $db->exec('COMMIT');
+      client_log($db, $u, 'profile', 'Подтверждён Telegram');
+      out(200, array('user' => public_user($u)));
+    }
+    $isNew = !$u;
     $now = date('c');
     if ($u) {
       $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($row['tg_username'], $row['tg_name'], $now, $u['id']));
     } else {
       $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, consent_at, created_at, seen_at) VALUES (?, ?, ?, ?, ?, ?)')
         ->execute(array($row['tg_id'], $row['tg_username'], $row['tg_name'], $now, $now, $now));
-      $st->execute(array($row['tg_id']));
-      $u = $st->fetch();
-      acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
     }
-    acc_session_cookie(acc_create_session($db, $u['id']), !preg_match('~^http://localhost~', $origin));
+    $session = acc_create_session($db, $u['id'] ?? $db->lastInsertId());
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
+    $db->exec('COMMIT');
+    if ($isNew) acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
+    acc_session_cookie($session, !preg_match('~^http://localhost~', $origin));
     client_log($db, $u, 'login', $u['onboarded_at'] ? 'Вход в кабинет' : 'Регистрация в кабинете');
     out(200, array('user' => public_user($u)));
 

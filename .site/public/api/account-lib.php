@@ -41,7 +41,7 @@ function acc_db($reset = false) {
     onboarding TEXT, onboarded_at TEXT, consent_at TEXT, created_at TEXT NOT NULL, seen_at TEXT)');
   $db->exec('CREATE TABLE IF NOT EXISTS logins (
     token TEXT PRIMARY KEY, created_at INTEGER NOT NULL, ip TEXT, tg_id TEXT, tg_username TEXT, tg_name TEXT,
-    code_hash TEXT, attempts INTEGER DEFAULT 0, used INTEGER DEFAULT 0)');
+    code_hash TEXT, attempts INTEGER DEFAULT 0, used INTEGER DEFAULT 0, link_scope TEXT NOT NULL DEFAULT \'\')');
   $db->exec('CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS email_identities (user_id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS email_codes (
@@ -65,6 +65,7 @@ function acc_db($reset = false) {
   try { $db->exec('ALTER TABLE projects ADD COLUMN name TEXT'); } catch (Exception $e) {}
   try { $db->exec('ALTER TABLE projects ADD COLUMN description TEXT'); } catch (Exception $e) {}
   try { $db->exec('ALTER TABLE projects ADD COLUMN sort_order INTEGER DEFAULT 0'); } catch (Exception $e) {}
+  try { $db->exec("ALTER TABLE logins ADD COLUMN link_scope TEXT NOT NULL DEFAULT ''"); } catch (Exception $e) {}
   return $db;
 }
 
@@ -85,6 +86,12 @@ function acc_create_session($db, $userId) {
     ->execute(array(hash('sha256', $session), $userId, time() + ACC_SESSION_DAYS * 86400));
   $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
   return $session;
+}
+
+function acc_recent_session($db, $hash) {
+  $st = $db->prepare('SELECT 1 FROM sessions WHERE hash = ? AND expires_at > ?');
+  $st->execute(array($hash, time() + ACC_SESSION_DAYS * 86400 - 900));
+  return (bool)$st->fetchColumn();
 }
 
 function acc_session_cookie($session, $secure, $sameSite = 'Lax') {

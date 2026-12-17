@@ -42,9 +42,7 @@ function acc_email_start($db, $cfg, $in) {
       $db->exec('ROLLBACK');
       out(409, array('error' => 'Почта для входа уже привязана'));
     }
-    $st = $db->prepare('SELECT 1 FROM sessions WHERE hash = ? AND expires_at > ?');
-    $st->execute(array($scope, $now + ACC_SESSION_DAYS * 86400 - 900));
-    if (!$st->fetchColumn()) {
+    if (!acc_recent_session($db, $scope)) {
       $db->exec('ROLLBACK');
       out(403, array('error' => 'Выйдите из кабинета и войдите через Telegram снова. Затем подтвердите почту в профиле.'));
     }

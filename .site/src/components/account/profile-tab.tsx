@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { accPost, accUploadAvatar, avatarUrl, initials, type AccountProject, type AccountUser } from "@/lib/account";
 import { ProjectFavicon } from "./project-favicon";
 import { EmailCodeForm } from "./email-code-form";
+import { TelegramLinkForm } from "./telegram-link-form";
 
 function ProjectRow({
   project,
@@ -349,19 +350,6 @@ export function ProfileTab({
       <form onSubmit={saveProfile} className="space-y-4 rounded-xl border bg-card p-5">
         <h2 className="text-sm font-semibold">Личные данные</h2>
 
-        {user.hasTelegram && (
-          <div className="space-y-1.5">
-            <label htmlFor="prof-telegram" className="text-xs font-medium text-muted-foreground">Telegram</label>
-            <input
-              id="prof-telegram"
-              type="text"
-              readOnly
-              value={user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Привязан"}
-              className="h-10 w-full rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground outline-none"
-            />
-          </div>
-        )}
-
         <div className="space-y-1.5">
           <label htmlFor="prof-name" className="text-xs font-medium">Имя</label>
           <input
@@ -412,22 +400,35 @@ export function ProfileTab({
       </form>
 
       <section className="space-y-3 rounded-xl border bg-card p-5" aria-labelledby="profile-sign-in">
-        <h2 id="profile-sign-in" className="text-sm font-semibold">Вход по почте</h2>
-        {user.loginEmail ? (
-          <p className="break-all text-sm" role="status">{user.loginEmail} <span className="text-muted-foreground">· Подтверждена</span></p>
-        ) : linkingEmail ? (
-          <EmailCodeForm
-            mode="link"
-            initialEmail={email}
-            onCancel={() => setLinkingEmail(false)}
-            onLinked={(loginEmail) => { onUpdate({ loginEmail }); setLinkingEmail(false); }}
-          />
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">Подтвердите адрес, чтобы входить в этот кабинет по коду из письма.</p>
-            <Button type="button" variant="outline" onClick={() => setLinkingEmail(true)}>Подтвердить адрес</Button>
-          </>
-        )}
+        <h2 id="profile-sign-in" className="text-sm font-semibold">Способы входа</h2>
+        <div className="space-y-2 border-t pt-3">
+          <h3 className="text-sm font-medium">Почта</h3>
+          {user.loginEmail ? (
+            <p className="break-all text-sm" role="status">{user.loginEmail} <span className="text-muted-foreground">· Подтверждена</span></p>
+          ) : linkingEmail ? (
+            <EmailCodeForm
+              mode="link"
+              initialEmail={email}
+              onCancel={() => setLinkingEmail(false)}
+              onLinked={(loginEmail) => { onUpdate({ loginEmail }); setLinkingEmail(false); }}
+            />
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">Подтвердите адрес, чтобы входить в этот кабинет по коду из письма.</p>
+              <Button type="button" variant="outline" onClick={() => setLinkingEmail(true)}>Подтвердить адрес</Button>
+            </>
+          )}
+        </div>
+        <div className="space-y-2 border-t pt-3">
+          <h3 className="text-sm font-medium">Telegram</h3>
+          {user.hasTelegram ? (
+            <p className="break-all text-sm" role="status">
+              {user.tgUsername ? `@${user.tgUsername}` : user.tgName}
+              {(user.tgUsername || user.tgName) && <span className="text-muted-foreground"> · </span>}
+              <span className="text-muted-foreground">Подтверждён</span>
+            </p>
+          ) : <TelegramLinkForm onLinked={onUpdate} />}
+        </div>
       </section>
 
       <section className="space-y-3 rounded-xl border bg-card p-5" aria-labelledby="profile-projects">

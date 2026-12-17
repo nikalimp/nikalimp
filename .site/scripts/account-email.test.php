@@ -82,6 +82,7 @@ try {
 
   list($tg) = email_request('login_start', 200, array());
   list($confirmed) = email_request('tg_confirm', 200, array('token' => $tg['token'], 'tg_id' => '12345678'), '', array('X-Bot-Secret: ' . $secret));
+  expect(isset($confirmed['link']), 'Бот возвращает кнопку для обычного входа');
   list($tgUser, $tgSession) = email_request('login_verify', 200, array('token' => $tg['token'], 'code' => $confirmed['code'], 'consent' => true));
   expect($tgUser['user']['id'] === $legacy && $tgUser['user']['loginEmail'] === null && $tgUser['user']['hasTelegram'], 'Контактная почта не становится способом входа автоматически');
   $staleSession = bin2hex(random_bytes(32));
@@ -97,6 +98,28 @@ try {
   list($existing, $existingSession) = email_request('email_verify', 200, request_test_code('legacy@EXAMPLE.TEST'));
   list($inCabinet) = email_request('me', 200, null, $existingSession);
   expect($existing['user']['id'] === $legacy && $inCabinet['projects'][0]['host'] === 'example.test', 'Почта открывает существующий аккаунт и его проекты');
+
+  email_request('telegram_link_start', 401, array());
+  email_request('telegram_link_start', 409, array(), $tgSession);
+  list($conflict) = email_request('telegram_link_start', 200, array(), $newSession);
+  list($conflictCode) = email_request('tg_confirm', 200, array('token' => $conflict['token'], 'tg_id' => '12345678'), '', array('X-Bot-Secret: ' . $secret));
+  email_request('telegram_link_verify', 409, array('token' => $conflict['token'], 'code' => $conflictCode['code']), $newSession);
+
+  $db->prepare('INSERT INTO projects (user_id, url, host, created_at) VALUES (?, ?, ?, ?)')->execute(array($new['user']['id'], 'https://linked.example.test/', 'linked.example.test', date('c')));
+  list($link) = email_request('telegram_link_start', 200, array(), $newSession);
+  list($telegram) = email_request('tg_confirm', 200, array('token' => $link['token'], 'tg_id' => '87654321', 'username' => 'verified_test'), '', array('X-Bot-Secret: ' . $secret));
+  expect(!isset($telegram['link']), 'Бот присылает только код для привязки');
+  $verify = array('token' => $link['token'], 'code' => $telegram['code']);
+  email_request('login_verify', 400, $verify + array('consent' => true));
+  email_request('telegram_link_verify', 400, $verify, $tgSession);
+  list($linked) = email_request('telegram_link_verify', 200, $verify, $newSession);
+  expect($linked['user']['id'] === $new['user']['id'] && $linked['user']['tgUsername'] === 'verified_test' && $linked['user']['loginEmail'] === 'Name@example.test', 'Telegram привязан к существующему кабинету по почте');
+  email_request('telegram_link_verify', 400, $verify, $newSession);
+  list($start) = email_request('login_start', 200, array());
+  list($code) = email_request('tg_confirm', 200, array('token' => $start['token'], 'tg_id' => '87654321', 'username' => 'verified_test'), '', array('X-Bot-Secret: ' . $secret));
+  list($fromTelegram, $linkedSession) = email_request('login_verify', 200, array('token' => $start['token'], 'code' => $code['code'], 'consent' => true));
+  list($linkedCabinet) = email_request('me', 200, null, $linkedSession);
+  expect($fromTelegram['user']['id'] === $new['user']['id'] && $linkedCabinet['projects'][0]['host'] === 'linked.example.test', 'Telegram открывает кабинет, созданный по почте, и его проекты');
 
   $limited = request_test_code('limits@example.test');
   $wrongCode = $limited['code'] === '100000' ? '100001' : '100000';
