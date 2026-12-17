@@ -368,7 +368,7 @@ export type MasterReport = {
   passportDiffs?: string[];
 };
 
-export type AccountTab = "analytics" | "reports" | "audit" | "semantics" | "competitors" | "sitemap" | "collections" | "news" | "blog" | "profile";
+export type AccountTab = "analytics" | "reports" | "audit" | "semantics" | "competitors" | "sitemap" | "collections" | "news" | "blog" | "profile" | "studio";
 
 const API = "/api/account.php";
 

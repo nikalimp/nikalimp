@@ -1,0 +1,492 @@
+<?php
+// Тесты Студии (specs/studio.md §12–13): роли, права, журнал, этапы, сделки, клиенты, сессия, запросы.
+// Запуск: node scripts/php-tests.mjs (из npm run check). Каждый тест — на чистой временной базе.
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+$tmpRoot = sys_get_temp_dir() . '/studio-test-' . bin2hex(random_bytes(4));
+mkdir($tmpRoot . '/account', 0700, true);
+define('ACC_DIR', $tmpRoot . '/account');
+define('LEADS_DIR', $tmpRoot . '/leads');
+
+require __DIR__ . '/../public/api/account-lib.php';
+require __DIR__ . '/../public/api/admin-lib.php';
+require __DIR__ . '/../public/api/reports.php';
+
+$GLOBALS['T_PASS'] = 0;
+$GLOBALS['T_FAIL'] = array();
+function ok($cond, $name) {
+  if ($cond) { $GLOBALS['T_PASS']++; return; }
+  $GLOBALS['T_FAIL'][] = $name;
+  fwrite(STDERR, "  ✗ $name\n");
+}
+function eq($a, $b, $name) {
+  ok($a === $b, $name . ' (ожидали ' . json_encode($b, JSON_UNESCAPED_UNICODE) . ', получили ' . json_encode($a, JSON_UNESCAPED_UNICODE) . ')');
+}
+
+/** Чистая база и роли. Пользователи: 1 — Ник (admin), 2 — Алёна (manager), 3 — клиент. */
+function fresh($roles = null) {
+  $f = ACC_DIR . '/account.sqlite';
+  foreach (array($f, $f . '-wal', $f . '-shm') as $x) if (is_file($x)) unlink($x);
+  @unlink(ACC_DIR . '/roles.json');
+  studio_reset_cache();
+  $db = acc_db(true);
+  $now = gmdate('c');
+  foreach (array(array('100', 'Ник'), array('200', 'Алёна'), array('300', 'Клиент')) as $r) {
+    $db->prepare('INSERT INTO users (tg_id, tg_name, created_at) VALUES (?, ?, ?)')->execute(array($r[0], $r[1], $now));
+  }
+  if ($roles === null) $roles = array('100' => 'admin', '200' => 'manager');
+  if ($roles !== false) write_roles(array('v' => 1, 'updatedAt' => '2026-12-17T10:00:00Z', 'roles' => $roles));
+  studio_db($db);
+  return $db;
+}
+function write_roles($data) {
+  file_put_contents(ACC_DIR . '/roles.json', is_string($data) ? $data : json_encode($data));
+  studio_reset_cache();
+}
+function user($db, $id) {
+  $st = $db->prepare('SELECT * FROM users WHERE id = ?');
+  $st->execute(array($id));
+  return $st->fetch();
+}
+/** Вызов действия от имени пользователя: [код, ответ]. */
+function call($db, $uid, $a, $in = array(), $method = null) {
+  $u = $uid ? user($db, $uid) : null;
+  $spec = studio_actions();
+  if ($method === null) $method = isset($spec[$a]) ? $spec[$a][0] : 'GET';
+  return studio_handle($db, $u, $method, $a, $in, '203.0.113.7');
+}
+function audit_rows($db, $where = '1') {
+  return $db->query('SELECT * FROM studio_audit WHERE ' . $where . ' ORDER BY id')->fetchAll();
+}
+function stage_id($db, $title) {
+  $st = $db->prepare('SELECT id FROM studio_stages WHERE title = ?');
+  $st->execute(array($title));
+  return (int)$st->fetchColumn();
+}
+function mk_client($db, $name = 'Альфа', $uid = 2) {
+  list($c, $r) = call($db, $uid, 'client_save', array('name' => $name, 'telegram' => '@alfa_ru', 'site' => 'https://Alfa.ru/', 'source' => 'сайт'));
+  if ($c !== 200) throw new Exception('client_save ' . $c . ' ' . json_encode($r, JSON_UNESCAPED_UNICODE));
+  return $r['client'];
+}
+function mk_deal($db, $clientId, $title = 'Сайт', $stage = 'Лид', $uid = 2) {
+  list($c, $r) = call($db, $uid, 'deal_save', array('client_id' => $clientId, 'title' => $title, 'amount' => 50000, 'stage_id' => stage_id($db, $stage)));
+  if ($c !== 200) throw new Exception('deal_save ' . $c . ' ' . json_encode($r, JSON_UNESCAPED_UNICODE));
+  return $r['deal'];
+}
+
+$tests = array();
+
+// --- Роли ------------------------------------------------------------------------------------------------
+$tests['роли: верный файл даёт роль по tg_id'] = function () {
+  $db = fresh();
+  eq(studio_role(user($db, 1)), 'admin', 'Ник — admin');
+  eq(studio_role(user($db, 2)), 'manager', 'Алёна — manager');
+  eq(studio_role(user($db, 3)), 'client', 'клиент — client');
+  eq(studio_role(null), 'client', 'гость — client');
+};
+$tests['роли: плохой файл — у всех client и запись roles_invalid'] = function () {
+  $cases = array(
+    'нет файла' => false,
+    'битый JSON' => '{oops',
+    'v не 1' => array('v' => 2, 'roles' => array('100' => 'admin')),
+    'roles не объект' => array('v' => 1, 'roles' => 'admin'),
+  );
+  foreach ($cases as $name => $data) {
+    $db = fresh(false);
+    if ($data !== false) write_roles($data);
+    eq(studio_role(user($db, 1)), 'client', $name);
+    if ($data !== false) ok(count(audit_rows($db, "action = 'roles_invalid'")) === 1, "$name: запись roles_invalid");
+  }
+  // запись roles_invalid не чаще раза в час
+  $db = fresh(false);
+  write_roles('{oops');
+  studio_role(user($db, 1));
+  studio_reset_cache();
+  studio_role(user($db, 2));
+  eq(count(audit_rows($db, "action = 'roles_invalid'")), 1, 'roles_invalid раз в час');
+};
+$tests['роли: неизвестная роль и чужой регистр — client'] = function () {
+  $db = fresh(array('100' => 'superadmin', '200' => 'Manager'));
+  eq(studio_role(user($db, 1)), 'client', 'superadmin не роль кабинета');
+  eq(studio_role(user($db, 2)), 'client', 'Manager с заглавной — не роль');
+};
+$tests['роли: роль до первого входа включается при входе'] = function () {
+  $db = fresh(array('100' => 'admin', '536' => 'manager'));
+  $db->prepare('INSERT INTO users (tg_id, tg_name, created_at) VALUES (?, ?, ?)')->execute(array('536', 'Новая', gmdate('c')));
+  $id = (int)$db->lastInsertId();
+  eq(studio_role(user($db, $id)), 'manager', 'новый пользователь с ролью из файла');
+};
+$tests['роли: поле role в теле запроса игнорируется'] = function () {
+  $db = fresh();
+  list($c) = call($db, 3, 'board', array('role' => 'admin'));
+  eq($c, 403, 'клиент с role=admin в теле — 403');
+};
+
+// --- Права -----------------------------------------------------------------------------------------------
+$tests['права: гость 401, клиент 403 на каждое действие'] = function () {
+  $db = fresh();
+  foreach (array_keys(studio_actions()) as $a) {
+    list($c) = call($db, 0, $a);
+    eq($c, 401, "гость $a");
+    list($c) = call($db, 3, $a);
+    eq($c, 403, "клиент $a");
+  }
+  ok(count(audit_rows($db, "action = 'denied'")) >= 1, 'отказ клиенту записан в журнал');
+};
+$tests['права: только admin — корзина, журнал, удаление'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id']);
+  $adminOnly = array(
+    'deal_delete' => array('id' => $d['id']), 'deal_restore' => array('id' => $d['id']),
+    'client_delete' => array('id' => $cl['id']), 'client_restore' => array('id' => $cl['id']),
+    'trash' => array(), 'audit' => array(),
+  );
+  foreach ($adminOnly as $a => $in) {
+    list($c) = call($db, 2, $a, $in);
+    eq($c, 403, "менеджер $a");
+  }
+  list($c) = call($db, 1, 'trash');
+  eq($c, 200, 'админ видит корзину');
+  list($c) = call($db, 1, 'audit');
+  eq($c, 200, 'админ видит журнал');
+};
+$tests['права: неизвестное действие — 404, не тот метод — 405'] = function () {
+  $db = fresh();
+  list($c) = call($db, 1, 'set_role', array(), 'POST');
+  eq($c, 404, 'set_role не существует');
+  list($c) = call($db, 1, 'board', array(), 'POST');
+  eq($c, 405, 'board по POST');
+  list($c) = call($db, 1, 'client_save', array(), 'GET');
+  eq($c, 405, 'client_save по GET');
+};
+$tests['права: в API нет действий с ролью'] = function () {
+  foreach (array_keys(studio_actions()) as $a) ok(stripos($a, 'role') === false, "действие $a не про роли");
+};
+
+// --- Запросы (Origin, тип тела) ---------------------------------------------------------------------------
+$tests['запросы: Origin и тип тела'] = function () {
+  eq(studio_request_guard('POST', '', 'application/json'), array(403, 'Запрещено'), 'POST без Origin');
+  eq(studio_request_guard('POST', 'https://evil.example', 'application/json'), array(403, 'Запрещено'), 'чужой Origin');
+  eq(studio_request_guard('POST', 'https://www.nikalimp.ru', 'application/json'), array(403, 'Запрещено'), 'www не принимаем');
+  eq(studio_request_guard('POST', 'http://nikalimp.ru', 'application/json'), array(403, 'Запрещено'), 'http не принимаем');
+  eq(studio_request_guard('POST', 'https://nikalimp.ru', 'text/plain'), array(415, 'Нужен JSON'), 'text/plain — 415');
+  eq(studio_request_guard('POST', 'https://nikalimp.ru', 'application/x-www-form-urlencoded'), array(415, 'Нужен JSON'), 'форма — 415');
+  eq(studio_request_guard('POST', 'https://nikalimp.ru', 'application/json; charset=utf-8'), null, 'свой POST');
+  eq(studio_request_guard('POST', 'http://localhost:3010', 'application/json'), null, 'разработка');
+  eq(studio_request_guard('GET', '', ''), null, 'GET без Origin');
+  eq(studio_request_guard('GET', 'https://evil.example', ''), array(403, 'Запрещено'), 'GET с чужим Origin');
+};
+$tests['запросы: не больше 120 в минуту'] = function () {
+  $db = fresh();
+  $GLOBALS['STUDIO_NOW'] = 1800000000;
+  for ($i = 0; $i < 120; $i++) { list($c) = call($db, 2, 'whoami'); }
+  eq($c, 200, '120-й запрос проходит');
+  list($c) = call($db, 2, 'whoami');
+  eq($c, 429, '121-й — 429');
+  $GLOBALS['STUDIO_NOW'] = 1800000061;
+  list($c) = call($db, 2, 'whoami');
+  eq($c, 200, 'через минуту снова можно');
+  unset($GLOBALS['STUDIO_NOW']);
+};
+
+// --- Сессия ----------------------------------------------------------------------------------------------
+$tests['сессия: простой 12 часов и предел 7 дней'] = function () {
+  $db = fresh();
+  $t = 1800000000;
+  $hash = str_repeat('a', 64);
+  $loginAt = $t;
+  eq(studio_session_ok($db, $hash, $loginAt, $t + 60), true, 'сразу после входа');
+  eq(studio_session_ok($db, $hash, $loginAt, $t + 11 * 3600), true, 'через 11 часов работы');
+  eq(studio_session_ok($db, $hash, $loginAt, $t + 22 * 3600), true, 'ещё через 11 часов — отсчёт от последнего запроса');
+  eq(studio_session_ok($db, $hash, $loginAt, $t + 35 * 3600), false, 'простой 13 часов');
+  $h2 = str_repeat('b', 64);
+  eq(studio_session_ok($db, $h2, $t, $t + 13 * 3600), false, 'вошёл 13 часов назад, Студию не открывал — старая cookie не начинает отсчёт');
+  $h3 = str_repeat('c', 64);
+  $ok = true;
+  for ($h = 1; $h <= 24 * 7 - 1; $h += 10) $ok = $ok && studio_session_ok($db, $h3, $t, $t + $h * 3600);
+  eq($ok, true, 'неделя активной работы');
+  eq(studio_session_ok($db, $h3, $t, $t + 7 * 86400 + 60), false, 'предел 7 дней');
+  studio_session_end($db, $h3);
+  eq((int)$db->query("SELECT COUNT(*) FROM studio_sessions WHERE hash = '$h3'")->fetchColumn(), 0, 'выход удаляет строку');
+};
+
+// --- Журнал ----------------------------------------------------------------------------------------------
+$tests['журнал: каждое изменение пишет строку с IP и изменёнными полями'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $rows = audit_rows($db, "entity = 'client'");
+  eq(count($rows), 1, 'create клиента');
+  eq($rows[0]['action'], 'create', 'действие create');
+  eq($rows[0]['ip'], '203.0.113.7', 'IP записан');
+  eq($rows[0]['actor_role'], 'manager', 'роль автора');
+  list($c) = call($db, 2, 'client_save', array('id' => $cl['id'], 'name' => 'Альфа Плюс', 'telegram' => 'alfa_ru', 'site' => 'alfa.ru', 'source' => 'сайт', 'updated_at' => $cl['updated_at']));
+  eq($c, 200, 'изменение клиента');
+  $rows = audit_rows($db, "entity = 'client' AND action = 'update'");
+  eq(json_decode($rows[0]['before_json'], true), array('name' => 'Альфа'), 'было — только изменённое поле');
+  eq(json_decode($rows[0]['after_json'], true), array('name' => 'Альфа Плюс'), 'стало — только изменённое поле');
+};
+$tests['журнал: изменить и удалить запись нельзя'] = function () {
+  $db = fresh();
+  mk_client($db);
+  $id = (int)$db->query('SELECT MAX(id) FROM studio_audit')->fetchColumn();
+  $attempts = array(
+    "UPDATE studio_audit SET action = 'x' WHERE id = $id",
+    "UPDATE studio_audit SET before_json = NULL, after_json = '{\"redacted\":true}' WHERE id = $id",
+    "UPDATE studio_audit SET before_json = '{\"redacted\":true}', after_json = '{\"redacted\":true}', ip = '1.1.1.1' WHERE id = $id",
+    "UPDATE studio_audit SET before_json = '{\"redacted\":true}', after_json = '{\"redacted\":true}', at = '2000-01-01T00:00:00Z' WHERE id = $id",
+    "DELETE FROM studio_audit WHERE id = $id",
+  );
+  foreach ($attempts as $sql) {
+    $failed = false;
+    try { $db->exec($sql); } catch (Exception $e) { $failed = true; }
+    ok($failed, 'отклонено: ' . $sql);
+  }
+  $db->exec("UPDATE studio_audit SET before_json = '{\"redacted\":true}', after_json = '{\"redacted\":true}' WHERE id = $id");
+  eq($db->query("SELECT after_json FROM studio_audit WHERE id = $id")->fetchColumn(), '{"redacted":true}', 'обезличивание разрешено');
+};
+
+// --- Этапы -----------------------------------------------------------------------------------------------
+$tests['этапы: начальные 9, один closed, повторно не создаются'] = function () {
+  $db = fresh();
+  studio_reset_cache();
+  studio_db($db);
+  $titles = $db->query('SELECT title FROM studio_stages ORDER BY position')->fetchAll(PDO::FETCH_COLUMN);
+  eq($titles, array('Лид', 'Квалификация', 'КП', 'Согласование', 'Оплата', 'Производство', 'Сдача', 'Допродажа', 'Закрыта'), 'этапы по порядку');
+  eq((int)$db->query("SELECT COUNT(*) FROM studio_stages WHERE kind = 'closed'")->fetchColumn(), 1, 'один closed');
+};
+$tests['этапы: создать, переименовать, порядок, архив'] = function () {
+  $db = fresh();
+  list($c, $r) = call($db, 2, 'stage_save', array('title' => 'Бриф', 'kind' => 'closed'));
+  eq($c, 200, 'менеджер добавляет этап');
+  eq($r['stage']['kind'], 'open', 'новый этап всегда open');
+  $id = $r['stage']['id'];
+  list($c) = call($db, 2, 'stage_save', array('id' => $id, 'title' => 'Бриф клиента', 'updated_at' => 'old'));
+  eq($c, 409, 'устаревший updated_at — 409');
+  list($c, $r) = call($db, 2, 'stage_save', array('id' => $id, 'title' => 'Бриф клиента', 'updated_at' => $r['stage']['updated_at']));
+  eq($c, 200, 'переименование');
+  list($c) = call($db, 2, 'stage_save', array('title' => str_repeat('я', 41)));
+  eq($c, 400, 'название длиннее 40');
+  $ids = $db->query('SELECT id FROM studio_stages WHERE archived_at IS NULL ORDER BY position DESC')->fetchAll(PDO::FETCH_COLUMN);
+  list($c) = call($db, 2, 'stage_reorder', array('ids' => array_map('intval', $ids)));
+  eq($c, 200, 'обратный порядок');
+  list($c) = call($db, 2, 'stage_reorder', array('ids' => array(1, 2)));
+  eq($c, 400, 'неполный список этапов');
+  $closed = stage_id($db, 'Закрыта');
+  list($c) = call($db, 2, 'stage_archive', array('id' => $closed));
+  eq($c, 409, 'closed нельзя в архив');
+  $cl = mk_client($db);
+  mk_deal($db, $cl['id'], 'Сайт', 'КП');
+  list($c, $r) = call($db, 2, 'stage_archive', array('id' => stage_id($db, 'КП')));
+  eq($c, 409, 'этап со сделкой нельзя в архив');
+  list($c) = call($db, 2, 'stage_archive', array('id' => stage_id($db, 'Лид')));
+  eq($c, 200, 'пустой этап — в архив');
+  list($c, $r) = call($db, 2, 'stages');
+  eq(count($r['stages']), 10, 'stages отдаёт и архив');
+  list($c) = call($db, 2, 'stage_restore', array('id' => stage_id($db, 'Лид')));
+  eq($c, 200, 'вернуть из архива');
+};
+$tests['этапы: последний open нельзя в архив'] = function () {
+  $db = fresh();
+  $open = $db->query("SELECT id FROM studio_stages WHERE kind = 'open' ORDER BY position")->fetchAll(PDO::FETCH_COLUMN);
+  $last = array_pop($open);
+  foreach ($open as $id) call($db, 2, 'stage_archive', array('id' => (int)$id));
+  list($c) = call($db, 2, 'stage_archive', array('id' => (int)$last));
+  eq($c, 409, 'последний open');
+};
+
+// --- Сделки ----------------------------------------------------------------------------------------------
+$tests['сделки: создать на открытом этапе'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id']);
+  eq($d['stage_id'], stage_id($db, 'Лид'), 'на этапе Лид');
+  eq($d['amount'], 50000, 'сумма');
+  list($c, $r) = call($db, 2, 'board');
+  eq($c, 200, 'доска');
+  $deals = array_values(array_filter($r['deals'], function ($x) use ($d) { return $x['id'] === $d['id']; }));
+  eq(count($deals), 1, 'сделка на доске');
+  eq($deals[0]['client_name'], 'Альфа', 'с именем клиента');
+  list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'stage_id' => stage_id($db, 'Закрыта')));
+  eq($c, 400, 'нельзя создать на closed');
+  list($c) = call($db, 2, 'deal_save', array('client_id' => 999, 'title' => 'X'));
+  eq($c, 400, 'нет клиента');
+  list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'amount' => -5));
+  eq($c, 400, 'отрицательная сумма');
+  list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'owner_id' => 3));
+  eq($c, 400, 'ответственный не сотрудник');
+  list($c, $r) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'Без этапа', 'owner_id' => 2));
+  eq($c, 200, 'без этапа — первый open');
+  eq($r['deal']['stage_id'], stage_id($db, 'Лид'), 'первый open — Лид');
+};
+$tests['сделки: изменение без stage_id и с updated_at'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id']);
+  list($c) = call($db, 2, 'deal_save', array('id' => $d['id'], 'client_id' => $cl['id'], 'title' => 'Сайт 2', 'stage_id' => stage_id($db, 'Закрыта'), 'updated_at' => $d['updated_at']));
+  eq($c, 400, 'этап меняется только переносом');
+  list($c) = call($db, 2, 'deal_save', array('id' => $d['id'], 'client_id' => $cl['id'], 'title' => 'Сайт 2', 'updated_at' => '2000-01-01T00:00:00Z'));
+  eq($c, 409, 'чужая правка — 409');
+  list($c, $r) = call($db, 2, 'deal_save', array('id' => $d['id'], 'client_id' => $cl['id'], 'title' => 'Сайт 2', 'amount' => null, 'updated_at' => $d['updated_at']));
+  eq($c, 200, 'изменение');
+  eq($r['deal']['amount'], null, 'сумму можно очистить');
+};
+$tests['сделки: закрыть с итогом и вернуть'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id'], 'Сайт', 'Сдача');
+  $closed = stage_id($db, 'Закрыта');
+  list($c, $r) = call($db, 2, 'deal_move', array('id' => $d['id'], 'stage_id' => $closed, 'position' => 0, 'updated_at' => $d['updated_at']));
+  eq($c, 400, 'без итога — 400');
+  eq($r['field'], 'outcome', 'ошибка у поля outcome');
+  list($c, $r) = call($db, 2, 'deal_move', array('id' => $d['id'], 'stage_id' => $closed, 'position' => 0, 'outcome' => 'won', 'updated_at' => $d['updated_at']));
+  eq($c, 200, 'закрыта с итогом');
+  eq($r['deal']['outcome'], 'won', 'итог won');
+  ok(!empty($r['deal']['closed_at']), 'closed_at стоит');
+  list($c, $r) = call($db, 2, 'deal_move', array('id' => $d['id'], 'stage_id' => stage_id($db, 'Допродажа'), 'position' => 0, 'updated_at' => $r['deal']['updated_at']));
+  eq($c, 200, 'вернули в работу');
+  eq($r['deal']['outcome'], null, 'итог снят');
+  eq($r['deal']['closed_at'], null, 'closed_at снят');
+  eq(count(audit_rows($db, "entity = 'deal' AND action = 'move'")), 2, 'два переноса в журнале');
+};
+$tests['сделки: порядок в колонке и stage_at'] = function () {
+  $db = fresh();
+  $GLOBALS['STUDIO_NOW'] = 1800000000;
+  $cl = mk_client($db);
+  $a = mk_deal($db, $cl['id'], 'A');
+  $b = mk_deal($db, $cl['id'], 'B');
+  $x = mk_deal($db, $cl['id'], 'X', 'КП');
+  $GLOBALS['STUDIO_NOW'] = 1800003600;
+  list($c, $r) = call($db, 2, 'deal_move', array('id' => $x['id'], 'stage_id' => stage_id($db, 'Лид'), 'position' => 1, 'updated_at' => $x['updated_at']));
+  eq($c, 200, 'перенос в середину');
+  $order = $db->query('SELECT title FROM studio_deals WHERE stage_id = ' . stage_id($db, 'Лид') . ' ORDER BY position')->fetchAll(PDO::FETCH_COLUMN);
+  eq($order, array('A', 'X', 'B'), 'X встала второй');
+  eq($r['deal']['stage_at'], gmdate('Y-m-d\TH:i:s\Z', 1800003600), 'stage_at обновлён');
+  $GLOBALS['STUDIO_NOW'] = 1800007200;
+  list($c, $r) = call($db, 2, 'deal_move', array('id' => $x['id'], 'stage_id' => stage_id($db, 'Лид'), 'position' => 0, 'updated_at' => $r['deal']['updated_at']));
+  eq($r['deal']['stage_at'], gmdate('Y-m-d\TH:i:s\Z', 1800003600), 'внутри этапа stage_at не меняется');
+  unset($GLOBALS['STUDIO_NOW']);
+};
+$tests['сделки: на этап в архиве перенести нельзя'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id']);
+  call($db, 2, 'stage_archive', array('id' => stage_id($db, 'КП')));
+  list($c) = call($db, 2, 'deal_move', array('id' => $d['id'], 'stage_id' => stage_id($db, 'КП'), 'position' => 0, 'updated_at' => $d['updated_at']));
+  eq($c, 400, 'этап в архиве');
+};
+
+// --- Корзина ---------------------------------------------------------------------------------------------
+$tests['корзина: удаление клиента уносит сделки, менеджер получает 404'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id']);
+  $old = mk_deal($db, $cl['id'], 'Старая');
+  call($db, 1, 'deal_delete', array('id' => $old['id']));
+  list($c) = call($db, 1, 'client_delete', array('id' => $cl['id']));
+  eq($c, 200, 'админ удаляет клиента');
+  list($c) = call($db, 2, 'client', array('id' => $cl['id']));
+  eq($c, 404, 'менеджер: клиент 404');
+  list($c) = call($db, 2, 'deal', array('id' => $d['id']));
+  eq($c, 404, 'менеджер: сделка 404');
+  list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'Новая'));
+  eq($c, 400, 'нельзя создать сделку на удалённого клиента');
+  list($c) = call($db, 1, 'deal_restore', array('id' => $d['id']));
+  eq($c, 409, 'сделку удалённого клиента нельзя вернуть');
+  list($c, $r) = call($db, 1, 'trash');
+  eq(count($r['clients']), 1, 'клиент в корзине');
+  eq(count($r['deals']), 2, 'обе сделки в корзине');
+  list($c) = call($db, 1, 'client_restore', array('id' => $cl['id']));
+  eq($c, 200, 'вернуть клиента');
+  eq((int)$db->query('SELECT COUNT(*) FROM studio_deals WHERE deleted_at IS NULL')->fetchColumn(), 1, 'вернулась только сделка, удалённая вместе с клиентом');
+};
+$tests['корзина: сделка с этапа в архиве возвращается на первый open'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  $d = mk_deal($db, $cl['id'], 'Сайт', 'КП');
+  call($db, 1, 'deal_delete', array('id' => $d['id']));
+  call($db, 2, 'stage_archive', array('id' => stage_id($db, 'КП')));
+  list($c, $r) = call($db, 1, 'deal_restore', array('id' => $d['id']));
+  eq($c, 200, 'вернули');
+  eq($r['deal']['stage_id'], stage_id($db, 'Лид'), 'на первом open');
+};
+
+// --- Клиенты ---------------------------------------------------------------------------------------------
+$tests['клиенты: поля, поиск по-русски, страницы'] = function () {
+  $db = fresh();
+  $cl = mk_client($db, 'Алёна Ёлкина');
+  eq($cl['telegram'], 'alfa_ru', 'Telegram без @');
+  eq($cl['site'], 'alfa.ru', 'сайт — домен');
+  list($c, $r) = call($db, 2, 'clients', array('q' => 'алена'));
+  eq($r['total'], 1, '«алена» находит «Алёна»');
+  list($c, $r) = call($db, 2, 'clients', array('q' => 'ЕЛКИН'));
+  eq($r['total'], 1, '«ЕЛКИН» находит «Ёлкина»');
+  list($c, $r) = call($db, 2, 'clients', array('q' => '50%'));
+  eq($r['total'], 0, '% не работает как шаблон');
+  for ($i = 0; $i < 60; $i++) mk_client($db, "Клиент $i");
+  list($c, $r) = call($db, 2, 'clients', array('page' => 2, 'sort' => 'name'));
+  eq($r['total'], 61, 'всего 61');
+  eq(count($r['clients']), 11, 'вторая страница — 11');
+  list($c) = call($db, 2, 'client_save', array('name' => ''));
+  eq($c, 400, 'пустое имя');
+  list($c) = call($db, 2, 'client_save', array('name' => 'X', 'telegram' => 'bad name!'));
+  eq($c, 400, 'плохой Telegram');
+  list($c) = call($db, 2, 'client_save', array('name' => 'X', 'notes' => str_repeat('a', 4001)));
+  eq($c, 400, 'заметки длиннее 4000');
+};
+$tests['клиенты: история без IP'] = function () {
+  $db = fresh();
+  $cl = mk_client($db);
+  list($c, $r) = call($db, 2, 'client', array('id' => $cl['id']));
+  eq($c, 200, 'карточка');
+  eq(count($r['history']), 1, 'одна запись истории');
+  ok(!array_key_exists('ip', $r['history'][0]), 'в истории нет IP');
+  list($c, $r) = call($db, 1, 'audit');
+  ok(array_key_exists('ip', $r['rows'][0]), 'в журнале админа IP есть');
+};
+$tests['whoami: роль и сотрудники'] = function () {
+  $db = fresh();
+  list($c, $r) = call($db, 2, 'whoami');
+  eq($r['role'], 'manager', 'роль');
+  eq(array_map(function ($s) { return $s['id']; }, $r['staff']), array(1, 2), 'сотрудники — Ник и Алёна');
+};
+
+$tests['мастер-доступ к отчётам: по роли admin и tg_id, не по username'] = function () {
+  $db = fresh();
+  $db->exec("UPDATE users SET tg_username = 'nikitaaalimpiev' WHERE id = 3");
+  eq(reports_is_master_admin(user($db, 1), array()), true, 'admin из файла ролей');
+  eq(reports_is_master_admin(user($db, 2), array()), false, 'manager — нет');
+  eq(reports_is_master_admin(user($db, 3), array()), false, 'чужой с username Ника — нет');
+  eq(reports_is_master_admin(user($db, 3), array('admin_usernames' => array('nikitaaalimpiev'))), false, 'admin_usernames больше не работает');
+  eq(reports_is_master_admin(user($db, 3), array('admin_tg_ids' => array(300))), true, 'admin_tg_ids из config.php');
+  eq(reports_is_master_admin(null, array()), false, 'гость');
+};
+
+// --- Статические проверки --------------------------------------------------------------------------------
+$tests['код: никто не пишет roles.json и не правит журнал'] = function () {
+  foreach (glob(__DIR__ . '/../public/api/*.php') as $f) {
+    $src = file_get_contents($f);
+    $name = basename($f);
+    if (strpos($src, 'roles.json') !== false) {
+      ok(!preg_match('/(file_put_contents|rename|copy|unlink|touch)\s*\([^;]*roles/i', $src), "$name: нет записи в roles.json");
+      ok(!preg_match('/fopen\s*\([^;]*roles[^;]*[\'"][waxc]/i', $src), "$name: нет fopen на запись roles.json");
+    }
+    ok(!preg_match('/UPDATE\s+studio_audit|DELETE\s+FROM\s+studio_audit/i', $src), "$name: журнал не правится");
+  }
+};
+$tests['код: SQL совместим с SQLite 3.26'] = function () {
+  foreach (array('admin-lib.php', 'admin.php') as $n) {
+    $src = file_get_contents(__DIR__ . '/../public/api/' . $n);
+    ok(!preg_match('/\bRETURNING\b|DROP\s+COLUMN|->>|\)\s*STRICT\b/i', $src), "$n: нет RETURNING, DROP COLUMN, ->>, STRICT");
+  }
+};
+
+foreach ($tests as $name => $fn) {
+  $before = count($GLOBALS['T_FAIL']);
+  try { $fn(); } catch (Throwable $e) { $GLOBALS['T_FAIL'][] = "$name: " . $e->getMessage(); fwrite(STDERR, "  ✗ исключение: " . $e->getMessage() . ' ' . $e->getFile() . ':' . $e->getLine() . "\n"); }
+  echo (count($GLOBALS['T_FAIL']) === $before ? '✓ ' : '✗ ') . $name . "\n";
+}
+exec('rm -rf ' . escapeshellarg($tmpRoot));
+echo "\nПроверок: " . $GLOBALS['T_PASS'] . ', ошибок: ' . count($GLOBALS['T_FAIL']) . "\n";
+exit(count($GLOBALS['T_FAIL']) ? 1 : 0);

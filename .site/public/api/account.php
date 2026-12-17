@@ -13,6 +13,7 @@ require __DIR__ . '/project-market.php';
 require __DIR__ . '/clients.php';
 require __DIR__ . '/brief.php';
 require __DIR__ . '/reports.php';
+require __DIR__ . '/admin-lib.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -282,7 +283,10 @@ switch ($a) {
   case 'logout':
     need_post($method);
     $tok = (string)acc_v($_COOKIE[ACC_COOKIE], '');
-    if ($tok) $db->prepare('DELETE FROM sessions WHERE hash = ?')->execute(array(hash('sha256', $tok)));
+    if ($tok) {
+      $db->prepare('DELETE FROM sessions WHERE hash = ?')->execute(array(hash('sha256', $tok)));
+      studio_session_end($db, hash('sha256', $tok));
+    }
     setcookie(ACC_COOKIE, '', array('expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax'));
     out(200, array('ok' => true));
 
@@ -445,6 +449,8 @@ switch ($a) {
       'access' => acc_v($cfg['access'], new stdClass()),
       'projects' => user_projects($db, $u),
       'isMasterAdmin' => reports_is_master_admin($u, $cfg),
+      // Пункт меню «Студия». Только скрывает пункт, доступ решает admin.php (specs/studio.md §7.3).
+      'studio' => studio_is_staff($u),
     ));
 
   case 'onboarding':

@@ -19,7 +19,9 @@ import {
   Target,
   Lock,
   X,
+  Briefcase,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Dialog } from "radix-ui";
 import { BriefWizard } from "@/components/brief-wizard";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -58,6 +60,9 @@ import {
 import { takeLoginSite } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
 
+// Студия грузится только у сотрудников: клиенты не скачивают её код.
+const StudioApp = dynamic(() => import("@/components/studio/studio-app").then((m) => m.StudioApp), { ssr: false });
+
 type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ className?: string }> };
 
 const NAV: NavItem[] = [
@@ -86,6 +91,7 @@ const TAB_HELP: Record<AccountTab, string> = {
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
   profile: "Личные данные, фотография профиля и настройки проектов: тип бизнеса и порядок отображения в меню.",
+  studio: "Рабочее место команды: доска сделок по этапам, клиенты и история изменений. Видно только сотрудникам студии.",
 };
 
 function HeaderHelpTooltip({ title, text }: { title: string; text: string }) {
@@ -141,12 +147,13 @@ function HeaderHelpTooltip({ title, text }: { title: string; text: string }) {
   );
 }
 
-const VALID_TABS = new Set<string>([...NAV.map((n) => n.id), "profile"]);
+const VALID_TABS = new Set<string>([...NAV.map((n) => n.id), "profile", "studio"]);
 
 function readHashTab(): AccountTab {
   if (typeof window === "undefined") return "analytics";
   const h = window.location.hash.replace(/^#/, "");
   if (h === "geo") return "audit";
+  if (h === "studio" || h.startsWith("studio/") || h.startsWith("studio?")) return "studio";
   return VALID_TABS.has(h) ? (h as AccountTab) : "analytics";
 }
 
@@ -263,6 +270,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [dataLoading, setDataLoading] = useState(false);
   const [hasPassport, setHasPassport] = useState(false);
   const [isMasterAdmin, setIsMasterAdmin] = useState(false);
+  const [isStudio, setIsStudio] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
   const [mobileNav, setMobileNav] = useState(false);
@@ -351,10 +359,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       : Promise.resolve();
 
     boot
-      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean }>("me"))
+      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean }>("me"))
       .then(async (res) => {
         if (res.access) setAccess(res.access);
         setIsMasterAdmin(res.isMasterAdmin === true);
+        setIsStudio(res.studio === true);
         if (res.user) {
           setUser(res.user);
           const list = res.projects ?? [];
@@ -557,8 +566,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
   const siteToAdd = autoAdding || siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
-  const visibleTab = CLIENT_TABS.has(tab) && !hasPassport ? "audit" : tab;
-  const pageTitle = visibleTab === "profile" ? "Профиль" : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
+  const visibleTab = tab === "studio" && !isStudio ? "analytics" : CLIENT_TABS.has(tab) && !hasPassport ? "audit" : tab;
+  const pageTitle = visibleTab === "profile" ? "Профиль" : visibleTab === "studio" ? "Студия" : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
   const img = avatarUrl(user);
 
   const sidebarContent = (
@@ -609,6 +618,23 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
             </button>
           );
         })}
+        {isStudio && (
+          <div className="mt-4 border-t pt-4">
+            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">Команда</p>
+            <button
+              type="button"
+              aria-current={visibleTab === "studio" ? "page" : undefined}
+              onClick={() => selectTab("studio")}
+              className={cn(
+                "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                visibleTab === "studio" ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+              )}
+            >
+              <Briefcase className={cn("size-4 shrink-0", visibleTab === "studio" ? "text-brand" : "text-muted-foreground")} />
+              Студия
+            </button>
+          </div>
+        )}
       </nav>
 
       <div className="flex items-center gap-1 border-t p-3">
@@ -673,7 +699,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         </header>
 
         <div className="flex-1 overflow-y-auto p-4 pb-12 md:p-6 md:pb-12 print:overflow-visible print:p-0">
-          <div className="mx-auto max-w-5xl print:max-w-none">
+          <div className={cn("mx-auto print:max-w-none", visibleTab === "studio" ? "max-w-[1600px]" : "max-w-5xl")}>
             {visibleTab === "analytics" && (
               <>
                 <AnalyticsTab
@@ -760,6 +786,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 projectId={activeProject?.id ?? 0}
               />
             )}
+            {visibleTab === "studio" && <StudioApp />}
             {visibleTab === "profile" && (
               <ProfileTab
                 user={user}

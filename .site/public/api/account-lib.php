@@ -8,8 +8,9 @@ if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : 
 //   /var/www/u3672757/data/account/config.php     — секрет бота, логины для доступа, ключ нейросети (образец — scripts/account-config.example.php)
 //   /var/www/u3672757/data/account/avatars/       — аватарки 256×256
 //   /var/www/u3672757/data/account/snapshots/<id>.json — данные кабинета клиента, их кладёт плагин NikitOS по SSH
-define('ACC_DIR', dirname(dirname(dirname(__DIR__))) . '/account');
-define('LEADS_DIR', dirname(dirname(dirname(__DIR__))) . '/leads');
+// Тесты (scripts/*.test.php) задают свои папки до подключения файла.
+if (!defined('ACC_DIR')) define('ACC_DIR', dirname(dirname(dirname(__DIR__))) . '/account');
+if (!defined('LEADS_DIR')) define('LEADS_DIR', dirname(dirname(dirname(__DIR__))) . '/leads');
 define('ACC_COOKIE', 'nk_sess');
 define('ACC_SESSION_DAYS', 90);
 
@@ -25,8 +26,9 @@ function acc_cfg() {
   return $cfg;
 }
 
-function acc_db() {
+function acc_db($reset = false) {
   static $db = null;
+  if ($reset) $db = null;
   if ($db) return $db;
   @mkdir(ACC_DIR, 0700, true);
   $db = new PDO('sqlite:' . ACC_DIR . '/account.sqlite');

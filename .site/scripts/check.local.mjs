@@ -14,6 +14,20 @@ export const crumbsOk = ["/semantics/"];
 import { runAntiSlop } from "./anti-slop.mjs";
 
 export default async ({ fail, ok, warn }) => {
+  // Студия (specs/studio.md §4.4): файл ролей, база и конфиг живут вне сайта. В сборке их быть не может.
+  const forbidden = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(full);
+      else if (/^(roles\.json|config\.php|passport-access\.json)$|\.sqlite(-wal|-shm)?$/i.test(e.name)) forbidden.push(full);
+    }
+  };
+  const outDir = new URL("../out", import.meta.url).pathname;
+  if (fs.existsSync(outDir)) walk(outDir);
+  if (forbidden.length) forbidden.forEach((f) => fail(`Секретный файл в сборке: ${f.replace(outDir, "out")}`));
+  else ok("Сборка: нет roles.json, config.php и *.sqlite");
+
   const results = runAntiSlop();
   let totalErrors = 0;
   let totalWarnings = 0;

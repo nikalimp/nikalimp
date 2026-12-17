@@ -11,21 +11,16 @@ if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : 
 define('REPORTS_DIR', ACC_DIR . '/reports');
 define('REPORTS_MAX_ITEMS', 52);
 
+/**
+ * Мастер-отчёт видит только админ: роль admin из файла ролей Студии (admin-lib.php) или tg_id из admin_tg_ids в config.php.
+ * Username не проверяем (17.12.2026): его можно сменить, и его может занять другой человек.
+ */
 function reports_is_master_admin($u, $cfg) {
   if (!$u) return false;
-  $admins = isset($cfg['admin_usernames']) && is_array($cfg['admin_usernames'])
-    ? $cfg['admin_usernames']
-    : array('nikitaaalimpiev');
-  $uname = strtolower(ltrim((string)acc_v($u['tg_username'], ''), '@'));
-  if ($uname !== '') {
-    foreach ($admins as $a) {
-      if (strtolower(ltrim((string)$a, '@')) === $uname) return true;
-    }
-  }
+  if (function_exists('studio_role') && studio_role($u) === 'admin') return true;
   $adminIds = isset($cfg['admin_tg_ids']) && is_array($cfg['admin_tg_ids']) ? $cfg['admin_tg_ids'] : array();
   $tgId = (string)acc_v($u['tg_id'], '');
-  if ($tgId !== '' && in_array($tgId, array_map('strval', $adminIds), true)) return true;
-  return false;
+  return $tgId !== '' && in_array($tgId, array_map('strval', $adminIds), true);
 }
 
 function reports_clean_host($host) {
