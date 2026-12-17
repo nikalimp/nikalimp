@@ -150,7 +150,7 @@ switch ($a) {
     $db->prepare('UPDATE logins SET tg_id = ?, tg_username = ?, tg_name = ?, code_hash = ?, attempts = 0, created_at = ? WHERE token = ?')
       ->execute(array($tgId, acc_clean(acc_v($in['username'], ''), 64), acc_clean(acc_v($in['name'], ''), 80), hash('sha256', $token . $code), time(), $token));
     // Ссылка для кнопки в боте: код уже введён, человеку остаётся дать согласие. Данные — в хэше, в логи сервера не попадают.
-    out(200, array('code' => $code, 'link' => 'https://nikalimp.ru/account/#login=' . $token . '-' . $code));
+    out(200, array('code' => $code, 'link' => 'https://nikalimp.ru/cabinet/#login=' . $token . '-' . $code));
 
   case 'login_verify':
     need_post($method);
@@ -411,7 +411,7 @@ switch ($a) {
     $magic = bin2hex(random_bytes(16));
     $db->prepare('UPDATE briefs SET user_id = ?, activated_at = COALESCE(activated_at, ?), magic_hash = ?, magic_expires = ? WHERE token = ?')
       ->execute(array($u['id'], time(), hash('sha256', $magic), time() + 900, $token));
-    out(200, array('ok' => true, 'link' => 'https://nikalimp.ru/account/?magic=' . $magic));
+    out(200, array('ok' => true, 'link' => 'https://nikalimp.ru/cabinet/?magic=' . $magic));
 
   case 'magic_login':
     // Вход по одноразовой ссылке из бота (15 минут, один раз).
