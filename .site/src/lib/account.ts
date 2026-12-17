@@ -21,6 +21,8 @@ export type AccountUser = {
   id: number;
   tgUsername: string | null;
   tgName: string | null;
+  hasTelegram: boolean;
+  loginEmail: string | null;
   name: string | null;
   email: string | null;
   birthday: string | null;

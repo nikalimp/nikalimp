@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Clock, Loader2, Lock, RefreshCw, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, Loader2, Lock, Mail, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OtpField } from "@/components/ui/otp-field";
 import { accPost, type AccountUser } from "@/lib/account";
 import { buildSeoReport, fetchAuditFacts, keepLoginSite, keepTeaserReport } from "@/lib/audit-run";
 import { cn } from "@/lib/utils";
+import { EmailCodeForm, LoginConsent } from "./email-code-form";
 
 /** Сервер принимает подтверждение в боте 15 минут после создания ссылки; обновляем ссылку заранее. */
 const TOKEN_REFRESH_MS = 12 * 60 * 1000;
@@ -40,6 +40,7 @@ export function LoginView({
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [emailMode, setEmailMode] = useState(false);
 
   useEffect(() => {
     if (requestedSite) {
@@ -67,10 +68,10 @@ export function LoginView({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (opened) return;
+    if (opened || emailMode) return;
     const t = setInterval(() => void prepareLink(), TOKEN_REFRESH_MS);
     return () => clearInterval(t);
-  }, [opened]);
+  }, [opened, emailMode]);
 
   useEffect(() => {
     if (!opened || success) return;
@@ -143,24 +144,36 @@ export function LoginView({
     return (
       <div className="mx-auto max-w-md space-y-6 py-10 md:py-16">
         <div className="space-y-3 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight">Вход в личный кабинет</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{emailMode ? "Вход по почте" : "Вход в личный кабинет"}</h1>
           {requestedSite && <AuditTeaser site={requestedSite} />}
         </div>
 
-        <div className="space-y-4">
-          <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
-            <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
-              {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
-              Войти через Telegram
-            </a>
-          </Button>
+        {emailMode ? (
+          <EmailCodeForm
+            mode="login"
+            onLogin={onLogin}
+            onCancel={() => { setEmailMode(false); void prepareLink(); }}
+          />
+        ) : (
+          <div className="space-y-4">
+            <Button asChild size="lg" variant="outline" className="w-full border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-100 hover:text-neutral-900 dark:bg-white dark:hover:bg-neutral-100">
+              <a href={link || "#"} target="_blank" rel="noopener noreferrer" onClick={onOpenClick} aria-disabled={!link}>
+                {link ? <Send className="size-4" /> : <Loader2 className="size-4 animate-spin" />}
+                Войти через Telegram
+              </a>
+            </Button>
+            <Button type="button" size="lg" variant="outline" className="w-full" onClick={() => setEmailMode(true)}>
+              <Mail className="size-4" />
+              Войти по почте
+            </Button>
 
-          {error && (
-            <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
+            {error && (
+              <p className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -222,28 +235,7 @@ export function LoginView({
             {verifyBusy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
             Авторизоваться
           </Button>
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
-            <input
-              type="checkbox"
-              checked={consent}
-              required
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (error) setError("");
-              }}
-              className="mt-1 size-4 shrink-0 rounded border-border accent-brand"
-            />
-            <span className="text-muted-foreground">
-              Соглашаюсь с{" "}
-              <Link href="/privacy-policy/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                политикой конфиденциальности
-              </Link>{" "}
-              и даю{" "}
-              <Link href="/consent/" target="_blank" className="text-foreground underline underline-offset-2 hover:text-brand">
-                согласие на обработку персональных данных
-              </Link>
-            </span>
-          </label>
+          <LoginConsent checked={consent} onChange={(value) => { setConsent(value); setError(""); }} />
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">

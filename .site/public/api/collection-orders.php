@@ -113,7 +113,7 @@ function collection_lead($user, $batch, $tasks) {
     while (($line = fgets($file)) !== false) {
       if (strpos($line, $needle) !== false && isset(json_decode($line, true)['order_id'])) return;
     }
-    $contact = $user['tg_username'] ? '@' . $user['tg_username'] : 'tg://user?id=' . $user['tg_id'];
+    $contact = acc_contact($user);
     $name = $user['name'] ?: ($user['tg_name'] ?: 'Пользователь кабинета');
     $lead = array(
       'time' => (new DateTimeImmutable())->format('Y-m-d\TH:i:s.uP'), 'name' => $name, 'contact' => $contact, 'site' => '',

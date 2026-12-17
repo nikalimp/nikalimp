@@ -333,8 +333,8 @@ export function OnboardingView({
               <Send className="size-3.5 shrink-0 text-brand" />
               <span>
                 Контакт для связи уже подтверждён:{" "}
-                <strong className="font-medium text-foreground">
-                  {user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Telegram"}
+                <strong className="break-all font-medium text-foreground">
+                  {user.hasTelegram ? (user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Telegram") : user.loginEmail}
                 </strong>
               </span>
               <Check className="ml-auto size-3.5 text-emerald-600 dark:text-emerald-400" />

@@ -72,7 +72,7 @@ function client_from_cookie($db, $create = false, $source = '') {
 function client_for_user($db, $u) {
   clients_db($db);
   $c = client_by($db, 'user_id', $u['id']);
-  $contact = $u['tg_username'] ? '@' . $u['tg_username'] : 'tg://user?id=' . $u['tg_id'];
+  $contact = acc_contact($u);
   $name = $u['name'] ? $u['name'] : $u['tg_name'];
   $now = date('c');
   if (!$c) {

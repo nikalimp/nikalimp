@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Loader2, PartyPopper, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { accPost, type AccountProject, type OnboardingSite } from "@/lib/account";
+import { accPost, type AccountProject, type AccountUser, type OnboardingSite } from "@/lib/account";
 import { fireConfetti, originOf } from "@/lib/confetti";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +32,8 @@ const input =
   "h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40";
 
 type Props = {
-  /** Внутри кабинета: Telegram уже подтверждён, шаг контактов короче. */
-  user?: { tgUsername: string | null; tgName: string | null } | null;
+  /** Внутри кабинета пользователь уже подтвердил контакт. */
+  user?: Pick<AccountUser, "hasTelegram" | "loginEmail" | "tgUsername" | "tgName"> | null;
   /** Кабинет: что делать после отправки (вместо экрана с активацией). */
   onDone?: (data: OnboardingSite, projects?: AccountProject[]) => void;
   className?: string;
@@ -112,7 +112,7 @@ export function BriefWizard({ user, onDone, className }: Props) {
           <h2 className="mt-4 text-2xl font-semibold tracking-tight">Бриф отправлен</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
             {activated
-              ? "Пришлю план и смету в Telegram в течение рабочего дня."
+              ? `Пришлю план и смету ${user?.hasTelegram ? "в Telegram" : "на почту"} в течение рабочего дня.`
               : "Откройте бота и нажмите «Запустить». Бот создаст кабинет, где появятся план сайта, смета и мои сообщения."}
           </p>
         </div>
@@ -238,8 +238,10 @@ export function BriefWizard({ user, onDone, className }: Props) {
             <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
               <Send className="size-3.5 shrink-0 text-brand" />
               <span>
-                Ответ придёт в Telegram:{" "}
-                <strong className="font-medium text-foreground">{user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Telegram"}</strong>
+                {user.hasTelegram ? "Ответ придёт в Telegram" : "Ответ придёт на почту"}{": "}
+                <strong className="break-all font-medium text-foreground">
+                  {user.hasTelegram ? (user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Telegram") : user.loginEmail}
+                </strong>
               </span>
               <Check className="ml-auto size-3.5 text-emerald-600 dark:text-emerald-400" />
             </div>

@@ -43,6 +43,10 @@ function acc_db($reset = false) {
     token TEXT PRIMARY KEY, created_at INTEGER NOT NULL, ip TEXT, tg_id TEXT, tg_username TEXT, tg_name TEXT,
     code_hash TEXT, attempts INTEGER DEFAULT 0, used INTEGER DEFAULT 0)');
   $db->exec('CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS email_identities (user_id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS email_codes (
+    token_hash TEXT PRIMARY KEY, code_hash TEXT, email TEXT NOT NULL, scope TEXT NOT NULL,
+    ip TEXT NOT NULL, created_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)');
   $db->exec('CREATE TABLE IF NOT EXISTS audits (
     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, project_id INTEGER DEFAULT 0, url TEXT NOT NULL, mode TEXT NOT NULL,
     score INTEGER NOT NULL, report TEXT, summary TEXT, created_at TEXT NOT NULL)');
@@ -75,6 +79,35 @@ function acc_user() {
   return $u ? $u : null;
 }
 
+function acc_create_session($db, $userId) {
+  $session = bin2hex(random_bytes(32));
+  $db->prepare('INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)')
+    ->execute(array(hash('sha256', $session), $userId, time() + ACC_SESSION_DAYS * 86400));
+  $db->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute(array(time()));
+  return $session;
+}
+
+function acc_session_cookie($session, $secure, $sameSite = 'Lax') {
+  setcookie(ACC_COOKIE, $session, array('expires' => time() + ACC_SESSION_DAYS * 86400, 'path' => '/',
+    'secure' => $secure, 'httponly' => true, 'samesite' => $sameSite));
+}
+
+function acc_login_email($userId) {
+  $st = acc_db()->prepare('SELECT email FROM email_identities WHERE user_id = ?');
+  $st->execute(array($userId));
+  return $st->fetchColumn() ?: null;
+}
+
+function acc_has_telegram($user) {
+  return ctype_digit((string)($user['tg_id'] ?? ''));
+}
+
+function acc_contact($user) {
+  if (!empty($user['tg_username'])) return '@' . $user['tg_username'];
+  if (acc_has_telegram($user)) return 'tg://user?id=' . $user['tg_id'];
+  return acc_login_email($user['id']) ?? '';
+}
+
 /** Расход в месяц: сколько осталось из $limit; $take — списать одну единицу. */
 function acc_quota($userId, $kind, $limit, $take = false) {
   $db = acc_db();
@@ -97,7 +130,7 @@ function acc_clean($s, $max) {
 
 /** Заявка в тот же файл, что у формы LeadForm: плагин NikitOS забирает его по SSH во вкладку «Заявки». */
 function acc_lead($user, $offer, $site, $task) {
-  $contact = $user['tg_username'] ? '@' . $user['tg_username'] : 'tg://user?id=' . $user['tg_id'];
+  $contact = acc_contact($user);
   $name = $user['name'] ? $user['name'] : ($user['tg_name'] ? $user['tg_name'] : 'Без имени');
   $lead = array(
     'time' => date('c'), 'name' => acc_clean($name, 80), 'contact' => $contact,
@@ -144,7 +177,7 @@ function acc_lead_merged($user, $offer, $site, $itemText) {
   }
 
   if (!$merged) {
-    $contact = $user['tg_username'] ? '@' . $user['tg_username'] : 'tg://user?id=' . $user['tg_id'];
+    $contact = acc_contact($user);
     $name = $user['name'] ? $user['name'] : ($user['tg_name'] ? $user['tg_name'] : 'Без имени');
     $lines[] = json_encode(array(
       'time' => date('c'), 'name' => acc_clean($name, 80), 'contact' => $contact,
