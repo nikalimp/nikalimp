@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { CategoryTabs, StartupCard } from "@/components/startup-parts";
 import { StartupSearch } from "@/components/startup-search";
 import { breadcrumbs, graph } from "@/lib/schema";
+import { startupPublicationPath } from "@/lib/startup-publication";
 
 // Страница категории базы стартапов: «CRM», «Нейросети», «Телеграм-боты»… — под запросы «российские X»
 export function generateStaticParams() {
@@ -62,7 +63,7 @@ export default async function StartupCategoryPage({ params }: { params: Promise<
           <StartupSearch cats={cats} scope={scope}>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((it) => <StartupCard key={it.s} it={it} cats={cats} />)}</ul>
           </StartupSearch>
-          <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-muted-foreground">Хотите добавить свой проект или нашли ошибку — <a href={site.telegram} target="_blank" rel="noopener" className="text-brand hover:underline">напишите мне</a>.</p>
+          <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-muted-foreground"><a href={startupPublicationPath} className="text-brand underline underline-offset-4">Добавить свой проект</a> · <a href={site.telegram} target="_blank" rel="noopener" className="text-brand underline underline-offset-4">Сообщить об ошибке</a></p>
         </Container>
       </Section>
       <Cta offer="startup" />

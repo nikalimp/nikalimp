@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Check, Loader2, Send } from "lucide-react";
 import { site } from "@/lib/site";
 import { leadOffers, type LeadOfferId } from "@/lib/lead-offers";
+import { startupPublication } from "@/lib/startup-publication";
 
 // Форма заявки (18.11.2026): POST в /api/lead.php → Telegram и почта Ника, копия заявки на сервере вне папки сайта.
 // Без JavaScript форма уходит обычным POST, и PHP возвращает человека на ту же страницу с ?lead=sent.
@@ -14,6 +15,7 @@ const goal = (name: string, params?: Record<string, string>) => { try { (window 
 
 export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = false, dark = false, center = false, className = "", onSent }: { offer: LeadOfferId; siteUrl?: string; defaultTask?: string; compact?: boolean; dark?: boolean; center?: boolean; className?: string; onSent?: () => void }) {
   const o = leadOffers[offer];
+  const isStartupPublication = offer === "startup-publication";
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const id = `lead-${o.id}`;
@@ -29,7 +31,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
       if (!r.ok || !d.ok) throw new Error(d.error || "Не получилось отправить");
       setState("sent");
       onSent?.();
-      goal("lead", { offer: o.id, page: data.page });
+      goal("lead", { offer: data.offer, page: data.page });
     } catch (err) { setError((err as Error).message); setState("error"); }
   };
 
@@ -55,7 +57,17 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
         </div>
       )}
       <form action="/api/lead.php" method="post" onSubmit={submit} aria-labelledby={compact ? undefined : `${id}-title`} aria-label={compact ? o.title : undefined} className={`grid gap-3 sm:grid-cols-2 ${compact ? "" : "mt-6"}`}>
-        <input type="hidden" name="offer" value={o.id} />
+        {isStartupPublication ? (
+          <label className="grid gap-1.5 text-sm sm:col-span-2">
+            <span className="font-medium">Услуга</span>
+            <select name="offer" defaultValue="" required className={field}>
+              <option value="" disabled>Выберите услугу</option>
+              {Object.values(startupPublication).map(({ id, title, price }) => (
+                <option key={id} value={id}>{title} — {price}</option>
+              ))}
+            </select>
+          </label>
+        ) : <input type="hidden" name="offer" value={o.id} />}
         {/* Ловушка для ботов: поле скрыто от людей, PHP отбрасывает заявку, если оно заполнено */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Не заполняйте<input type="text" name="company" tabIndex={-1} autoComplete="off" /></label></div>
         <label className="grid gap-1.5 text-sm">
@@ -71,8 +83,8 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
           <input name="site" defaultValue={siteUrl} maxLength={200} inputMode="url" placeholder="example.ru" className={field} />
         </label>
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Задача <span className={`font-normal ${muted}`}>(коротко)</span></span>
-          <input name="task" defaultValue={defaultTask} maxLength={500} placeholder={o.task} className={field} />
+          <span className="font-medium">{isStartupPublication ? "О проекте" : "Задача"} <span className={`font-normal ${muted}`}>(коротко)</span></span>
+          <input name="task" defaultValue={defaultTask} required={isStartupPublication} maxLength={500} placeholder={o.task} className={field} />
         </label>
         <label className={`flex items-start gap-2.5 text-sm sm:col-span-2 ${muted}`}>
           <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]" />

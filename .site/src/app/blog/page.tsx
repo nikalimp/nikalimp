@@ -4,6 +4,7 @@ import { formatDate, getPosts } from "@/lib/posts";
 import { Container, Section } from "@/components/container";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, graph } from "@/lib/schema";
+import { startupPublication, startupPublicationPath } from "@/lib/startup-publication";
 
 export const metadata: Metadata = {
   title: "Блог о GEO: как попасть в ответы нейросетей",
@@ -20,6 +21,7 @@ export default function Blog() {
       <Container>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl text-center mx-auto max-w-3xl text-balance">GEO на практике</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground text-center mx-auto">Как бизнесу попасть в ответы нейросетей — и публичный журнал продвижения этого сайта.</p>
+        <p className="mt-4 text-center text-sm"><a href={startupPublicationPath} className="text-brand underline underline-offset-4">Заказать статью о проекте за {startupPublication.article.price}</a></p>
         {/* «Открытый эксперимент» — перенесено с главной 27.10.2026 */}
         <div className="mt-8 rounded-xl border border-brand/40 bg-brand-bg p-6">
           <p className="font-mono text-xs uppercase tracking-wider text-brand">Открытый эксперимент</p>

@@ -14,6 +14,7 @@ import { Cta } from "@/components/cta";
 import { JsonLd } from "@/components/json-ld";
 import { StartupCard, initial } from "@/components/startup-parts";
 import { breadcrumbs, faqSchema, graph } from "@/lib/schema";
+import { startupPublication, startupPublicationPath } from "@/lib/startup-publication";
 
 // Страница проекта базы стартапов — под запрос с его названием: что это, для кого, какую задачу решает, похожие проекты
 export function generateStaticParams() {
@@ -110,6 +111,7 @@ export default async function StartupPage({ params }: { params: Promise<{ slug: 
             className="mt-8"
           />
           <LeadMagnet kind="founder" name={it.n} url={it.w} className="mt-10" />
+          <p className="mt-4 text-sm"><a href={startupPublicationPath} className="text-brand underline underline-offset-4">Заказать статью или сравнение за {startupPublication.article.price}</a></p>
         </Container>
         {similar.length > 0 && (
           <Container className="mt-16">
