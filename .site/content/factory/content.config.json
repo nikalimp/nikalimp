@@ -16,7 +16,7 @@
       "Business/2. Content/Tone of Voice.md",
       ".site/content/factory/voice.md"
     ],
-    "facts": "Business/2. Content/Tone of Voice.md",
+    "facts": ".site/content/factory/facts.md",
     "brand": ".site/content/factory/brand.json",
     "journal": "Business/2. Content/Блог nikalimp.ru.md",
     "reports": ".site/content/factory/reports/{date}-weekly.md",
