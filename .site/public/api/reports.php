@@ -202,6 +202,30 @@ function reports_load_snapshot($userId, $project) {
   return null;
 }
 
+/**
+ * AI-выдача Google (AI Overviews и AI Mode) из снимка NikitOS: поле generativeAi у источника google.
+ * Старые снимки без поля и битые значения дают null — отчёт строится без блока.
+ */
+function reports_extract_generative_ai($s) {
+  $g = is_array(acc_v($s['generativeAi'])) ? $s['generativeAi'] : null;
+  if (!$g || !is_numeric(acc_v($g['clicks'])) || !is_numeric(acc_v($g['impressions']))) return null;
+  $prev = is_array(acc_v($g['prev'])) && is_numeric(acc_v($g['prev']['clicks'])) && is_numeric(acc_v($g['prev']['impressions']))
+    ? $g['prev'] : null;
+  $impressions = max(0, (int)$g['impressions']);
+  $clicks = max(0, (int)$g['clicks']);
+  $prevImpressions = $prev ? max(0, (int)$prev['impressions']) : null;
+  $prevClicks = $prev ? max(0, (int)$prev['clicks']) : null;
+  return array(
+    'clicks' => $clicks,
+    'impressions' => $impressions,
+    'ctr' => is_numeric(acc_v($g['ctr'])) ? round((float)$g['ctr'], 4) : ($impressions > 0 ? round($clicks / $impressions, 4) : 0),
+    'shareOfImpressions' => is_numeric(acc_v($g['shareOfImpressions'])) ? round(max(0, min(1, (float)$g['shareOfImpressions'])), 4) : null,
+    'prevClicks' => $prevClicks,
+    'prevImpressions' => $prevImpressions,
+    'prevCtr' => $prev ? (is_numeric(acc_v($prev['ctr'])) ? round((float)$prev['ctr'], 4) : ($prevImpressions > 0 ? round($prevClicks / $prevImpressions, 4) : 0)) : null,
+  );
+}
+
 function reports_extract_seo_source($snap, $sourceName) {
   $sources = is_array(acc_v($snap['analytics']['sources'])) ? $snap['analytics']['sources'] : array();
   foreach ($sources as $s) {
@@ -218,6 +242,7 @@ function reports_extract_seo_source($snap, $sourceName) {
       'position' => isset($s['position']) ? round((float)$s['position'], 1) : null,
       'prevPosition' => $prev && isset($prev['position']) ? round((float)$prev['position'], 1) : null,
       'ctr' => isset($s['ctr']) ? round((float)$s['ctr'], 4) : null,
+      'generativeAi' => $sourceName === 'google' ? reports_extract_generative_ai($s) : null,
     );
   }
   return null;
@@ -299,6 +324,15 @@ function reports_generate_project($u, $project) {
     if ($yandex) $parts[] = 'Яндекс: ' . $yandex['clicks'] . ' кликов';
     if ($bing) $parts[] = 'Bing: ' . $bing['clicks'] . ' кликов';
     $summary[] = 'Поисковый трафик по последнему снимку за 28 дней — ' . implode(', ', $parts) . '.';
+    $genAi = $google ? $google['generativeAi'] : null;
+    if ($genAi) {
+      $line = 'Выдача ИИ Google: клики — ' . $genAi['clicks'];
+      if ($genAi['shareOfImpressions'] !== null) {
+        $line .= ', доля показов — ' . str_replace('.', ',', (string)round($genAi['shareOfImpressions'] * 100, 1)) . '%';
+      }
+      if ($genAi['prevClicks'] !== null) $line .= ', прошлый период — ' . $genAi['prevClicks'];
+      $summary[] = $line . '.';
+    }
   } else {
     $summary[] = 'Снимок поисковой аналитики пока не подключён к этому проекту.';
   }
