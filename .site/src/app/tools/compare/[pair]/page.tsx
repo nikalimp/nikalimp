@@ -12,6 +12,7 @@ import { offerForCategory } from "@/lib/lead-offers";
 import { JsonLd } from "@/components/json-ld";
 import { RussiaBadge, ToolMark, shortPrice } from "@/components/tool-parts";
 import { breadcrumbs, graph } from "@/lib/schema";
+import { startupPublication, startupPublicationPath } from "@/lib/startup-publication";
 
 // «X vs Y»: собирается из двух расширенных карточек, когда один инструмент — аналог другого
 const RUSSIA_SHORT = { ok: "работает без ограничений", vpn: "открывается только через VPN", card: "работает, но оплатить можно только зарубежной картой", "vpn-card": "доступен только с VPN и зарубежной картой", blocked: "не работает" } as const;
@@ -84,6 +85,7 @@ export default async function ComparePage({ params }: { params: Promise<{ pair: 
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2"><Col t={a} /><Col t={b} /></div>
           <p className="mt-8 text-center text-sm text-muted-foreground">Подробно — на страницах <Link href={`/tools/${a.slug}/`} className="text-brand hover:underline">{a.name}</Link> и <Link href={`/tools/${b.slug}/`} className="text-brand hover:underline">{b.name}</Link>.</p>
+          <p className="mt-4 text-center text-sm"><a href={startupPublicationPath} className="text-brand underline underline-offset-4">Заказать сравнение своего продукта за {startupPublication.article.price}</a></p>
         </Container>
       </Section>
       <Cta offer={offerForCategory(a.category)} />
