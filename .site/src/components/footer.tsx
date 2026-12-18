@@ -1,4 +1,3 @@
-import { Star } from "lucide-react";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 import { Container } from "./container";
@@ -6,7 +5,6 @@ import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
 import { SocialGlyph, type SocialIcon } from "./social-icons";
 import { libraries, products } from "@/lib/products";
-import { Button } from "./ui/button";
 
 // Дата сборки: сайт пересобирается только при изменениях, поэтому это дата последнего обновления
 const updated = new Date().toISOString().slice(0, 10);
@@ -50,12 +48,14 @@ export function Footer() {
           </ul>
           </div>
           <div className="flex flex-col items-start gap-2 md:items-end">
-            <Button asChild variant="outline" size="lg">
-              <a href={`https://www.google.com/preferences/favorites?q=${new URL(site.url).hostname}`}>
-                <Star aria-hidden="true" />
-                Добавить в избранное Google
-              </a>
-            </Button>
+            <a
+              href={`https://www.google.com/preferences/favorites?q=${new URL(site.url).hostname}`}
+              aria-label="Добавить в избранное Google"
+              className="block w-[226.5px] max-w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <img src="/badges/google-favorites-light.png" alt="" width={453} height={110} loading="lazy" className="h-auto w-full dark:hidden" />
+              <img src="/badges/google-favorites-dark.png" alt="" width={453} height={110} loading="lazy" className="hidden h-auto w-full dark:block" />
+            </a>
             <ul className="-ml-2 flex flex-wrap gap-1 md:ml-0" aria-label="Соцсети">
               {site.socials.map((s) => {
                 const g = glyph[s.label];
