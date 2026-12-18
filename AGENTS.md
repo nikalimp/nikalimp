@@ -7,7 +7,7 @@
 2. Стандарты — в vault NikitOS (`Resources/Frameworks/`): «AI-Ready сайт — стандарт», «Публикация — стандарт». Вёрстка и тексты — скилл `web-dev`: shadcn/ui, Главред, Типограф.
 
 ## Git
-- Код — ветка `claude/<задача>` и PR: `pr.yml` проверяет `npm run check`, сливает и выкладывает. Контент (`.site/content/`, `Library/`) задачи по расписанию коммитят прямо в `main` — push в `main` запускает `deploy.yml`.
+- Код и контент (`.site/content/`, `Library/`) — ветка `claude/<задача>` и PR: `pr.yml` проверяет `npm run check`, сливает и выкладывает. Прямой push в `main` не делаем. `deploy.yml` запускается только при push в `main`.
 - Справочники `Library/*` правятся здесь, в репозитории сайта. В vault NikitOS их больше нет.
 
 ## Команды
