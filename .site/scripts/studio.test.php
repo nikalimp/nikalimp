@@ -463,6 +463,117 @@ $tests['мастер-доступ к отчётам: по роли admin и tg_i
   eq(reports_is_master_admin(null, array()), false, 'гость');
 };
 
+// --- Знания из NikitOS (§10.3) ---------------------------------------------------------------------------
+function ext_item($over = array()) {
+  return array_replace_recursive(array(
+    'key' => 'p-ural', 'name' => 'URALDOMA', 'site' => 'https://uraldoma.ru/', 'kind' => 'site', 'summary' => 'Ремонт квартир',
+    'stage' => array('n' => 6, 'title' => 'Сборка', 'since' => '2026-11-16', 'note' => ''),
+    'people' => array(array('name' => 'Николай', 'telegram' => '@nikolay_ur')),
+    'money' => array('received' => 40000, 'waiting' => 10000), 'tasks' => array('open' => 2, 'overdue' => 0),
+    'seo' => array('google' => array('clicks' => 158, 'impressions' => 15435, 'position' => 12.9, 'prevClicks' => 180), 'yandex' => null, 'aiClicks' => 25),
+    'geo' => array('date' => '2026-11-28', 'share' => 0), 'factory' => array('published7' => 4, 'ready' => 1, 'failed' => 0, 'next' => null),
+    'deal' => array('title' => 'URALDOMA — сайт', 'amount' => 50000),
+    'evil' => '<script>',
+  ), $over);
+}
+function ext_sync($db, $items) { return studio_sync_import($db, array('v' => 1, 'clients' => $items)); }
+function ext_deal($db) { return $db->query("SELECT * FROM studio_deals WHERE ext_key = 'nikitos:p-ural'")->fetch(); }
+
+$tests['NikitOS: импорт создаёт клиента и сделку на нужном этапе'] = function () {
+  $db = fresh();
+  $n = ext_sync($db, array(ext_item()));
+  eq($n['clients_created'], 1, 'клиент создан');
+  eq($n['deals_created'], 1, 'сделка создана');
+  $c = $db->query("SELECT * FROM studio_clients WHERE ext_key = 'nikitos:p-ural'")->fetch();
+  eq($c['site'], 'uraldoma.ru', 'сайт без схемы');
+  eq($c['telegram'], 'nikolay_ur', 'Telegram из людей проекта');
+  eq($c['source'], 'NikitOS', 'источник');
+  $ext = json_decode($c['ext_json'], true);
+  eq($ext['money']['received'], 40000, 'деньги в снимке');
+  ok(!isset($ext['evil']), 'лишние поля отброшены');
+  $d = ext_deal($db);
+  eq((int)$d['stage_id'], stage_id($db, 'Производство'), 'этап 6 → «Производство»');
+  eq((int)$d['amount'], 50000, 'сумма');
+  $a = audit_rows($db, "actor_role = 'nikitos'");
+  eq(count($a), 2, 'журнал: клиент и сделка');
+  list($code, $r) = call($db, 2, 'client', array('id' => (int)$c['id']));
+  eq($code, 200, 'менеджер видит карточку');
+  eq($r['client']['ext']['stage']['n'], 6, 'карточка отдаёт снимок');
+  eq($r['client']['synced'], true, 'метка NikitOS');
+  eq($r['history'][0]['actor'], 'NikitOS', 'автор в истории — NikitOS');
+};
+$tests['NikitOS: повтор без изменений не пишет журнал'] = function () {
+  $db = fresh();
+  ext_sync($db, array(ext_item()));
+  $before = count(audit_rows($db));
+  $n = ext_sync($db, array(ext_item(array('seo' => array('aiClicks' => 30)))));
+  eq(count(audit_rows($db)), $before, 'журнал не вырос');
+  eq($n['clients_created'] + $n['clients_updated'] + $n['deals_created'] + $n['deals_moved'] + $n['deals_updated'], 0, 'изменений нет');
+  $c = $db->query("SELECT ext_json FROM studio_clients WHERE ext_key = 'nikitos:p-ural'")->fetchColumn();
+  eq(json_decode($c, true)['seo']['aiClicks'], 30, 'снимок обновлён');
+};
+$tests['NikitOS: смена этапа в vault переносит сделку, ручной перенос не затирается'] = function () {
+  $db = fresh();
+  ext_sync($db, array(ext_item()));
+  $d = ext_deal($db);
+  list($code) = call($db, 2, 'deal_move', array('id' => (int)$d['id'], 'stage_id' => stage_id($db, 'Оплата'), 'position' => 0, 'updated_at' => $d['updated_at']));
+  eq($code, 200, 'Алёна перенесла вручную');
+  ext_sync($db, array(ext_item()));
+  eq((int)ext_deal($db)['stage_id'], stage_id($db, 'Оплата'), 'тот же этап в vault — ручной перенос остался');
+  $n = ext_sync($db, array(ext_item(array('stage' => array('n' => 8)))));
+  eq($n['deals_moved'], 1, 'перенос посчитан');
+  eq((int)ext_deal($db)['stage_id'], stage_id($db, 'Сдача'), 'этап 8 → «Сдача»');
+  $n = ext_sync($db, array(ext_item(array('stage' => array('n' => 11)))));
+  $d = ext_deal($db);
+  eq((int)$d['stage_id'], stage_id($db, 'Закрыта'), 'архив → «Закрыта»');
+  eq($d['outcome'], 'won', 'итог — выиграна');
+  ok($d['closed_at'] !== null, 'дата закрытия');
+};
+$tests['NikitOS: правки Алёны живут, пока vault не изменит поле'] = function () {
+  $db = fresh();
+  ext_sync($db, array(ext_item()));
+  $c = $db->query("SELECT * FROM studio_clients WHERE ext_key = 'nikitos:p-ural'")->fetch();
+  call($db, 2, 'client_save', array('id' => (int)$c['id'], 'name' => 'УралДома', 'site' => 'uraldoma.ru', 'updated_at' => $c['updated_at']));
+  ext_sync($db, array(ext_item()));
+  eq($db->query("SELECT name FROM studio_clients WHERE id = " . (int)$c['id'])->fetchColumn(), 'УралДома', 'имя Алёны осталось');
+  ext_sync($db, array(ext_item(array('name' => 'URALDOMA Group'))));
+  eq($db->query("SELECT name FROM studio_clients WHERE id = " . (int)$c['id'])->fetchColumn(), 'URALDOMA Group', 'новое имя из vault');
+  ext_sync($db, array(ext_item(array('name' => 'URALDOMA Group', 'deal' => array('amount' => 90000)))));
+  eq((int)ext_deal($db)['amount'], 90000, 'новая сумма из vault');
+};
+$tests['NikitOS: корзина и ручной клиент'] = function () {
+  $db = fresh();
+  $manual = mk_client($db, 'УралДома');
+  $db->prepare('UPDATE studio_clients SET site = ? WHERE id = ?')->execute(array('uraldoma.ru', $manual['id']));
+  $n = ext_sync($db, array(ext_item()));
+  eq($n['clients_linked'], 1, 'ручной клиент с тем же сайтом привязан');
+  eq((int)$db->query('SELECT COUNT(*) FROM studio_clients')->fetchColumn(), 1, 'дубля нет');
+  list($code) = call($db, 1, 'client_delete', array('id' => $manual['id']));
+  eq($code, 200, 'админ удалил');
+  $n = ext_sync($db, array(ext_item(array('stage' => array('n' => 8)))));
+  eq($n['skipped'], 1, 'клиент в корзине пропущен');
+  ok(ext_deal($db)['deleted_at'] !== null, 'сделка осталась в корзине');
+};
+$tests['NikitOS: плохая выгрузка отклонена'] = function () {
+  $db = fresh();
+  $bad = 0;
+  foreach (array(null, array('v' => 2, 'clients' => array()), array('v' => 1)) as $p) {
+    try { studio_sync_import($db, $p); } catch (StudioError $e) { $bad++; }
+  }
+  eq($bad, 3, 'три отказа');
+  $n = ext_sync($db, array(array('key' => "x'; DROP", 'name' => 'Y'), array('key' => 'ok', 'name' => '')));
+  eq($n['skipped'], 2, 'плохой ключ и пустое имя пропущены');
+};
+$tests['схема: база версии 1 получает столбцы ext_*'] = function () {
+  $db = fresh();
+  $db->exec("UPDATE studio_meta SET v = '1' WHERE k = 'schema'");
+  studio_reset_cache();
+  studio_db($db);
+  $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
+  ok(in_array('ext_json', $cols, true), 'ext_json есть');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '2', 'схема 2');
+};
+
 // --- Статические проверки --------------------------------------------------------------------------------
 $tests['код: никто не пишет roles.json и не правит журнал'] = function () {
   foreach (glob(__DIR__ . '/../public/api/*.php') as $f) {

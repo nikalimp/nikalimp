@@ -15,6 +15,7 @@ import {
   studioPost,
   type AuditRow,
   type Client,
+  type ClientExt,
   type Deal,
   type HistoryEntry,
   type StaffMember,
@@ -161,6 +162,11 @@ export function StudioDeal({ id, role, staff, onOpenClient, onBack }: { id: numb
             <dd>{formatDateTime(deal.stage_at)}</dd>
           </div>
         </dl>
+        {deal.synced && (
+          <p className="mt-4 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
+            Сделка проекта из NikitOS. Этап, название и сумма меняются, когда Ник меняет их в NikitOS. Ручной перенос сохраняется до следующей смены этапа проекта.
+          </p>
+        )}
       </Section>
       <Section title="История изменений">
         <HistoryList items={history} names={{ ...names, ...ownerNames }} />
@@ -190,6 +196,106 @@ export function StudioDeal({ id, role, staff, onOpenClient, onBack }: { id: numb
         onConfirm={remove}
       />
     </div>
+  );
+}
+
+// --- Знания из NikitOS ------------------------------------------------------------------------------------
+
+const NUM = new Intl.NumberFormat("ru-RU");
+function num(n: number | null | undefined) {
+  return n === null || n === undefined ? "—" : NUM.format(Math.round(n));
+}
+function ymdRu(s: string | null | undefined) {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const [y, m, d] = s.split("-");
+  return `${d}.${m}.${y}`;
+}
+function seoLine(src: ClientExt["seo"]["google"]) {
+  if (!src) return "не подключён";
+  const prev = src.prevClicks !== null && src.prevClicks !== undefined ? ` (было ${num(src.prevClicks)})` : "";
+  const pos = src.position ? ` · позиция ${src.position.toFixed(1).replace(".", ",")}` : "";
+  return `${num(src.clicks)} кликов${prev}${pos}`;
+}
+
+/** Блок «Из NikitOS»: снимок знаний о проекте. Только чтение, обновляется раз в час. */
+function NikitosPanel({ ext, at }: { ext: ClientExt; at: string | null | undefined }) {
+  const since = ymdRu(ext.stage.since);
+  const nextDate = ymdRu(ext.factory?.next?.date);
+  const geoDate = ymdRu(ext.geo?.date);
+  const rows: [string, React.ReactNode][] = [
+    ["Этап проекта", ext.stage.n === null ? "—" : `${ext.stage.n}. ${ext.stage.title ?? ""}${since ? ` · с ${since}` : ""}`],
+    [
+      "Люди",
+      ext.people.length === 0
+        ? "—"
+        : ext.people.map((p, i) => (
+            <span key={p.name}>
+              {i > 0 && ", "}
+              {p.name}
+              {p.telegram && (
+                <>
+                  {" "}
+                  <a className="text-brand hover:underline" href={`https://t.me/${p.telegram}`} target="_blank" rel="noreferrer">
+                    @{p.telegram}
+                  </a>
+                </>
+              )}
+            </span>
+          )),
+    ],
+    ["Деньги", ext.money ? <span className="tabular-nums">получено {formatRub(ext.money.received ?? 0)} · ждём {formatRub(ext.money.waiting ?? 0)}</span> : "—"],
+    ["Задачи", ext.tasks ? <span className="tabular-nums">открыто {num(ext.tasks.open)} · просрочено {num(ext.tasks.overdue)}</span> : "—"],
+    ["Google, 28 дней", <span className="tabular-nums">{seoLine(ext.seo.google)}</span>],
+    [
+      "Яндекс, 28 дней",
+      <span className="tabular-nums">
+        {seoLine(ext.seo.yandex)}
+        {ext.seo.yandex?.sqi ? ` · ИКС ${num(ext.seo.yandex.sqi)}` : ""}
+      </span>,
+    ],
+    ["Выдача ИИ Google", ext.seo.aiClicks === null ? "—" : <span className="tabular-nums">{num(ext.seo.aiClicks)} кликов за 28 дней</span>],
+    [
+      "GEO",
+      ext.geo && ext.geo.share !== null ? (
+        <span className="tabular-nums">
+          {String(ext.geo.share).replace(".", ",")}% ответов{geoDate ? ` · замер ${geoDate}` : ""}
+        </span>
+      ) : (
+        "замеров нет"
+      ),
+    ],
+    [
+      "Контент-завод",
+      ext.factory ? (
+        <span>
+          <span className="tabular-nums">
+            вышло за неделю {num(ext.factory.published7)} · готово {num(ext.factory.ready)}
+            {ext.factory.failed ? ` · ошибок ${num(ext.factory.failed)}` : ""}
+          </span>
+          {ext.factory.next?.title && (
+            <span className="block text-muted-foreground">
+              Следующая{nextDate ? ` ${nextDate}` : ""}: {ext.factory.next.title}
+            </span>
+          )}
+        </span>
+      ) : (
+        "не подключён"
+      ),
+    ],
+  ];
+  return (
+    <Section title="Из NikitOS" action={<span className="text-xs text-muted-foreground">обновлено {formatDateTime(at ?? null)}</span>}>
+      {ext.summary && <p className="mb-4 text-sm text-muted-foreground">{ext.summary}</p>}
+      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-muted-foreground">{k}</dt>
+            <dd className="break-words">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xs text-muted-foreground">Ник ведёт эти данные в NikitOS. Здесь они только для чтения и обновляются раз в час.</p>
+    </Section>
   );
 }
 
@@ -369,6 +475,7 @@ export function StudioClient({ id, role, staff, onOpenDeal, onBack }: { id: numb
         </dl>
         {client.notes && <p className="mt-4 whitespace-pre-wrap rounded-md bg-muted/50 p-3 text-sm">{client.notes}</p>}
       </Section>
+      {client.ext && <NikitosPanel ext={client.ext} at={client.ext_at} />}
       <Section
         title="Сделки"
         action={
