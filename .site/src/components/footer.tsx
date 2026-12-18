@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 import { Container } from "./container";
@@ -5,6 +6,7 @@ import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
 import { SocialGlyph, type SocialIcon } from "./social-icons";
 import { libraries, products } from "@/lib/products";
+import { Button } from "./ui/button";
 
 // Дата сборки: сайт пересобирается только при изменениях, поэтому это дата последнего обновления
 const updated = new Date().toISOString().slice(0, 10);
@@ -47,18 +49,26 @@ export function Footer() {
             <li><a href={`tel:${site.phoneHref}`} className="hover:text-foreground">{site.phone}</a></li>
           </ul>
           </div>
-          <ul className="-ml-2 flex flex-wrap gap-1 md:ml-0" aria-label="Соцсети">
-            {site.socials.map((s) => {
-              const g = glyph[s.label];
-              return (
-                <li key={s.href}>
-                  <a href={s.href} target="_blank" rel="noopener me" aria-label={s.label} title={s.label} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
-                    {g ? <SocialGlyph name={g} /> : <span className="text-xs font-bold leading-none">Bē</span>}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            <Button asChild variant="outline" size="lg">
+              <a href={`https://www.google.com/preferences/favorites?q=${new URL(site.url).hostname}`}>
+                <Star aria-hidden="true" />
+                Добавить в избранное Google
+              </a>
+            </Button>
+            <ul className="-ml-2 flex flex-wrap gap-1 md:ml-0" aria-label="Соцсети">
+              {site.socials.map((s) => {
+                const g = glyph[s.label];
+                return (
+                  <li key={s.href}>
+                    <a href={s.href} target="_blank" rel="noopener me" aria-label={s.label} title={s.label} className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground">
+                      {g ? <SocialGlyph name={g} /> : <span className="text-xs font-bold leading-none">Bē</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
         <nav aria-label="Карта сайта" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1.8fr_1fr]">
           <div>
