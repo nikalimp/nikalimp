@@ -80,7 +80,7 @@
     "first_person": true
   },
   "publish": {
-    "how": "Push из облака (stacks/nextjs-github.md, «Публикация — стандарт» §6): add_repo nikalimp/NikitOS (push) → git clone --depth 1 --filter=blob:none --sparse, git sparse-checkout set .site/content → статья в .site/content/blog/<slug>.md и спецификация → коммит «статья: <заголовок>» в main → deploy-kit (.github/workflows/deploy.yml): media.mjs → npm run check → rsync по SSH на REG.RU (FTP — запасной) → channels.mjs → IndexNow. Mac и .sync для статей не нужны (с 30.10.2026).",
+    "how": "Push из облака (stacks/nextjs-github.md, «Публикация — стандарт» §6): add_repo nikalimp/NikitOS (push) → git clone --depth 1 --filter=blob:none --sparse, git sparse-checkout set .site/content → статья в .site/content/blog/<slug>.md и спецификация → ветка claude/статья-<slug> с коммитом «статья: <заголовок>» → PR в main (gh pr create) → pr.yml: npm run check, слияние → push в main → deploy-kit (.github/workflows/deploy.yml): media.mjs → npm run check → rsync по SSH на REG.RU (FTP — запасной) → channels.mjs → IndexNow. Прямой коммит в main не делаем. Mac и .sync для статей не нужны (с 30.10.2026).",
     "verify": "https://nikalimp.ru/blog/{slug}/",
     "wait_minutes": 30
   },
