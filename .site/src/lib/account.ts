@@ -56,9 +56,21 @@ export type SeoTotals = {
   position: number;
 };
 
+/** AI-выдача Google (AI Overviews и AI Mode) из Search Console. Позиций нет: API их не отдаёт. */
+export type SeoGenerativeAi = {
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  /** Показы в AI-выдаче / все показы Google за период, 0…1. */
+  shareOfImpressions: number;
+  prev: { clicks: number; impressions: number; ctr: number } | null;
+};
+
 export type SeoSource = SeoTotals & {
   source: "all" | "yandex" | "google" | "bing" | string;
   prev?: SeoTotals | null;
+  /** Только у google. Нет в старых снимках. */
+  generativeAi?: SeoGenerativeAi | null;
   daily?: { date: string; clicks: number; impressions: number }[];
   queries?: { query: string; clicks: number; impressions: number; position: number }[];
 };
@@ -222,21 +234,44 @@ type SnapshotQuery = Omit<NonNullable<SeoSource["queries"]>[number], "query"> & 
   text?: string;
 };
 
-type SnapshotSource = Omit<SeoSource, "queries"> & {
+type SnapshotSource = Omit<SeoSource, "queries" | "generativeAi"> & {
   series?: SeoSource["daily"];
   queries?: SnapshotQuery[];
+  generativeAi?: unknown;
 };
 
 export type AccountSnapshotResponse = Omit<AccountSnapshot, "analytics"> & {
   analytics?: (Omit<SeoReport, "sources"> & { sources: SnapshotSource[] }) | null;
 };
 
+const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+function genAiTotals(raw: unknown): SeoGenerativeAi["prev"] {
+  if (!raw || typeof raw !== "object") return null;
+  const { clicks, impressions, ctr } = raw as Record<string, unknown>;
+  if (!finite(clicks) || !finite(impressions)) return null;
+  return { clicks, impressions, ctr: finite(ctr) ? ctr : impressions > 0 ? clicks / impressions : 0 };
+}
+
+/** Проверяет generativeAi из снимка. Старые снимки без поля и битые значения дают null. */
+export function normalizeGenerativeAi(raw: unknown): SeoGenerativeAi | null {
+  const cur = genAiTotals(raw);
+  if (!cur) return null;
+  const share = (raw as Record<string, unknown>).shareOfImpressions;
+  return {
+    ...cur,
+    shareOfImpressions: finite(share) ? Math.min(1, Math.max(0, share)) : 0,
+    prev: genAiTotals((raw as Record<string, unknown>).prev),
+  };
+}
+
 export function normalizeAccountSnapshot(snapshot: AccountSnapshotResponse | null): AccountSnapshot | null {
   if (!snapshot) return null;
   const { analytics, ...content } = snapshot;
   if (!analytics || !Array.isArray(analytics.sources)) return { ...content, analytics: null };
-  const sources = analytics.sources.map(({ series, queries, ...source }) => ({
+  const sources = analytics.sources.map(({ series, queries, generativeAi, ...source }) => ({
     ...source,
+    ...(source.source === "google" ? { generativeAi: normalizeGenerativeAi(generativeAi) } : {}),
     daily: source.daily ?? series,
     queries: queries?.flatMap(({ query, text, ...metrics }) => {
       const label = query?.trim() || text?.trim();
@@ -294,6 +329,16 @@ export type ReportSeoPeriod = {
   position?: number | null;
   prevPosition?: number | null;
   ctr?: number | null;
+  /** AI-выдача Google; только у google, в старых отчётах нет. */
+  generativeAi?: {
+    clicks: number;
+    impressions: number;
+    ctr: number;
+    shareOfImpressions: number | null;
+    prevClicks: number | null;
+    prevImpressions: number | null;
+    prevCtr: number | null;
+  } | null;
 };
 
 export type ReportPublication = {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, ExternalLink, Loader2, TrendingDown, TrendingUp } from "lucide-react";
-import { numFmt, type AccessInfo, type SeoReport, type SeoSource } from "@/lib/account";
+import { numFmt, type AccessInfo, type SeoGenerativeAi, type SeoReport, type SeoSource } from "@/lib/account";
 import { cn } from "@/lib/utils";
 
 function pct(v: number): string {
@@ -290,6 +290,43 @@ function BingGuideCard({ access }: { access: AccessInfo }) {
   );
 }
 
+function GenerativeAiCard({ data }: { data: SeoGenerativeAi }) {
+  const prev = data.prev;
+  const metrics = [
+    { label: "Клики", value: numFmt.format(data.clicks), delta: <Delta cur={data.clicks} prev={prev?.clicks} /> },
+    { label: "Показы", value: numFmt.format(data.impressions), delta: <Delta cur={data.impressions} prev={prev?.impressions} /> },
+    { label: "CTR", value: pct(data.ctr), delta: <Delta cur={data.ctr} prev={prev?.ctr} ratio /> },
+    { label: "Доля показов", value: pct(data.shareOfImpressions), delta: null },
+  ];
+  return (
+    <section className="rounded-xl border bg-card p-4" aria-labelledby="generative-ai-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="generative-ai-title" className="text-sm font-semibold text-foreground">
+          Выдача ИИ Google
+        </h3>
+        <span className="text-xs text-muted-foreground">AI Overviews и AI Mode · за 28 дней</span>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {metrics.map((m) => (
+          <div key={m.label}>
+            <p className="text-xs text-muted-foreground">{m.label}</p>
+            <div className="mt-1 flex items-baseline justify-between gap-2">
+              <p className="text-xl font-semibold tabular-nums">{m.value}</p>
+              {m.delta}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        Доля показов — часть всех показов сайта в Google, которая пришлась на ответы ИИ.
+        {prev
+          ? ` Прошлые 28 дней: клики — ${numFmt.format(prev.clicks)}, показы — ${numFmt.format(prev.impressions)}.`
+          : " Сравнение с прошлым периодом появится, когда накопятся данные."}
+      </p>
+    </section>
+  );
+}
+
 type SourceKey = "all" | "yandex" | "google" | "bing";
 
 const EMPTY_SOURCE = (source: SourceKey): SeoSource => ({ source, clicks: 0, impressions: 0, ctr: 0, position: 0 });
@@ -418,6 +455,10 @@ export function AnalyticsTab({
               </div>
             </div>
           </div>
+
+          {(srcKey === "all" || srcKey === "google") && googleSource?.generativeAi && (
+            <GenerativeAiCard data={googleSource.generativeAi} />
+          )}
 
           {src.daily && src.daily.length > 1 ? (
             <Sparkline daily={src.daily} />
