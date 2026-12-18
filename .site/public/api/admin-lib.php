@@ -6,7 +6,7 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 1);
+define('STUDIO_SCHEMA', 2);       // 2 — знания из NikitOS: столбцы ext_* (§10.3)
 define('STUDIO_IDLE', 12 * 3600);       // простой сессии сотрудника
 define('STUDIO_MAX_SESSION', 7 * 86400); // предел сессии в Студии с момента входа
 define('STUDIO_RATE', 120);              // запросов в минуту на пользователя
@@ -157,6 +157,14 @@ function studio_db($db) {
       foreach ($titles as $i => $t) $ins->execute(array($t, 'open', $i, $now, $now));
       $ins->execute(array('Закрыта', 'closed', count($titles), $now, $now));
     }
+    // Схема 2: знания из NikitOS (specs/studio.md §10.3). Только ADD COLUMN — старый код эти столбцы не читает.
+    studio_add_column($db, 'studio_clients', 'ext_key', 'TEXT');   // ключ проекта NikitOS
+    studio_add_column($db, 'studio_clients', 'ext_json', 'TEXT');  // снимок знаний: этап, деньги, SEO, GEO, завод
+    studio_add_column($db, 'studio_clients', 'ext_at', 'TEXT');    // когда пришёл снимок
+    studio_add_column($db, 'studio_deals', 'ext_key', 'TEXT');
+    studio_add_column($db, 'studio_deals', 'ext_json', 'TEXT');    // последние выгруженные этап, сумма, название
+    $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS studio_clients_ext ON studio_clients (ext_key) WHERE ext_key IS NOT NULL');
+    $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS studio_deals_ext ON studio_deals (ext_key) WHERE ext_key IS NOT NULL');
     $db->prepare("INSERT OR REPLACE INTO studio_meta (k, v) VALUES ('schema', ?)")->execute(array((string)STUDIO_SCHEMA));
     $db->exec('COMMIT');
   } catch (Throwable $e) {
@@ -164,6 +172,11 @@ function studio_db($db) {
     throw $e;
   }
   $GLOBALS['STUDIO_READY'] = true;
+}
+
+function studio_add_column($db, $table, $col, $type) {
+  foreach ($db->query('PRAGMA table_info(' . $table . ')')->fetchAll() as $c) if ($c['name'] === $col) return;
+  $db->exec('ALTER TABLE ' . $table . ' ADD COLUMN ' . $col . ' ' . $type);
 }
 
 // --- Журнал ------------------------------------------------------------------------------------------------
@@ -340,6 +353,9 @@ function studio_client_out($r) {
   foreach (array('name', 'contact', 'telegram', 'site', 'source', 'notes', 'created_at', 'updated_at', 'deleted_at') as $k) $out[$k] = $r[$k];
   $out['id'] = (int)$r['id'];
   if (isset($r['open_deals'])) $out['open_deals'] = (int)$r['open_deals'];
+  $out['synced'] = !empty($r['ext_key']);
+  $out['ext'] = empty($r['ext_json']) ? null : json_decode($r['ext_json'], true);
+  $out['ext_at'] = isset($r['ext_at']) ? $r['ext_at'] : null;
   return $out;
 }
 
@@ -350,6 +366,7 @@ function studio_deal_out($r) {
     'outcome' => $r['outcome'], 'owner_id' => $r['owner_id'] === null ? null : (int)$r['owner_id'],
     'created_at' => $r['created_at'], 'updated_at' => $r['updated_at'], 'closed_at' => $r['closed_at'], 'deleted_at' => $r['deleted_at'],
     'client_name' => isset($r['client_name']) ? $r['client_name'] : null,
+    'synced' => !empty($r['ext_key']),
   );
 }
 
@@ -850,4 +867,246 @@ function studio_do_audit($ctx) {
     );
   }, $st->fetchAll());
   return array('total' => $total, 'page' => $page, 'pageSize' => STUDIO_AUDIT_PAGE, 'rows' => $rows);
+}
+
+// --- Знания из NikitOS (§10.3) -----------------------------------------------------------------------------
+// Плагин NikitOS по SSH вызывает studio_sync_import() из PHP CLI. HTTP-действия для импорта нет.
+// Данные идут в одну сторону: vault → Студия. Поле меняется, только если оно изменилось в vault
+// с прошлой выгрузки. Поэтому правки Алёны живут, пока Ник не изменит то же поле в NikitOS.
+
+/** Этап NikitOS (0–11) → название этапа доски. */
+function studio_ext_stage_title($n) {
+  $map = array(0 => 'Лид', 1 => 'Квалификация', 2 => 'КП', 3 => 'КП', 4 => 'Производство', 5 => 'Производство', 6 => 'Производство',
+    7 => 'Производство', 8 => 'Сдача', 9 => 'Сдача', 10 => 'Допродажа');
+  return isset($map[$n]) ? $map[$n] : null; // 11 (архив) — этап closed
+}
+
+/** Этап доски для этапа NikitOS: по названию, иначе первый открытый. Архив — этап closed. */
+function studio_ext_stage($db, $n) {
+  if ($n === 11) return $db->query("SELECT * FROM studio_stages WHERE kind = 'closed' AND archived_at IS NULL LIMIT 1")->fetch() ?: null;
+  $title = studio_ext_stage_title($n);
+  if ($title !== null) {
+    $st = $db->prepare("SELECT * FROM studio_stages WHERE kind = 'open' AND archived_at IS NULL AND title = ? ORDER BY position LIMIT 1");
+    $st->execute(array($title));
+    $r = $st->fetch();
+    if ($r) return $r;
+  }
+  return studio_first_open($db) ?: null;
+}
+
+function studio_ext_str($v, $max) {
+  if (!is_string($v) && !is_int($v) && !is_float($v)) return null;
+  $v = trim(preg_replace('/\s+/u', ' ', preg_replace('/\p{C}/u', ' ', (string)$v)));
+  return $v === '' ? null : mb_substr($v, 0, $max, 'UTF-8');
+}
+function studio_ext_num($v) { return is_int($v) || is_float($v) ? $v + 0 : null; }
+
+/** Снимок знаний только из известных полей: лишнее отбрасывается, длина ограничена. */
+function studio_ext_clean($c) {
+  $num = function ($a, $keys) {
+    if (!is_array($a)) return null;
+    $o = array();
+    foreach ($keys as $k) $o[$k] = isset($a[$k]) ? studio_ext_num($a[$k]) : null;
+    return $o;
+  };
+  $people = array();
+  if (isset($c['people']) && is_array($c['people'])) {
+    foreach (array_slice($c['people'], 0, 10) as $p) {
+      $name = is_array($p) ? studio_ext_str(isset($p['name']) ? $p['name'] : null, 120) : null;
+      if ($name === null) continue;
+      $tg = studio_ext_str(isset($p['telegram']) ? $p['telegram'] : null, 33);
+      $tg = $tg !== null && preg_match('/^@?([A-Za-z0-9_]{3,32})$/', $tg, $m) ? $m[1] : null;
+      $people[] = array('name' => $name, 'telegram' => $tg);
+    }
+  }
+  $seo = array();
+  foreach (array('google', 'yandex') as $k) {
+    $s = isset($c['seo'][$k]) && is_array($c['seo'][$k]) ? $c['seo'][$k] : null;
+    $seo[$k] = $s ? array(
+      'clicks' => studio_ext_num(isset($s['clicks']) ? $s['clicks'] : null),
+      'impressions' => studio_ext_num(isset($s['impressions']) ? $s['impressions'] : null),
+      'position' => studio_ext_num(isset($s['position']) ? $s['position'] : null),
+      'prevClicks' => studio_ext_num(isset($s['prevClicks']) ? $s['prevClicks'] : null),
+      'sqi' => studio_ext_num(isset($s['sqi']) ? $s['sqi'] : null),
+    ) : null;
+  }
+  $seo['aiClicks'] = studio_ext_num(isset($c['seo']['aiClicks']) ? $c['seo']['aiClicks'] : null);
+  $geo = isset($c['geo']) && is_array($c['geo']) ? array(
+    'date' => studio_ext_str(isset($c['geo']['date']) ? $c['geo']['date'] : null, 10),
+    'share' => studio_ext_num(isset($c['geo']['share']) ? $c['geo']['share'] : null),
+  ) : null;
+  $factory = null;
+  if (isset($c['factory']) && is_array($c['factory'])) {
+    $f = $c['factory'];
+    $factory = $num($f, array('published7', 'ready', 'failed'));
+    $factory['next'] = isset($f['next']) && is_array($f['next']) ? array(
+      'date' => studio_ext_str(isset($f['next']['date']) ? $f['next']['date'] : null, 10),
+      'title' => studio_ext_str(isset($f['next']['title']) ? $f['next']['title'] : null, 200),
+    ) : null;
+  }
+  $stageN = isset($c['stage']['n']) && is_int($c['stage']['n']) && $c['stage']['n'] >= 0 && $c['stage']['n'] <= 11 ? $c['stage']['n'] : null;
+  return array(
+    'name' => studio_ext_str(isset($c['name']) ? $c['name'] : null, 120),
+    'site' => studio_ext_str(isset($c['site']) ? $c['site'] : null, 200),
+    'kind' => studio_ext_str(isset($c['kind']) ? $c['kind'] : null, 20),
+    'summary' => studio_ext_str(isset($c['summary']) ? $c['summary'] : null, 800),
+    'stage' => array('n' => $stageN, 'title' => studio_ext_str(isset($c['stage']['title']) ? $c['stage']['title'] : null, 80),
+      'since' => studio_ext_str(isset($c['stage']['since']) ? $c['stage']['since'] : null, 10),
+      'note' => studio_ext_str(isset($c['stage']['note']) ? $c['stage']['note'] : null, 300)),
+    'people' => $people,
+    'money' => $num(isset($c['money']) ? $c['money'] : null, array('received', 'waiting')),
+    'tasks' => $num(isset($c['tasks']) ? $c['tasks'] : null, array('open', 'overdue')),
+    'seo' => $seo,
+    'geo' => $geo,
+    'factory' => $factory,
+    'deal' => array(
+      'title' => studio_ext_str(isset($c['deal']['title']) ? $c['deal']['title'] : null, 160),
+      'amount' => isset($c['deal']['amount']) && is_int($c['deal']['amount']) && $c['deal']['amount'] > 0 ? $c['deal']['amount'] : null,
+    ),
+  );
+}
+
+/** Сайт в виде, как в форме клиента: без схемы, www и косой черты. */
+function studio_ext_site($s) {
+  if ($s === null) return null;
+  $s = strtolower(preg_replace('~^https?://~i', '', $s));
+  $s = rtrim(preg_replace('~^www\.~', '', $s), '/');
+  return $s === '' ? null : $s;
+}
+
+/**
+ * Импорт клиентов из NikitOS: [{key, name, site, kind, summary, stage{n,title,since,note}, people, money, tasks, seo, geo, factory, deal{title,amount}}].
+ * Одна транзакция. Возвращает счётчики. Клиента или сделку в корзине импорт не трогает.
+ */
+function studio_sync_import($db, $payload) {
+  studio_db($db);
+  if (!is_array($payload) || !isset($payload['v']) || $payload['v'] !== 1 || !isset($payload['clients']) || !is_array($payload['clients'])) {
+    throw new StudioError(400, 'Неверный формат выгрузки');
+  }
+  if (count($payload['clients']) > 500) throw new StudioError(400, 'Слишком много клиентов в выгрузке');
+  $now = studio_ts();
+  $n = array('clients_created' => 0, 'clients_linked' => 0, 'clients_updated' => 0, 'deals_created' => 0, 'deals_moved' => 0, 'deals_updated' => 0, 'skipped' => 0);
+  $log = function ($action, $entity, $id, $before, $after) use ($db) {
+    studio_audit_write($db, null, 'nikitos', $action, $entity, $id, $before, $after, null);
+  };
+  $db->exec('BEGIN IMMEDIATE');
+  try {
+    foreach ($payload['clients'] as $raw) {
+      $key = is_array($raw) && isset($raw['key']) && is_string($raw['key']) ? trim($raw['key']) : '';
+      if (!preg_match('/^[\p{L}\p{N} _.:\-]{1,140}$/u', $key)) { $n['skipped']++; continue; }
+      $x = studio_ext_clean($raw);
+      if ($x['name'] === null) { $n['skipped']++; continue; }
+      $site = studio_ext_site($x['site']);
+      $ck = 'nikitos:' . $key;
+
+      // Клиент: по ключу, иначе ручной клиент с тем же сайтом, иначе новый
+      $st = $db->prepare('SELECT * FROM studio_clients WHERE ext_key = ?');
+      $st->execute(array($ck));
+      $c = $st->fetch();
+      if (!$c && $site !== null) {
+        $st = $db->prepare('SELECT * FROM studio_clients WHERE ext_key IS NULL AND deleted_at IS NULL AND site = ? ORDER BY id LIMIT 1');
+        $st->execute(array($site));
+        $c = $st->fetch();
+        if ($c) {
+          $db->prepare('UPDATE studio_clients SET ext_key = ? WHERE id = ?')->execute(array($ck, $c['id']));
+          $log('update', 'client', (int)$c['id'], array('ext_key' => null), array('ext_key' => $ck));
+          $c['ext_key'] = $ck;
+          $n['clients_linked']++;
+        }
+      }
+      if ($c && $c['deleted_at'] !== null) { $n['skipped']++; continue; }
+      $prev = $c && !empty($c['ext_json']) ? json_decode($c['ext_json'], true) : null;
+      $json = json_encode($x, JSON_UNESCAPED_UNICODE);
+      if (!$c) {
+        $tg = null;
+        foreach ($x['people'] as $p) if ($p['telegram'] !== null) { $tg = $p['telegram']; break; }
+        $f = array('name' => $x['name'], 'contact' => null, 'telegram' => $tg, 'site' => $site, 'source' => 'NikitOS', 'notes' => null);
+        $db->prepare('INSERT INTO studio_clients (name, contact, telegram, site, source, notes, search, created_by, created_at, updated_at, ext_key, ext_json, ext_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)')
+          ->execute(array($f['name'], null, $tg, $site, 'NikitOS', null, studio_client_search($f), $now, $now, $ck, $json, $now));
+        $cid = (int)$db->lastInsertId();
+        $log('create', 'client', $cid, null, $f);
+        $n['clients_created']++;
+      } else {
+        $cid = (int)$c['id'];
+        $set = array();
+        if ($prev === null || $prev['name'] !== $x['name']) { if ($c['name'] !== $x['name']) $set['name'] = $x['name']; }
+        if ($prev === null || studio_ext_site($prev['site']) !== $site) { if ($site !== null && $c['site'] !== $site) $set['site'] = $site; }
+        if ($set) {
+          $old = array();
+          foreach ($set as $k => $v) $old[$k] = $c[$k];
+          $f = array_merge($c, $set);
+          $db->prepare('UPDATE studio_clients SET name = ?, site = ?, search = ?, updated_at = ? WHERE id = ?')
+            ->execute(array($f['name'], $f['site'], studio_client_search($f), $now, $cid));
+          if (isset($set['name'])) {
+            $sd = $db->prepare('SELECT id, title FROM studio_deals WHERE client_id = ?');
+            $sd->execute(array($cid));
+            $up = $db->prepare('UPDATE studio_deals SET search = ? WHERE id = ?');
+            foreach ($sd->fetchAll() as $d) $up->execute(array(studio_norm($d['title'] . ' ' . $f['name']), $d['id']));
+          }
+          $log('update', 'client', $cid, $old, $set);
+          $n['clients_updated']++;
+        }
+        // Снимок знаний обновляется без записи в журнал: это цифры, а не правка карточки
+        $db->prepare('UPDATE studio_clients SET ext_json = ?, ext_at = ? WHERE id = ?')->execute(array($json, $now, $cid));
+      }
+
+      // Сделка проекта: одна на клиента NikitOS
+      if ($x['stage']['n'] === null) continue;
+      $stage = studio_ext_stage($db, $x['stage']['n']);
+      if (!$stage) continue;
+      $title = $x['deal']['title'] !== null ? $x['deal']['title'] : $x['name'];
+      $amount = $x['deal']['amount'];
+      $dext = json_encode(array('stage' => $x['stage']['n'], 'title' => $title, 'amount' => $amount), JSON_UNESCAPED_UNICODE);
+      $st = $db->prepare('SELECT * FROM studio_deals WHERE ext_key = ?');
+      $st->execute(array($ck));
+      $d = $st->fetch();
+      if ($d && $d['deleted_at'] !== null) continue;
+      $closed = $stage['kind'] === 'closed';
+      if (!$d) {
+        $pos = count(studio_column_ids($db, $stage['id']));
+        $db->prepare('INSERT INTO studio_deals (client_id, title, search, stage_id, stage_at, position, amount, outcome, owner_id, created_by, created_at, updated_at, closed_at, ext_key, ext_json)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)')
+          ->execute(array($cid, $title, studio_norm($title . ' ' . $x['name']), $stage['id'], $now, $pos, $amount, $closed ? 'won' : null, $now, $now, $closed ? $now : null, $ck, $dext));
+        $did = (int)$db->lastInsertId();
+        $log('create', 'deal', $did, null, array('client_id' => $cid, 'title' => $title, 'amount' => $amount, 'stage_id' => (int)$stage['id']));
+        $n['deals_created']++;
+        continue;
+      }
+      $did = (int)$d['id'];
+      $dprev = !empty($d['ext_json']) ? json_decode($d['ext_json'], true) : array();
+      $upd = array();
+      if (!array_key_exists('title', $dprev) || $dprev['title'] !== $title) { if ($d['title'] !== $title) $upd['title'] = $title; }
+      if (!array_key_exists('amount', $dprev) || $dprev['amount'] !== $amount) { if ($d['amount'] === null ? $amount !== null : (int)$d['amount'] !== $amount) $upd['amount'] = $amount; }
+      if ($upd) {
+        $t = isset($upd['title']) ? $upd['title'] : $d['title'];
+        $a = array_key_exists('amount', $upd) ? $upd['amount'] : $d['amount'];
+        $db->prepare('UPDATE studio_deals SET title = ?, search = ?, amount = ?, updated_at = ? WHERE id = ?')
+          ->execute(array($t, studio_norm($t . ' ' . $x['name']), $a, $now, $did));
+        $old = array();
+        foreach ($upd as $k => $v) $old[$k] = $k === 'amount' && $d[$k] !== null ? (int)$d[$k] : $d[$k];
+        $log('update', 'deal', $did, $old, $upd);
+        $n['deals_updated']++;
+      }
+      // Этап меняется, только если его сменили в NikitOS
+      $wasN = array_key_exists('stage', $dprev) ? $dprev['stage'] : null;
+      if ($wasN !== $x['stage']['n'] && (int)$stage['id'] !== (int)$d['stage_id']) {
+        $outcome = $closed ? 'won' : null;
+        $db->prepare('UPDATE studio_deals SET stage_id = ?, stage_at = ?, outcome = ?, closed_at = ?, updated_at = ? WHERE id = ?')
+          ->execute(array($stage['id'], $now, $outcome, $closed ? $now : null, $now, $did));
+        $ids = studio_column_ids($db, $stage['id'], $did);
+        $ids[] = $did;
+        studio_renumber($db, $ids);
+        studio_renumber($db, studio_column_ids($db, $d['stage_id']));
+        $log('move', 'deal', $did, array('stage_id' => (int)$d['stage_id'], 'outcome' => $d['outcome']), array('stage_id' => (int)$stage['id'], 'outcome' => $outcome));
+        $n['deals_moved']++;
+      }
+      $db->prepare('UPDATE studio_deals SET ext_json = ? WHERE id = ?')->execute(array($dext, $did));
+    }
+    $db->exec('COMMIT');
+  } catch (Throwable $e) {
+    $db->exec('ROLLBACK');
+    throw $e;
+  }
+  return $n;
 }

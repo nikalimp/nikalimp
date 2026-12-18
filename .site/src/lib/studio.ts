@@ -29,6 +29,7 @@ export type Deal = {
   closed_at: string | null;
   deleted_at: string | null;
   client_name: string | null;
+  synced?: boolean; // сделка проекта из NikitOS
 };
 
 export type Client = {
@@ -43,6 +44,26 @@ export type Client = {
   updated_at: string;
   deleted_at: string | null;
   open_deals?: number;
+  synced?: boolean; // клиент из NikitOS (specs/studio.md §10.3)
+  ext?: ClientExt | null;
+  ext_at?: string | null;
+};
+
+type SeoSource = { clicks: number | null; impressions: number | null; position: number | null; prevClicks: number | null; sqi: number | null } | null;
+
+/** Снимок знаний из NikitOS: приходит раз в час, только чтение. */
+export type ClientExt = {
+  name: string | null;
+  site: string | null;
+  kind: string | null;
+  summary: string | null;
+  stage: { n: number | null; title: string | null; since: string | null; note: string | null };
+  people: { name: string; telegram: string | null }[];
+  money: { received: number | null; waiting: number | null } | null;
+  tasks: { open: number | null; overdue: number | null } | null;
+  seo: { google: SeoSource; yandex: SeoSource; aiClicks: number | null };
+  geo: { date: string | null; share: number | null } | null;
+  factory: { published7: number | null; ready: number | null; failed: number | null; next: { date: string | null; title: string | null } | null } | null;
 };
 
 export type HistoryEntry = {
