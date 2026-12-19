@@ -27,6 +27,7 @@ import {
   type ProjectReport,
 } from "@/lib/account";
 import { cn } from "@/lib/utils";
+import { AdminZone } from "./zones";
 
 type ReportsResponse = {
   reports: ProjectReport[];
@@ -693,10 +694,10 @@ export function ReportsTab({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
-        <div className="flex flex-wrap items-center gap-2">
-          {isMasterAdmin && (
-            <div className="inline-flex rounded-lg border bg-muted/50 p-0.5" role="tablist" aria-label="Тип отчётов">
+      {isMasterAdmin && (
+        <AdminZone className="print:hidden" bodyClassName="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <p className="text-sm text-muted-foreground">Мастер-отчёт собирает данные по всем проектам студии.</p>
+          <div className="inline-flex rounded-lg border bg-muted/50 p-0.5" role="tablist" aria-label="Тип отчётов">
               <button
                 type="button"
                 role="tab"
@@ -724,8 +725,11 @@ export function ReportsTab({
                 Мастер-отчёт
               </button>
             </div>
-          )}
+        </AdminZone>
+      )}
 
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div className="flex flex-wrap items-center gap-2">
           {activeList.length > 0 && (
             <select
               aria-label="Выбрать дату отчёта"

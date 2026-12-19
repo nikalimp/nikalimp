@@ -11,9 +11,9 @@ import { ErrorState, Loading } from "./studio-shared";
 
 type Who = { role: StudioRole; name: string; userId: number; staff: StaffMember[] };
 
-const TABS: { view: StudioView; label: string; admin?: boolean }[] = [
-  { view: "board", label: "Доска" },
-  { view: "clients", label: "Клиенты" },
+// Разделы «Сделки», «Клиенты» и «Управление» живут в левом меню кабинета (account-app.tsx).
+// Здесь — только вкладки внутри «Управления».
+const SETTINGS_TABS: { view: StudioView; label: string; admin?: boolean }[] = [
   { view: "stages", label: "Этапы" },
   { view: "trash", label: "Корзина", admin: true },
   { view: "journal", label: "Журнал", admin: true },
@@ -53,27 +53,29 @@ export function StudioApp() {
   if (!who) return <Loading />;
 
   const isAdmin = who.role === "admin";
-  const tabs = TABS.filter((t) => !t.admin || isAdmin);
-  const current = route.view === "deal" ? "board" : route.view === "client" ? "clients" : route.view;
+  const tabs = SETTINGS_TABS.filter((t) => !t.admin || isAdmin);
+  const inSettings = SETTINGS_TABS.some((t) => t.view === route.view);
   const adminOnly = (route.view === "trash" || route.view === "journal") && !isAdmin;
 
   return (
     <div className="space-y-5">
-      <nav className="flex gap-1 overflow-x-auto border-b" aria-label="Разделы Студии">
+      {inSettings && tabs.length > 1 && (
+      <nav className="flex gap-1 overflow-x-auto border-b" aria-label="Управление Студией">
         {tabs.map((t) => (
           <a
             key={t.view}
             href={studioHash({ view: t.view, params: {} })}
-            aria-current={current === t.view ? "page" : undefined}
+            aria-current={route.view === t.view ? "page" : undefined}
             className={cn(
               "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm transition-colors",
-              current === t.view ? "border-brand font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              route.view === t.view ? "border-brand font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {t.label}
           </a>
         ))}
       </nav>
+      )}
 
       {adminOnly ? (
         <ErrorState error={new StudioApiError("Раздел доступен только администратору", 403)} />
