@@ -56,13 +56,13 @@ export function ClientLocked({ title, text, onRequest }: { title: string; text: 
       <div className="flex flex-col items-start gap-4 py-6 sm:py-10">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-background px-3 py-1 text-xs font-medium text-brand">
           <Lock aria-hidden="true" className="size-3.5" />
-          Доступно для клиентов
+          Доступно для клиентов
         </span>
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">{text}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Раздел откроется, когда проект перейдёт на сопровождение студии.
+            Раздел откроется, когда проект перейдёт на сопровождение студии.
           </p>
         </div>
         {onRequest && (

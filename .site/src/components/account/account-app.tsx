@@ -92,9 +92,9 @@ const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 // Студия разнесена по смыслу на три раздела. Адреса — #studio/… (specs/studio.md §8).
 type StudioSection = "deals" | "clients" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
-  { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
-  { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
-  { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
+  { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
+  { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
+  { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
 ];
 
 function readStudioSection(): StudioSection {
@@ -677,7 +677,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                   key={item.id}
                   type="button"
                   aria-current={selected ? "page" : undefined}
-                  aria-label={`${item.label} · ${open ? "открыто для вашего проекта" : "доступно клиентам"}`}
+                  aria-label={`${item.label} · ${open ? "открыто для вашего проекта" : "доступно клиентам"}`}
                   onClick={() => selectTab(item.id)}
                   className={cn(
                     NAV_ITEM,
@@ -691,8 +691,8 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                     className={open ? "text-brand" : "text-muted-foreground"}
                     hint={
                       open
-                        ? "Открыто: проект на сопровождении студии. Раздел доступен только клиентам."
-                        : "Доступно клиентам на сопровождении. Нажмите, чтобы узнать, что внутри."
+                        ? "Открыто: проект на сопровождении студии. Раздел доступен только клиентам."
+                        : "Доступно клиентам на сопровождении. Нажмите, чтобы узнать, что внутри."
                     }
                   />
                 </button>
@@ -717,7 +717,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                   >
                     <item.icon className={cn("size-4 shrink-0", selected ? "text-brand" : "text-muted-foreground")} />
                     {item.label}
-                    <NavHint icon={ShieldCheck} hint="Раздел для администраторов студии. Клиенты и гости его не видят." />
+                    <NavHint icon={ShieldCheck} hint="Раздел для администраторов студии. Клиенты и гости его не видят." />
                   </a>
                 );
               })}

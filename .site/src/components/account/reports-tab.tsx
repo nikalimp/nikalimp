@@ -696,7 +696,7 @@ export function ReportsTab({
     <div className="space-y-5">
       {isMasterAdmin && (
         <AdminZone className="print:hidden" bodyClassName="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <p className="text-sm text-muted-foreground">Мастер-отчёт собирает данные по всем проектам студии.</p>
+          <p className="text-sm text-muted-foreground">Мастер-отчёт собирает данные по всем проектам студии.</p>
           <div className="inline-flex rounded-lg border bg-muted/50 p-0.5" role="tablist" aria-label="Тип отчётов">
               <button
                 type="button"
