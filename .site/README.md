@@ -9,9 +9,12 @@ Next.js 16 (App Router, статический экспорт) + Tailwind 4 + sh
 ```bash
 npm install
 npm run dev      # http://localhost:3010
-npm run build    # статический сайт в out/
+npm run check:fast  # тесты, Типограф и TypeScript без сборки — перед коммитом
+npm run build    # статический сайт в out/ (долго; локально только по просьбе Ника)
 npm run preview  # просмотр out/ на http://localhost:3011
 ```
+
+Полный `npm run check` со сборкой запускает `pr.yml` на каждом PR. Локально его не гоняем.
 
 ## Где что править
 - `src/lib/site.ts` — имя, домен, **Telegram и почта**.
