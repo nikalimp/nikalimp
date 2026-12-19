@@ -18,8 +18,12 @@ import {
   SearchCheck,
   Target,
   Lock,
+  LockOpen,
   X,
-  Briefcase,
+  KanbanSquare,
+  Settings2,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Dialog } from "radix-ui";
@@ -41,6 +45,7 @@ import { ProjectSwitcher } from "./project-switcher";
 import { ReportsTab } from "./reports-tab";
 import { SemanticsTab } from "./semantics-tab";
 import { SitemapTab } from "./sitemap-tab";
+import { AdminZone, ClientLocked, ClientZone, ZoneLabel } from "./zones";
 import {
   accGet,
   accPost,
@@ -65,19 +70,57 @@ const StudioApp = dynamic(() => import("@/components/studio/studio-app").then((m
 
 type NavItem = { id: AccountTab; label: string; icon: React.ComponentType<{ className?: string }> };
 
-const NAV: NavItem[] = [
+// Зоны доступа — specs/account.md, «Зоны доступа»: общие разделы, «Клиентам» (синий акцент), «Администраторам» (инверсия).
+const BASE_NAV: NavItem[] = [
   { id: "analytics", label: "Аналитика", icon: BarChart3 },
   { id: "reports", label: "Отчёты", icon: FileBarChart2 },
   { id: "audit", label: "SEO-аудит", icon: SearchCheck },
   { id: "semantics", label: "Поисковые запросы", icon: KeyRound },
   { id: "competitors", label: "Конкуренты", icon: Target },
   { id: "sitemap", label: "Карта сайта", icon: Network },
+];
+
+const CLIENT_NAV: NavItem[] = [
   { id: "collections", label: "Коллекции", icon: FolderKanban },
   { id: "news", label: "Новости", icon: Newspaper },
   { id: "blog", label: "Контент-завод", icon: Calendar },
 ];
 
-const CLIENT_TABS = new Set<AccountTab>(["collections", "news", "blog"]);
+const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
+const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
+
+// Студия разнесена по смыслу на три раздела. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "deals" | "clients" | "settings";
+const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
+  { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
+  { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
+  { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
+];
+
+function readStudioSection(): StudioSection {
+  if (typeof window === "undefined") return "deals";
+  const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
+  if (view === "clients" || view === "client") return "clients";
+  if (view === "stages" || view === "trash" || view === "journal") return "settings";
+  return "deals";
+}
+
+const NAV_ITEM = "group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors";
+
+/** Иконка справа от пункта меню с подсказкой при наведении и фокусе. */
+function NavHint({ icon: Icon, hint, className }: { icon: React.ComponentType<{ className?: string }>; hint: string; className?: string }) {
+  return (
+    <>
+      <Icon aria-hidden="true" className={cn("ml-auto size-3.5 shrink-0", className)} />
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute right-0 top-full z-20 mt-1 w-52 rounded-md border bg-card px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-muted-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {hint}
+      </span>
+    </>
+  );
+}
 const SIDEBAR_ACTION = "inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60";
 
 const TAB_HELP: Record<AccountTab, string> = {
@@ -91,7 +134,7 @@ const TAB_HELP: Record<AccountTab, string> = {
   news: "Автоматический ежедневный парсинг новостей с переписыванием в стиле бренда (TOV) и форма отправки своих инфоповодов на публикацию.",
   blog: "Календарь контент-плана: показывает запланированные и вышедшие статьи, позволяет отправить правку с комментарием и отслеживать показы, клики и заявки.",
   profile: "Личные данные, фотография профиля и настройки проектов: тип бизнеса и порядок отображения в меню.",
-  studio: "Рабочее место команды: доска сделок по этапам, клиенты и история изменений. Видно только сотрудникам студии.",
+  studio: "Рабочее место команды. Видно только сотрудникам студии.",
 };
 
 function HeaderHelpTooltip({ title, text }: { title: string; text: string }) {
@@ -273,6 +316,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [isStudio, setIsStudio] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
+  const [studioSection, setStudioSection] = useState<StudioSection>("deals");
   const [mobileNav, setMobileNav] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [requestedSite, setRequestedSite] = useState("");
@@ -341,8 +385,12 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
     setRequestedSite(site);
     setAutoHost(siteHost(site));
     setTab(window.location.hash ? readHashTab() : site ? "audit" : "analytics");
+    setStudioSection(readStudioSection());
     if (readTgInitData()) notifyTgReady();
-    const onHash = () => setTab(readHashTab());
+    const onHash = () => {
+      setTab(readHashTab());
+      setStudioSection(readStudioSection());
+    };
     window.addEventListener("hashchange", onHash);
 
     // Вход по одноразовой ссылке из бота после брифа: ?magic=<token>. Токен сразу убираем из адресной строки.
@@ -569,8 +617,13 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
   const siteToAdd = autoAdding || siteHost(requestedSite) === activeProject?.host ? "" : requestedSite;
-  const visibleTab = tab === "studio" && !isStudio ? "analytics" : CLIENT_TABS.has(tab) && !hasPassport ? "audit" : tab;
-  const pageTitle = visibleTab === "profile" ? "Профиль" : visibleTab === "studio" ? "Студия" : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
+  const visibleTab = tab === "studio" && !isStudio ? "analytics" : tab;
+  // Гость видит клиентский раздел под плашкой «Доступно для клиентов». Пока данные грузятся, плашку не показываем.
+  const clientLocked = CLIENT_TABS.has(visibleTab) && !hasPassport && !dataLoading;
+  const studioItem = STUDIO_NAV.find((s) => s.id === studioSection) ?? STUDIO_NAV[0];
+  const pageTitle =
+    visibleTab === "profile" ? "Профиль" : visibleTab === "studio" ? `Студия · ${studioItem.label}` : (NAV.find((n) => n.id === visibleTab)?.label ?? "Аналитика");
+  const pageHelp = visibleTab === "studio" ? `${studioItem.help} ${TAB_HELP.studio}` : TAB_HELP[visibleTab];
   const img = avatarUrl(user);
 
   const sidebarContent = (
@@ -597,45 +650,78 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Разделы кабинета">
-        {NAV.map((item) => {
-          const locked = CLIENT_TABS.has(item.id) && !hasPassport;
+        {BASE_NAV.map((item) => {
           const selected = visibleTab === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              disabled={locked}
               aria-current={selected ? "page" : undefined}
-              aria-label={locked ? `${item.label} · доступно клиентам` : undefined}
-              title={locked ? "Доступно для проектов на сопровождении" : undefined}
               onClick={() => selectTab(item.id)}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
-                selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground enabled:hover:bg-accent/60 enabled:hover:text-foreground",
-                locked && "cursor-not-allowed",
-              )}
+              className={cn(NAV_ITEM, selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground")}
             >
               <item.icon className={cn("size-4 shrink-0", selected ? "text-brand" : "text-muted-foreground")} />
               {item.label}
-              {locked && <Lock aria-hidden="true" className="ml-auto size-3.5 shrink-0" />}
             </button>
           );
         })}
+
+        <div className="mt-4 space-y-1 border-t pt-4">
+          <ZoneLabel kind="client" className="px-2.5 pb-1" />
+          <div className="space-y-0.5 rounded-lg border border-brand/25 bg-brand-bg/60 p-1">
+            {CLIENT_NAV.map((item) => {
+              const selected = visibleTab === item.id;
+              const open = hasPassport;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={selected ? "page" : undefined}
+                  aria-label={`${item.label} · ${open ? "открыто для вашего проекта" : "доступно клиентам"}`}
+                  onClick={() => selectTab(item.id)}
+                  className={cn(
+                    NAV_ITEM,
+                    selected ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                  )}
+                >
+                  <item.icon className="size-4 shrink-0 text-brand" />
+                  {item.label}
+                  <NavHint
+                    icon={open ? LockOpen : Lock}
+                    className={open ? "text-brand" : "text-muted-foreground"}
+                    hint={
+                      open
+                        ? "Открыто: проект на сопровождении студии. Раздел доступен только клиентам."
+                        : "Доступно клиентам на сопровождении. Нажмите, чтобы узнать, что внутри."
+                    }
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {isStudio && (
-          <div className="mt-4 border-t pt-4">
-            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">Команда</p>
-            <button
-              type="button"
-              aria-current={visibleTab === "studio" ? "page" : undefined}
-              onClick={() => selectTab("studio")}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
-                visibleTab === "studio" ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-              )}
-            >
-              <Briefcase className={cn("size-4 shrink-0", visibleTab === "studio" ? "text-brand" : "text-muted-foreground")} />
-              Студия
-            </button>
+          <div className="mt-4 space-y-1 border-t pt-4">
+            <ZoneLabel kind="admin" className="px-2.5 pb-1" />
+            <div className="zone-admin space-y-0.5 rounded-lg border p-1">
+              {STUDIO_NAV.map((item) => {
+                const selected = visibleTab === "studio" && studioSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.hash}
+                    aria-current={selected ? "page" : undefined}
+                    onClick={() => setMobileNav(false)}
+                    className={cn(NAV_ITEM, selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground")}
+                  >
+                    <item.icon className={cn("size-4 shrink-0", selected ? "text-brand" : "text-muted-foreground")} />
+                    {item.label}
+                    <NavHint icon={ShieldCheck} hint="Раздел для администраторов студии. Клиенты и гости его не видят." />
+                  </a>
+                );
+              })}
+            </div>
           </div>
         )}
       </nav>
@@ -675,7 +761,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               <Menu className="size-4" />
             </button>
             <h1 className="truncate text-base font-semibold">{pageTitle}</h1>
-            <HeaderHelpTooltip title={pageTitle} text={TAB_HELP[visibleTab]} />
+            <HeaderHelpTooltip title={pageTitle} text={pageHelp} />
           </div>
 
           <div className="flex items-center gap-2">
@@ -770,26 +856,40 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                 news={snapshot?.news}
               />
             )}
-            {visibleTab === "collections" && (
-              <CollectionCards
-                key={activeProject?.id ?? 0}
-                project={activeProject}
-                syncedCollections={snapshot?.collections}
-                report={snapshot?.analytics}
-              />
+            {clientLocked && <ClientLocked title={pageTitle} text={TAB_HELP[visibleTab]} onRequest={openBrief} />}
+            {CLIENT_TABS.has(visibleTab) && dataLoading && (
+              <div className="flex min-h-[260px] items-center justify-center">
+                <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              </div>
             )}
-            {visibleTab === "news" && <NewsTab key={activeProject?.id ?? 0} items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
-            {visibleTab === "blog" && (
-              <BlogTab
-                key={activeProject?.id ?? 0}
-                items={snapshot?.blog}
-                fallbackPlan={contentPlan}
-                site={activeProject?.host}
-                channels={snapshot?.channels}
-                projectId={activeProject?.id ?? 0}
-              />
+            {CLIENT_TABS.has(visibleTab) && hasPassport && !dataLoading && (
+              <ClientZone>
+                {visibleTab === "collections" && (
+                  <CollectionCards
+                    key={activeProject?.id ?? 0}
+                    project={activeProject}
+                    syncedCollections={snapshot?.collections}
+                    report={snapshot?.analytics}
+                  />
+                )}
+                {visibleTab === "news" && <NewsTab key={activeProject?.id ?? 0} items={snapshot?.news} projectId={activeProject?.id ?? 0} />}
+                {visibleTab === "blog" && (
+                  <BlogTab
+                    key={activeProject?.id ?? 0}
+                    items={snapshot?.blog}
+                    fallbackPlan={contentPlan}
+                    site={activeProject?.host}
+                    channels={snapshot?.channels}
+                    projectId={activeProject?.id ?? 0}
+                  />
+                )}
+              </ClientZone>
             )}
-            {visibleTab === "studio" && <StudioApp />}
+            {visibleTab === "studio" && (
+              <AdminZone>
+                <StudioApp />
+              </AdminZone>
+            )}
             {visibleTab === "profile" && (
               <ProfileTab
                 user={user}
