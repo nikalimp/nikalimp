@@ -32,7 +32,6 @@ import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
-import { FreshTabs } from "@/components/fresh-tabs";
 import { SupportBillingToggle } from "@/components/support-billing-toggle";
 import { site } from "@/lib/site";
 
@@ -76,7 +75,7 @@ const GROWTH_TIMELINE = [
 const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
 const posts = getPosts().slice(0, 3);
-const digests = getDigests().slice(0, 3);
+const digests = getDigests().slice(0, 5);
 const agentCount = officeFloors.reduce((count, floor) => count + floor.employees.length, 0);
 
 export default function Home() {
@@ -290,81 +289,70 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 6. Статьи блога и новостной дайджест — одна секция с вкладками */}
-      <Section id="fresh" className="scroll-mt-14 border-t bg-card">
+      {/* 6. Новостной дайджест — лента в одну колонку, выше блога */}
+      <Section id="digest" className="scroll-mt-14 border-t">
+        <Container className="max-w-3xl">
+          <Eyebrow className="text-center">Ежедневный обзор</Eyebrow>
+          <h2 className="mx-auto text-center text-3xl font-semibold tracking-tight">Новостной дайджест</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
+          </p>
+          {digests.length > 0 && (
+            <ul className="mt-8 divide-y border-y">
+              {digests.map((d) => (
+                <li key={d.slug}>
+                  <Link href={`/digest/${d.slug}/`} className="group flex items-start gap-4 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-muted-foreground">
+                        {formatDate(d.date)}
+                        {d.count > 0 && <> · {d.count} сюж.</>}
+                      </p>
+                      <h3 className="mt-1 font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
+                    </div>
+                    {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-20 shrink-0 rounded-md border object-cover sm:w-28" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-8 text-center">
+            <Button asChild variant="outline">
+              <Link href="/digest/">
+                Все выпуски <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 7. Последние статьи блога */}
+      <Section id="blog" className="scroll-mt-14 border-t bg-card">
         <Container>
-          <Eyebrow className="text-center">Блог и дайджест</Eyebrow>
-          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Свежие материалы</h2>
-          <FreshTabs
-            label="Статьи и дайджест"
-            tabs={[
-              {
-                id: "blog",
-                label: "Статьи",
-                panel: (
-                  <>
-                    <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
-                      Разборы и сравнения сервисов для SEO, GEO и разработки сайтов.
-                    </p>
-                    <div className="mt-8 grid gap-6 sm:grid-cols-3">
-                      {posts.map((p) => (
-                        <Link key={p.slug} href={`/blog/${p.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
-                          {p.cover && <img src={p.cover} alt="" loading="lazy" width={1200} height={630} className="aspect-[40/21] w-full border-b object-cover" />}
-                          <div className="flex flex-1 flex-col p-5">
-                            <p className="text-sm text-muted-foreground">{formatDate(p.date)}</p>
-                            <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{p.title}</h3>
-                            <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.description}</p>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                    <div className="mt-10 text-center">
-                      <Button asChild variant="outline">
-                        <Link href="/blog/">
-                          Все статьи <ArrowRight />
-                        </Link>
-                      </Button>
-                    </div>
-                  </>
-                ),
-              },
-              {
-                id: "digest",
-                label: "Дайджест",
-                panel: (
-                  <>
-                    <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
-                      Главное за день из 41 первоисточника по ИИ, вебу, гаджетам и венчуру — без дублей и рекламы.
-                    </p>
-                    {digests.length > 0 && (
-                      <div className="mt-8 grid gap-6 sm:grid-cols-3">
-                        {digests.map((d) => (
-                          <Link key={d.slug} href={`/digest/${d.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
-                            {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[40/21] w-full border-b object-cover" />}
-                            <div className="flex flex-1 flex-col p-5">
-                              <p className="text-sm text-muted-foreground">
-                                {formatDate(d.date)}
-                                {d.count > 0 && <> · {d.count} сюж.</>}
-                              </p>
-                              <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
-                              <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{d.description}</p>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-10 text-center">
-                      <Button asChild variant="outline">
-                        <Link href="/digest/">
-                          Все выпуски <ArrowRight />
-                        </Link>
-                      </Button>
-                    </div>
-                  </>
-                ),
-              },
-            ]}
-          />
+          <Eyebrow className="text-center">Блог</Eyebrow>
+          <h2 className="mx-auto max-w-3xl text-center text-3xl font-semibold tracking-tight">Последние статьи</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            Разборы и сравнения сервисов для SEO, GEO и разработки сайтов.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-3">
+            {posts.map((p) => (
+              <Link key={p.slug} href={`/blog/${p.slug}/`} className="card group flex flex-col overflow-hidden rounded-xl border bg-background hover:bg-accent">
+                {p.cover && <img src={p.cover} alt="" loading="lazy" width={1200} height={630} className="aspect-[40/21] w-full border-b object-cover" />}
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="text-sm text-muted-foreground">{formatDate(p.date)}</p>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug group-hover:text-brand">{p.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.description}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Button asChild variant="outline">
+              <Link href="/blog/">
+                Все статьи <ArrowRight />
+              </Link>
+            </Button>
+          </div>
         </Container>
       </Section>
 
