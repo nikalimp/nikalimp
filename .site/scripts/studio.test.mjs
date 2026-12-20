@@ -56,3 +56,9 @@ test("перенос на доске сразу меняет порядок, п�
   assert.deepEqual(cols.get(2), []);
   assert.deepEqual(groupBoard([{ id: 1 }], moveDeal(deals, 1, 1, 5)).get(1).map((d) => d.id), [2, 1]);
 });
+
+test("переход к задачам клиента и сделки сохраняет фильтры", () => {
+  const hash = "#studio/tasks?client=4&deal=5";
+  assert.deepEqual(parseStudioRoute(hash), {view:"tasks",params:{client:"4",deal:"5"}});
+  assert.equal(studioHash(parseStudioRoute(hash)),hash);
+});

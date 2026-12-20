@@ -6,7 +6,8 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 2);       // 2 — знания из NikitOS: столбцы ext_* (§10.3)
+define('STUDIO_SCHEMA', 3);
+require_once __DIR__ . '/studio-work.php';
 define('STUDIO_IDLE', 12 * 3600);       // простой сессии сотрудника
 define('STUDIO_MAX_SESSION', 7 * 86400); // предел сессии в Студии с момента входа
 define('STUDIO_RATE', 120);              // запросов в минуту на пользователя
@@ -165,6 +166,7 @@ function studio_db($db) {
     studio_add_column($db, 'studio_deals', 'ext_json', 'TEXT');    // последние выгруженные этап, сумма, название
     $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS studio_clients_ext ON studio_clients (ext_key) WHERE ext_key IS NOT NULL');
     $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS studio_deals_ext ON studio_deals (ext_key) WHERE ext_key IS NOT NULL');
+    studio_work_schema($db);
     $db->prepare("INSERT OR REPLACE INTO studio_meta (k, v) VALUES ('schema', ?)")->execute(array((string)STUDIO_SCHEMA));
     $db->exec('COMMIT');
   } catch (Throwable $e) {
@@ -397,6 +399,8 @@ function studio_like($q) {
 /** Действие => [метод, минимальная роль]. Ни одно действие не работает с ролями. */
 function studio_actions() {
   return array(
+    'tasks' => array('GET', 'manager'),
+    'task_save' => array('POST', 'manager'),
     'whoami' => array('GET', 'manager'),
     'board' => array('GET', 'manager'),
     'deal' => array('GET', 'manager'),
@@ -843,7 +847,7 @@ function studio_do_audit($ctx) {
   $in = $ctx['in'];
   $where = array('1 = 1');
   $args = array();
-  if (!empty($in['entity']) && in_array($in['entity'], array('client', 'deal', 'stage', 'roles', 'studio'), true)) { $where[] = 'a.entity = ?'; $args[] = $in['entity']; }
+  if (!empty($in['entity']) && in_array($in['entity'], array('client', 'deal', 'task', 'stage', 'roles', 'studio'), true)) { $where[] = 'a.entity = ?'; $args[] = $in['entity']; }
   if (!empty($in['action']) && preg_match('/^[a-z_]{1,20}$/', (string)$in['action'])) { $where[] = 'a.action = ?'; $args[] = $in['action']; }
   if (!empty($in['actor']) && is_numeric($in['actor'])) { $where[] = 'a.actor_id = ?'; $args[] = (int)$in['actor']; }
   if (!empty($in['entity_id']) && is_numeric($in['entity_id'])) { $where[] = 'a.entity_id = ?'; $args[] = (int)$in['entity_id']; }
@@ -873,26 +877,6 @@ function studio_do_audit($ctx) {
 // Плагин NikitOS по SSH вызывает studio_sync_import() из PHP CLI. HTTP-действия для импорта нет.
 // Данные идут в одну сторону: vault → Студия. Поле меняется, только если оно изменилось в vault
 // с прошлой выгрузки. Поэтому правки Алёны живут, пока Ник не изменит то же поле в NikitOS.
-
-/** Этап NikitOS (0–11) → название этапа доски. */
-function studio_ext_stage_title($n) {
-  $map = array(0 => 'Лид', 1 => 'Квалификация', 2 => 'КП', 3 => 'КП', 4 => 'Производство', 5 => 'Производство', 6 => 'Производство',
-    7 => 'Производство', 8 => 'Сдача', 9 => 'Сдача', 10 => 'Допродажа');
-  return isset($map[$n]) ? $map[$n] : null; // 11 (архив) — этап closed
-}
-
-/** Этап доски для этапа NikitOS: по названию, иначе первый открытый. Архив — этап closed. */
-function studio_ext_stage($db, $n) {
-  if ($n === 11) return $db->query("SELECT * FROM studio_stages WHERE kind = 'closed' AND archived_at IS NULL LIMIT 1")->fetch() ?: null;
-  $title = studio_ext_stage_title($n);
-  if ($title !== null) {
-    $st = $db->prepare("SELECT * FROM studio_stages WHERE kind = 'open' AND archived_at IS NULL AND title = ? ORDER BY position LIMIT 1");
-    $st->execute(array($title));
-    $r = $st->fetch();
-    if ($r) return $r;
-  }
-  return studio_first_open($db) ?: null;
-}
 
 function studio_ext_str($v, $max) {
   if (!is_string($v) && !is_int($v) && !is_float($v)) return null;
@@ -959,10 +943,7 @@ function studio_ext_clean($c) {
     'seo' => $seo,
     'geo' => $geo,
     'factory' => $factory,
-    'deal' => array(
-      'title' => studio_ext_str(isset($c['deal']['title']) ? $c['deal']['title'] : null, 160),
-      'amount' => isset($c['deal']['amount']) && is_int($c['deal']['amount']) && $c['deal']['amount'] > 0 ? $c['deal']['amount'] : null,
-    ),
+    'weekly' => isset($c['weekly']) && $c['weekly'] === true,
   );
 }
 
@@ -975,7 +956,7 @@ function studio_ext_site($s) {
 }
 
 /**
- * Импорт клиентов из NikitOS: [{key, name, site, kind, summary, stage{n,title,since,note}, people, money, tasks, seo, geo, factory, deal{title,amount}}].
+ * Импорт клиентов из NikitOS: [{key, name, site, kind, summary, stage{n,title,since,note}, people, money, tasks, seo, geo, factory, weekly}].
  * Одна транзакция. Возвращает счётчики. Клиента или сделку в корзине импорт не трогает.
  */
 function studio_sync_import($db, $payload) {
@@ -1051,57 +1032,7 @@ function studio_sync_import($db, $payload) {
         $db->prepare('UPDATE studio_clients SET ext_json = ?, ext_at = ? WHERE id = ?')->execute(array($json, $now, $cid));
       }
 
-      // Сделка проекта: одна на клиента NikitOS
-      if ($x['stage']['n'] === null) continue;
-      $stage = studio_ext_stage($db, $x['stage']['n']);
-      if (!$stage) continue;
-      $title = $x['deal']['title'] !== null ? $x['deal']['title'] : $x['name'];
-      $amount = $x['deal']['amount'];
-      $dext = json_encode(array('stage' => $x['stage']['n'], 'title' => $title, 'amount' => $amount), JSON_UNESCAPED_UNICODE);
-      $st = $db->prepare('SELECT * FROM studio_deals WHERE ext_key = ?');
-      $st->execute(array($ck));
-      $d = $st->fetch();
-      if ($d && $d['deleted_at'] !== null) continue;
-      $closed = $stage['kind'] === 'closed';
-      if (!$d) {
-        $pos = count(studio_column_ids($db, $stage['id']));
-        $db->prepare('INSERT INTO studio_deals (client_id, title, search, stage_id, stage_at, position, amount, outcome, owner_id, created_by, created_at, updated_at, closed_at, ext_key, ext_json)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, ?, ?)')
-          ->execute(array($cid, $title, studio_norm($title . ' ' . $x['name']), $stage['id'], $now, $pos, $amount, $closed ? 'won' : null, $now, $now, $closed ? $now : null, $ck, $dext));
-        $did = (int)$db->lastInsertId();
-        $log('create', 'deal', $did, null, array('client_id' => $cid, 'title' => $title, 'amount' => $amount, 'stage_id' => (int)$stage['id']));
-        $n['deals_created']++;
-        continue;
-      }
-      $did = (int)$d['id'];
-      $dprev = !empty($d['ext_json']) ? json_decode($d['ext_json'], true) : array();
-      $upd = array();
-      if (!array_key_exists('title', $dprev) || $dprev['title'] !== $title) { if ($d['title'] !== $title) $upd['title'] = $title; }
-      if (!array_key_exists('amount', $dprev) || $dprev['amount'] !== $amount) { if ($d['amount'] === null ? $amount !== null : (int)$d['amount'] !== $amount) $upd['amount'] = $amount; }
-      if ($upd) {
-        $t = isset($upd['title']) ? $upd['title'] : $d['title'];
-        $a = array_key_exists('amount', $upd) ? $upd['amount'] : $d['amount'];
-        $db->prepare('UPDATE studio_deals SET title = ?, search = ?, amount = ?, updated_at = ? WHERE id = ?')
-          ->execute(array($t, studio_norm($t . ' ' . $x['name']), $a, $now, $did));
-        $old = array();
-        foreach ($upd as $k => $v) $old[$k] = $k === 'amount' && $d[$k] !== null ? (int)$d[$k] : $d[$k];
-        $log('update', 'deal', $did, $old, $upd);
-        $n['deals_updated']++;
-      }
-      // Этап меняется, только если его сменили в NikitOS
-      $wasN = array_key_exists('stage', $dprev) ? $dprev['stage'] : null;
-      if ($wasN !== $x['stage']['n'] && (int)$stage['id'] !== (int)$d['stage_id']) {
-        $outcome = $closed ? 'won' : null;
-        $db->prepare('UPDATE studio_deals SET stage_id = ?, stage_at = ?, outcome = ?, closed_at = ?, updated_at = ? WHERE id = ?')
-          ->execute(array($stage['id'], $now, $outcome, $closed ? $now : null, $now, $did));
-        $ids = studio_column_ids($db, $stage['id'], $did);
-        $ids[] = $did;
-        studio_renumber($db, $ids);
-        studio_renumber($db, studio_column_ids($db, $d['stage_id']));
-        $log('move', 'deal', $did, array('stage_id' => (int)$d['stage_id'], 'outcome' => $d['outcome']), array('stage_id' => (int)$stage['id'], 'outcome' => $outcome));
-        $n['deals_moved']++;
-      }
-      $db->prepare('UPDATE studio_deals SET ext_json = ? WHERE id = ?')->execute(array($dext, $did));
+      if ($x['weekly']) studio_weekly_task($db,$cid,$site);
     }
     $db->exec('COMMIT');
   } catch (Throwable $e) {

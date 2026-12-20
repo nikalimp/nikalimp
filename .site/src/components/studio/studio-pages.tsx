@@ -114,6 +114,7 @@ export function StudioDeal({ id, role, staff, onOpenClient, onBack }: { id: numb
       <Button type="button" variant="ghost" size="sm" onClick={onBack}>
         <ChevronLeft aria-hidden="true" /> К доске
       </Button>
+      <a className="ml-2 text-sm text-brand hover:underline" href={"#studio/tasks?client=" + client.id + "&deal=" + deal.id}>Задачи</a>
       <Section
         title={deal.title}
         action={
@@ -450,6 +451,7 @@ export function StudioClient({ id, role, staff, onOpenDeal, onBack }: { id: numb
       <Button type="button" variant="ghost" size="sm" onClick={onBack}>
         <ChevronLeft aria-hidden="true" /> К списку клиентов
       </Button>
+      <a className="ml-2 text-sm text-brand hover:underline" href={"#studio/tasks?client=" + client.id}>Задачи</a>
       <Section
         title={client.name}
         action={
@@ -748,7 +750,7 @@ export function StudioTrash() {
 
 // --- Журнал (admin) ----------------------------------------------------------------------------------------
 
-const ENTITY_LABELS: Record<string, string> = { client: "Клиент", deal: "Сделка", stage: "Этап", roles: "Роли", studio: "Студия" };
+const ENTITY_LABELS: Record<string, string> = { task: "Задача", client: "Клиент", deal: "Сделка", stage: "Этап", roles: "Роли", studio: "Студия" };
 
 function changes(row: AuditRow) {
   const obj = row.after ?? row.before ?? {};
