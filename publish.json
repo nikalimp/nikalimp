@@ -7,7 +7,7 @@
   },
   "url": "https://nikalimp.ru",
   "adapter": "ssh-ftp",
-  "mode": "auto",
+  "mode": "pr",
   "content_dir": ".site/content",
   "factory": ".site/content/factory/content.config.json",
   "schedule": {

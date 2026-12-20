@@ -1,6 +1,6 @@
 # PR агента: проверка → автослияние → выкладка (deploy-kit pr.yml + site.yml). Стандарт — «Публикация — стандарт» §4.
 # Ветка claude/* с зелёным check сливается сама и сразу выкладывается этим же запуском:
-# слияние токеном GITHUB_TOKEN не запускает deploy.yml. Метка needs-nik или правка .github/ и publish.json — ждёт Ника.
+# слияние токеном GITHUB_TOKEN не запускает deploy.yml. Правки паспорта и workflow проходят тот же PR.
 # Значения with: у job deploy — те же, что в deploy.yml (паспорт publish.json).
 name: PR
 on:
