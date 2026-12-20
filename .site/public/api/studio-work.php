@@ -33,7 +33,9 @@ function studio_weekly_task($db,$cid,$site) {
   $list = is_file($file) ? json_decode((string)@file_get_contents($file),true) : null;
   if (!is_array($list)) return;
   $today = gmdate('Y-m-d', studio_now()+10800);
-  $week = gmdate('Y-m-d',strtotime('last Sunday',strtotime($today.' 12:00 UTC')+86400));
+  // Compute the Sunday of the Moscow calendar week independently of PHP's timezone.
+  $day = strtotime($today.' 00:00 UTC');
+  $week = gmdate('Y-m-d',$day - (int)gmdate('w',$day)*86400);
   foreach ($list as $r) {
     if (($r['source']??null)!=='weekly' || ($r['date']??null)!==$week || studio_ext_site($r['host']??null)!==$site) continue;
     $check=$db->prepare('SELECT id FROM studio_tasks WHERE client_id=? AND report_date=?');
