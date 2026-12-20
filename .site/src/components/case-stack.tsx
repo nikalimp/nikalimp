@@ -48,7 +48,7 @@ export function CaseStack({ cases }: { cases: CaseStudy[] }) {
           <li key={c.slug} hidden={!all && i >= VISIBLE} className="md:sticky" style={{ top: `calc(5rem + ${Math.min(i, VISIBLE) * 1.25}rem)` }}>
             <article className="case-stack-card grid overflow-hidden rounded-2xl border bg-background shadow-[0_-8px_30px_-12px_rgb(0_0_0/0.18)] md:grid-cols-2">
               <Link href={`/cases/${c.slug}/`} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden border-b md:border-b-0 md:border-r">
-                {c.cover && <img src={c.cover} alt="" width={1600} height={1000} loading={i < 2 ? "eager" : "lazy"} className="aspect-[16/10] h-full w-full object-cover object-left-top" />}
+                {c.cover && <img src={c.cover} alt="" width={1600} height={1000} loading="lazy" decoding="async" className="aspect-[16/10] h-full w-full object-cover object-left-top" />}
               </Link>
               <div className="flex flex-col p-6 sm:p-8">
                 <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{c.type} · {c.status === "Запущен" ? c.year : c.status}</p>

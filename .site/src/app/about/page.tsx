@@ -1,3 +1,4 @@
+import { agentCount } from "@/lib/office";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Handshake, Send } from "lucide-react";
@@ -41,7 +42,7 @@ export default function AboutPage() {
               Умение адаптироваться — главный навык
             </h1>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Каждый год я меняю страны, тестирую новые форматы и усиливаю систему разработки сайтов: от первых проектов на Tilda в Екатеринбурге до международных стартапов, AI-native витрин и собственной команды из 15 ИИ-агентов и профильных партнёров.
+              Каждый год я меняю страны, тестирую новые форматы и усиливаю систему разработки сайтов: от первых проектов на Tilda в Екатеринбурге до международных стартапов, AI-native витрин и собственной команды из {agentCount} ИИ-агентов и профильных партнёров.
             </p>
           </div>
           <StoryCarousel steps={story} />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Code2, Compass, TrendingUp } from "lucide-react";
-import { officeFloors } from "@/lib/office";
+import { agentCount, officeFloors } from "@/lib/office";
 import { cn } from "@/lib/utils";
 
 const ORDERED = [...officeFloors].reverse(); // 01 Стратегия → 02 Разработка → 03 Продвижение
@@ -56,7 +56,7 @@ export function WorkflowSection() {
             <p className="mt-0.5 text-sm text-muted-foreground">{floor.zone}</p>
           </div>
           <Link href="/agents/" className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
-            Интерактивный офис и все 14 агентов <ArrowRight className="size-3.5" />
+            Интерактивный офис и все {agentCount} агентов <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
