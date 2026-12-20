@@ -9,8 +9,10 @@ test("адрес раздела читается из хэша и собирае
   assert.deepEqual(parseStudioRoute("#studio/clients?q=алёна&page=2"), { view: "clients", params: { q: "алёна", page: "2" } });
   assert.deepEqual(parseStudioRoute("#studio/client/abc"), { view: "clients", params: {} });
   assert.deepEqual(parseStudioRoute("#studio/journal?entity=deal"), { view: "journal", params: { entity: "deal" } });
+  assert.deepEqual(parseStudioRoute("#studio/leads"), { view: "leads", params: {} });
   assert.deepEqual(parseStudioRoute("#studio/signals"), { view: "signals", params: {} });
   assert.deepEqual(parseStudioRoute("#studio/unknown"), { view: "board", params: {} });
+  assert.equal(studioHash({ view: "leads", params: {} }), "#studio/leads");
   assert.equal(studioHash({ view: "signals", params: {} }), "#studio/signals");
   assert.equal(studioHash({ view: "board", params: {} }), "#studio");
   assert.equal(studioHash({ view: "deal", id: 5, params: {} }), "#studio/deal/5");

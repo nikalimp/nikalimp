@@ -607,7 +607,7 @@ $tests['схема: база версии 1 получает столбцы ext_
   studio_db($db);
   $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
   ok(in_array('ext_json', $cols, true), 'ext_json есть');
-  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '4', 'схема 4');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '5', 'схема 5');
 };
 $tests['Сигналы: импорт, разбор, свайп-статусы и перевод в сделку'] = function () {
   $db = fresh();
@@ -664,6 +664,45 @@ $tests['Сигналы: импорт, разбор, свайп-статусы и
   eq($c4, 200, 'повторный перевод ок');
   eq($d4['deal']['id'], $d3['deal']['id'], 'дубля сделки нет');
 };
+$tests['Заявки и записи на консультацию: список, статус и перевод в сделку'] = function () {
+  $db = fresh();
+  @mkdir(LEADS_DIR, 0700, true);
+  $row1 = array('time' => '2026-12-20T10:00:00+03:00', 'name' => 'Мария', 'contact' => '@maria_biz', 'site' => 'https://maria.ru/', 'task' => 'Нужен лендинг', 'offer' => 'ai-site', 'page' => '/services/', 'ip' => '198.51.100.1');
+  file_put_contents(LEADS_DIR . '/leads.jsonl', json_encode($row1, JSON_UNESCAPED_UNICODE) . "\n");
+  $db->exec('CREATE TABLE IF NOT EXISTS bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, slot TEXT NOT NULL, name TEXT NOT NULL, contact TEXT NOT NULL, email TEXT, topic TEXT, meet_url TEXT, ip TEXT, created_at TEXT NOT NULL)');
+  $db->prepare("INSERT INTO bookings (date, slot, name, contact, email, topic, meet_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    ->execute(array('2026-12-22', '14:00', 'Олег', '@oleg_cto', 'oleg@example.ru', 'Перенос с Тильды', 'https://meet.google.com/abc', '2026-12-20T11:00:00Z'));
+
+  eq(call($db, 3, 'leads')[0], 403, 'клиенту заявки недоступны');
+  list($c, $res) = call($db, 2, 'leads');
+  eq($c, 200, 'менеджер видит заявки');
+  eq(count($res['leads']), 1, 'одна заявка из файла');
+  ok(!isset($res['leads'][0]['ip']), 'IP не отдаётся');
+  eq(count($res['bookings']), 1, 'одна запись на консультацию');
+
+  $extId = $res['leads'][0]['ext_id'];
+  list($cs, $rs) = call($db, 2, 'lead_status', array('ext_id' => $extId, 'status' => 'rejected'));
+  eq($cs, 200, 'статус заявки обновлён');
+  eq($rs['state']['status'], 'rejected', 'статус rejected');
+
+  list($cd, $rd) = call($db, 2, 'lead_to_deal', array('ext_id' => $extId));
+  eq($cd, 200, 'сделка создана из заявки');
+  eq($rd['client']['telegram'], 'maria_biz', 'telegram клиента');
+  eq($rd['client']['site'], 'maria.ru', 'сайт клиента');
+  eq($rd['state']['status'], 'accepted', 'статус стал accepted');
+
+  // Повторный перевод — без дубля
+  list($cd2, $rd2) = call($db, 2, 'lead_to_deal', array('ext_id' => $extId));
+  eq($cd2, 200, 'повтор ок');
+  eq($rd2['deal']['id'], $rd['deal']['id'], 'дубля сделки нет');
+
+  // Перевод записи на консультацию в сделку
+  $bExt = $res['bookings'][0]['ext_id'];
+  list($cb, $rb) = call($db, 2, 'lead_to_deal', array('ext_id' => $bExt));
+  eq($cb, 200, 'сделка из записи создана');
+  eq($rb['client']['telegram'], 'oleg_cto', 'telegram из записи');
+  @unlink(LEADS_DIR . '/leads.jsonl');
+};
 
 // --- Статические проверки --------------------------------------------------------------------------------
 $tests['код: никто не пишет roles.json и не правит журнал'] = function () {
@@ -678,7 +717,7 @@ $tests['код: никто не пишет roles.json и не правит жу�
   }
 };
 $tests['код: SQL совместим с SQLite 3.26'] = function () {
-  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php') as $n) {
+  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php', 'studio-leads.php') as $n) {
     $src = file_get_contents(__DIR__ . '/../public/api/' . $n);
     ok(!preg_match('/\bRETURNING\b|DROP\s+COLUMN|->>|\)\s*STRICT\b/i', $src), "$n: нет RETURNING, DROP COLUMN, ->>, STRICT");
   }
