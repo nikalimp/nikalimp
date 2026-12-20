@@ -607,7 +607,62 @@ $tests['схема: база версии 1 получает столбцы ext_
   studio_db($db);
   $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
   ok(in_array('ext_json', $cols, true), 'ext_json есть');
-  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '3', 'схема 3');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '4', 'схема 4');
+};
+$tests['Сигналы: импорт, разбор, свайп-статусы и перевод в сделку'] = function () {
+  $db = fresh();
+  $res = studio_signals_import($db, array(
+    'v' => 1,
+    'signals' => array(
+      array(
+        'id' => 'tg-1', 'kind' => 'telegram', 'ts' => '2026-12-20T10:00:00Z',
+        'source' => 'Telegram', 'chat' => 'Digital Чат', 'author' => '@ivan_dev',
+        'contact' => 'ivan_dev', 'link' => 'https://t.me/digitalchat/101',
+        'groups' => array('Сайты'), 'text' => 'Нужен корпоративный сайт на Next.js', 'status' => 'new',
+      ),
+      array(
+        'id' => 'w-abc123', 'kind' => 'web', 'ts' => '2026-12-20T11:00:00Z',
+        'source' => 'Хабр Q&A', 'chat' => 'Хабр Q&A', 'author' => 'Хабр Q&A',
+        'contact' => null, 'link' => 'https://qna.habr.com/q/123',
+        'groups' => array('SEO'), 'text' => 'Упал трафик после переезда, ищу SEO аудит', 'status' => 'new',
+      ),
+    ),
+  ));
+  eq($res['imported'], 2, 'импортировано 2');
+  eq($res['skipped'], 0, 'пропущено 0');
+  eq($res['total_new'], 2, 'новых 2');
+
+  // Повторный импорт не дублирует и не сбивает статусы
+  eq(call($db, 3, 'signals')[0], 403, 'клиенту сигналы недоступны');
+  list($code, $list) = call($db, 2, 'signals');
+  eq($code, 200, 'менеджер видит сигналы');
+  eq(count($list['signals']), 2, 'в списке 2 сигнала');
+  $firstId = $list['signals'][0]['id'];
+  $tgSig = $list['signals'][0]['kind'] === 'telegram' ? $list['signals'][0] : $list['signals'][1];
+
+  list($c2, $u2) = call($db, 2, 'signal_status', array('id' => $firstId, 'status' => 'rejected'));
+  eq($c2, 200, 'скрыли сигнал');
+  eq($u2['signal']['status'], 'rejected', 'статус rejected');
+
+  $res2 = studio_signals_import($db, array(
+    'v' => 1,
+    'signals' => array(
+      array('id' => 'w-abc123', 'kind' => 'web', 'ts' => '2026-12-20T11:00:00Z', 'source' => 'Хабр Q&A', 'chat' => 'Хабр Q&A', 'author' => 'Хабр Q&A', 'link' => 'https://qna.habr.com/q/123', 'groups' => array('SEO'), 'text' => 'Изменённый текст', 'status' => 'new'),
+    ),
+  ));
+  eq($res2['skipped'], 1, 'повторный импорт пропущен');
+
+  // Перевод Telegram-сигнала в сделку
+  list($c3, $d3) = call($db, 2, 'signal_to_deal', array('id' => $tgSig['id']));
+  eq($c3, 200, 'сделка создана из сигнала');
+  eq($d3['client']['telegram'], 'ivan_dev', 'telegram клиента заполнен');
+  eq($d3['signal']['status'], 'accepted', 'сигнал стал accepted');
+  eq($d3['signal']['deal_id'], $d3['deal']['id'], 'deal_id записан');
+
+  // Повторный перевод возвращает ту же сделку без дубля
+  list($c4, $d4) = call($db, 2, 'signal_to_deal', array('id' => $tgSig['id']));
+  eq($c4, 200, 'повторный перевод ок');
+  eq($d4['deal']['id'], $d3['deal']['id'], 'дубля сделки нет');
 };
 
 // --- Статические проверки --------------------------------------------------------------------------------
@@ -623,7 +678,7 @@ $tests['код: никто не пишет roles.json и не правит жу�
   }
 };
 $tests['код: SQL совместим с SQLite 3.26'] = function () {
-  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php') as $n) {
+  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php') as $n) {
     $src = file_get_contents(__DIR__ . '/../public/api/' . $n);
     ok(!preg_match('/\bRETURNING\b|DROP\s+COLUMN|->>|\)\s*STRICT\b/i', $src), "$n: нет RETURNING, DROP COLUMN, ->>, STRICT");
   }

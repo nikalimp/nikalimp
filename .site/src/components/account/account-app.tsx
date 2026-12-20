@@ -25,6 +25,7 @@ import {
   Settings2,
   ShieldCheck,
   Users,
+  Zap,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Dialog } from "radix-ui";
@@ -90,10 +91,11 @@ const CLIENT_NAV: NavItem[] = [
 const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
-// Студия разнесена по смыслу на четыре раздела. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "deals" | "clients" | "tasks" | "settings";
+// Студия разнесена по смыслу на пять разделов. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "deals" | "signals" | "clients" | "tasks" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
   { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
+  { id: "signals", label: "Сигналы", hash: "#studio/signals", icon: Zap, help: "Запросы из Telegram-чатов и веб-источников: разбор свайпами и перевод в сделку." },
   { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
   { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
   { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
@@ -103,6 +105,7 @@ function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
   if (view === "tasks") return "tasks";
+  if (view === "signals") return "signals";
   if (view === "clients" || view === "client") return "clients";
   if (view === "stages" || view === "trash" || view === "journal") return "settings";
   return "deals";

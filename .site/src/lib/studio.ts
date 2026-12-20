@@ -76,6 +76,26 @@ export type HistoryEntry = {
   after: Record<string, unknown> | null;
 };
 
+export type StudioSignalStatus = "new" | "accepted" | "rejected";
+
+export type StudioSignal = {
+  id: number;
+  ext_id: string;
+  kind: "telegram" | "web";
+  ts: string;
+  source: string;
+  chat: string;
+  author: string;
+  contact: string | null;
+  link: string;
+  groups: string[];
+  text: string;
+  status: StudioSignalStatus;
+  deal_id: number | null;
+  reviewed_by: number | null;
+  reviewed_at: string | null;
+};
+
 export type AuditRow = {
   id: number;
   at: string;
@@ -145,10 +165,10 @@ export function studioPost<T>(action: string, body: Record<string, unknown>): Pr
 
 // --- Адреса разделов ---------------------------------------------------------------------------------------
 
-export type StudioView = "tasks" | "board" | "deal" | "clients" | "client" | "stages" | "trash" | "journal";
+export type StudioView = "tasks" | "signals" | "board" | "deal" | "clients" | "client" | "stages" | "trash" | "journal";
 export type StudioRoute = { view: StudioView; id?: number; params: Record<string, string> };
 
-const LIST_VIEWS = new Set<StudioView>(["tasks", "board", "clients", "stages", "trash", "journal"]);
+const LIST_VIEWS = new Set<StudioView>(["tasks", "signals", "board", "clients", "stages", "trash", "journal"]);
 
 /** `#studio/deal/12`, `#studio/clients?q=…` → раздел. Неизвестное — доска, неверный id — список. */
 export function parseStudioRoute(hash: string): StudioRoute {
