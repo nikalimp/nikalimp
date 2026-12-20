@@ -6,9 +6,10 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 4);
+define('STUDIO_SCHEMA', 5);
 require_once __DIR__ . '/studio-work.php';
 require_once __DIR__ . '/studio-signals.php';
+require_once __DIR__ . '/studio-leads.php';
 define('STUDIO_IDLE', 12 * 3600);       // простой сессии сотрудника
 define('STUDIO_MAX_SESSION', 7 * 86400); // предел сессии в Студии с момента входа
 define('STUDIO_RATE', 120);              // запросов в минуту на пользователя
@@ -169,6 +170,7 @@ function studio_db($db) {
     $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS studio_deals_ext ON studio_deals (ext_key) WHERE ext_key IS NOT NULL');
     studio_work_schema($db);
     studio_signals_schema($db);
+    studio_leads_schema($db);
     $db->prepare("INSERT OR REPLACE INTO studio_meta (k, v) VALUES ('schema', ?)")->execute(array((string)STUDIO_SCHEMA));
     $db->exec('COMMIT');
   } catch (Throwable $e) {
@@ -406,6 +408,9 @@ function studio_actions() {
     'signals' => array('GET', 'manager'),
     'signal_status' => array('POST', 'manager'),
     'signal_to_deal' => array('POST', 'manager'),
+    'leads' => array('GET', 'manager'),
+    'lead_status' => array('POST', 'manager'),
+    'lead_to_deal' => array('POST', 'manager'),
     'whoami' => array('GET', 'manager'),
     'board' => array('GET', 'manager'),
     'deal' => array('GET', 'manager'),
