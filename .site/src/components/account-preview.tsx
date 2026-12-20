@@ -23,6 +23,7 @@ export function AccountPreview() {
     <div className="mx-auto mt-10 w-full max-w-5xl text-left">
       <Link
         href="/cabinet/"
+        prefetch={false}
         aria-label="Открыть личный кабинет nikalimp.ru"
         className="group block overflow-hidden rounded-2xl border bg-card shadow-xl transition-colors hover:border-brand/50"
       >
