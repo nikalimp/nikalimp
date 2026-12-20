@@ -532,7 +532,8 @@ $tests['Задачи: проверка связей, сроков, владел�
   eq(count(audit_rows($db,"entity='task'")),2,'история');
 };
 $tests['Отчёт: только свежий, без дублей, отправка после проверки'] = function () {
-  $db=fresh(); $GLOBALS['STUDIO_NOW']=strtotime('2026-12-20 10:00 UTC');
+  $tz=date_default_timezone_get(); date_default_timezone_set('Europe/Moscow');
+  $db=fresh(); $GLOBALS['STUDIO_NOW']=strtotime('2026-12-19 21:00 UTC');
   $dir=ACC_DIR.'/reports/projects'; @mkdir($dir,0700,true);
   $f=$dir.'/uraldoma.ru.json';
   $item=ext_item(array('weekly'=>true));
@@ -549,6 +550,7 @@ $tests['Отчёт: только свежий, без дублей, отправ
   $row['status']='reviewed'; eq(call($db,2,'task_save',$row)[0],200,'проверено');
   $row['version']++; $row['status']='sent'; eq(call($db,2,'task_save',$row)[0],200,'отправлено вручную');
   eq(call($db,1,'tasks')[1]['tasks'][0]['sent_by'],2,'отправитель');
+  date_default_timezone_set($tz);
   unset($GLOBALS['STUDIO_NOW']); unlink($f);
 };
 $tests['NikitOS: правки Алёны живут, пока vault не изменит поле'] = function () {
