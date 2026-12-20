@@ -3,10 +3,10 @@ export const site = {
   url: "https://nikalimp.ru",
   name: "NikAlimp",
   person: "Никита Алимпиев",
-  title: "NikAlimp — персональные и корпоративные сайты с GEO",
+  title: "Продвижение бизнеса в ответах нейросетей и создание сайтов — NikAlimp",
   tagline: "Создание персональных и корпоративных сайтов",
   description:
-    "Создание персональных и корпоративных сайтов с продвижением в ответах ChatGPT, Perplexity, Claude, Алисы и GigaChat: индивидуальный дизайн, личный кабинет, админка, SEO, GEO и AEO.",
+    "Студия NikAlimp создаёт персональные и корпоративные сайты и продвигает бизнес в ответах нейросетей. Проверьте сайт бесплатно и получите план правок.",
   telegram: "https://t.me/nikitaaalimpiev",
   booking: "https://calendar.notion.so/meet/nikitaaalimpiev/30min", // запись на 30-минутную консультацию в Zoom
   email: "nikitaaalimpiev@gmail.com",

@@ -17,7 +17,7 @@ import { getDigests } from "@/lib/digests";
 import { formatDate, getPosts } from "@/lib/posts";
 import { cases, casesCount } from "@/lib/cases";
 import { offers, support } from "@/lib/offers";
-import { officeFloors } from "@/lib/office";
+import { agentCount } from "@/lib/office";
 import { processFaq } from "@/lib/process";
 import { faqSchema, graph, personId } from "@/lib/schema";
 import { CaseStack } from "@/components/case-stack";
@@ -34,6 +34,8 @@ import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
 import { SupportBillingToggle } from "@/components/support-billing-toggle";
 import { site } from "@/lib/site";
+
+export const metadata = { authors: [{ name: site.person }] };
 
 const featureIcons = {
   design: Palette,
@@ -76,7 +78,6 @@ const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
 const posts = getPosts().slice(0, 3);
 const digests = getDigests().slice(0, 5);
-const agentCount = officeFloors.reduce((count, floor) => count + floor.employees.length, 0);
 
 export default function Home() {
   return (
@@ -117,7 +118,7 @@ export default function Home() {
           </Eyebrow>
 
           <h1 className="max-w-3xl text-[2.2rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Продвижение бизнеса
+            Продвижение бизнеса{" "}
             <br />
             в ответах нейросетей
           </h1>
@@ -310,7 +311,7 @@ export default function Home() {
                       <h3 className="mt-1 font-semibold leading-snug group-hover:text-brand">{d.title}</h3>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{d.description}</p>
                     </div>
-                    {d.cover && <img src={d.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-20 shrink-0 rounded-md border object-cover sm:w-28" />}
+                    {d.cover && <img src={d.cover} width={112} height={84} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-20 shrink-0 rounded-md border object-cover sm:w-28" />}
                   </Link>
                 </li>
               ))}

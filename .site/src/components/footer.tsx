@@ -103,7 +103,7 @@ export function Footer() {
           <p>{site.metaNote}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <NavLink href="/privacy-policy/" className="hover:text-foreground">Политика конфиденциальности</NavLink>
+          <NavLink href="/privacy-policy/" className="hover:text-foreground">Политика конфиденциальности и файлы cookie</NavLink>
           <NavLink href="/terms/" className="hover:text-foreground">Соглашение</NavLink>
           <span>Сайт обновлён <time dateTime={updated}>{updated.split("-").reverse().join(".")}</time></span>
           <ThemeToggle />

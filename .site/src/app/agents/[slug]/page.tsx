@@ -1,3 +1,4 @@
+import { agentCount } from "@/lib/office";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -148,7 +149,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ sl
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-center text-sm"><Link href="/agents/" className="text-brand hover:underline">Все 14 ИИ-агентов →</Link></p>
+              <p className="mt-6 text-center text-sm"><Link href="/agents/" className="text-brand hover:underline">Все {agentCount} ИИ-агентов →</Link></p>
             </div>
           )}
         </Container>

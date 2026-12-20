@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { officeFloors, officeHost, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
+import { agentCount, officeFloors, officeHost, type OfficeEmployee, type OfficeFloor } from "@/lib/office";
 import { OfficeBuilding } from "./office-building";
 import { Eyebrow } from "./container";
 import { cn } from "@/lib/utils";
@@ -81,7 +81,7 @@ export function OfficeShowcase() {
             <Eyebrow>Архитектура студии</Eyebrow>
             <h2 className="text-3xl font-semibold tracking-tight">Как устроен офис NikAlimp изнутри</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              14 ИИ-агентов работают на трёх этажах — от стратегии до разработки и продвижения. Прокручивайте страницу или нажимайте на сотрудников в здании, чтобы познакомиться с каждым.
+              {agentCount} ИИ-агентов работают на трёх этажах — от стратегии до разработки и продвижения. Прокручивайте страницу или нажимайте на сотрудников в здании, чтобы познакомиться с каждым.
             </p>
           </div>
 

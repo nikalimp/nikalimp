@@ -30,25 +30,6 @@ export interface OfficeFloor {
   employees: OfficeEmployee[];
 }
 
-/** Хозяин здания: стоит на крыше у вывески и первым встречает гостя. */
-export const officeHost: OfficeEmployee = {
-  id: "nikita",
-  name: "Никита Алимпиев",
-  tool: "Основатель NikAlimp",
-  role: "Собрал эту команду",
-  actionPill: "Встречаю гостей",
-  accent: "#2f6fe4",
-  hair: "#3b2a20",
-  accessory: "none",
-  hairStyle: "short",
-  skin: 0,
-  baseX: 16,
-  minX: 16,
-  maxX: 16,
-  speech:
-    "Привет, я Никита. В этом здании работает моя команда из 14 агентов на трёх этажах: от стратегии до разработки и продвижения в поиске и нейросетях. Листайте вниз или нажмите на любого — он расскажет о себе.",
-};
-
 // Визуально в здании этажи идут снизу вверх: 01 Стратегия → 02 Разработка → 03 Продвижение.
 // В массиве сверху вниз (как рисуется здание в SVG), а порядок презентации по скроллу — от 01 к 03.
 export const officeFloors: OfficeFloor[] = [
@@ -323,3 +304,24 @@ export const officeFloors: OfficeFloor[] = [
     ],
   },
 ];
+
+export const agentCount = officeFloors.reduce((count, floor) => count + floor.employees.length, 0);
+
+/** Хозяин здания: стоит на крыше у вывески и первым встречает гостя. */
+export const officeHost: OfficeEmployee = {
+  id: "nikita",
+  name: "Никита Алимпиев",
+  tool: "Основатель NikAlimp",
+  role: "Собрал эту команду",
+  actionPill: "Встречаю гостей",
+  accent: "#2f6fe4",
+  hair: "#3b2a20",
+  accessory: "none",
+  hairStyle: "short",
+  skin: 0,
+  baseX: 16,
+  minX: 16,
+  maxX: 16,
+  speech:
+    `Привет, я Никита. В этом здании работает моя команда из ${agentCount} агентов на трёх этажах: от стратегии до разработки и продвижения в поиске и нейросетях. Листайте вниз или нажмите на любого — он расскажет о себе.`,
+};
