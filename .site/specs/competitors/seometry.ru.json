@@ -1,0 +1,170 @@
+{
+ "host": "seometry.ru",
+ "date": "2026-12-20",
+ "url": "https://seometry.ru/",
+ "title": "Усильте присутствие бренда в нейросетях | Сеометрия",
+ "description": "Узнайте, какие бренды рекомендуют нейросети, находите слабые зоны и создавайте материалы, которые усиливают AI-видимость.",
+ "h1": "Усильте присутствие в Алисе AI, ChatGPT, Google AI Overview и ClaudeУсильте присутствие вGoogle AI OverviewGoogle AIАлисе AIнейросетяхТам, где ищут покупатели.",
+ "channels": [
+  "VC.ru"
+ ],
+ "counters": [
+  "Яндекс Метрика"
+ ],
+ "widgets": [
+  "Отзывы",
+  "Блог/статьи"
+ ],
+ "schema": [
+  "WebSite",
+  "FAQPage",
+  "Question",
+  "Answer",
+  "Organization",
+  "WebPage"
+ ],
+ "llms": true,
+ "generator": "Astro v7.4.13",
+ "sitemap": true,
+ "pagesCount": 87,
+ "fresh90": 0,
+ "sections": [
+  [
+   "/docs",
+   28
+  ],
+  [
+   "/blog",
+   27
+  ],
+  [
+   "/features",
+   11
+  ],
+  [
+   "/changelog",
+   9
+  ],
+  [
+   "/solutions",
+   5
+  ],
+  [
+   "/",
+   1
+  ],
+  [
+   "/about",
+   1
+  ],
+  [
+   "/ai-visibility-check",
+   1
+  ],
+  [
+   "/brand",
+   1
+  ],
+  [
+   "/contacts",
+   1
+  ],
+  [
+   "/pricing",
+   1
+  ],
+  [
+   "/referral",
+   1
+  ]
+ ],
+ "pages": [
+  "https://seometry.ru/",
+  "https://seometry.ru/about/",
+  "https://seometry.ru/ai-visibility-check/",
+  "https://seometry.ru/blog/",
+  "https://seometry.ru/blog/6-proverennyx-strategii-sozdaniia-massovogo-kontenta-kotorye-masstabiruiut-vas-blog/",
+  "https://seometry.ru/blog/7-ai-strategiy-dlya-publikaci-kontenta/",
+  "https://seometry.ru/blog/ai-content-v-top/",
+  "https://seometry.ru/blog/ai-kontent-i-povedencheskie-metriki/",
+  "https://seometry.ru/blog/aio-dlya-seo-v-2025/",
+  "https://seometry.ru/blog/category/about-product/",
+  "https://seometry.ru/blog/category/cases/",
+  "https://seometry.ru/blog/category/content-generation/",
+  "https://seometry.ru/blog/category/geo-generativnaya-optimizaciya/",
+  "https://seometry.ru/blog/category/ii-vidimost/",
+  "https://seometry.ru/blog/category/obshchee-seo/",
+  "https://seometry.ru/blog/category/seo-ai/",
+  "https://seometry.ru/blog/chto-takoe-aeo/",
+  "https://seometry.ru/blog/generaciya-bez-vody/",
+  "https://seometry.ru/blog/generaciya-teksta-nejrosetyami/",
+  "https://seometry.ru/blog/kak-grum-mir-uvelicil-vidimost-v-otvetax-ii-s-35-do-62-s-pomoshhiu-kontenta/",
+  "https://seometry.ru/blog/kak-izmeriat-vidimost-konkretnoi-stati-v-otvetax-neirosetei/",
+  "https://seometry.ru/blog/kak-ostanovit-gallyucinacii-nejroseti/",
+  "https://seometry.ru/blog/kak-podbirat-prompty-dlia-analitiki-vidimosti-v-neirosetiax/",
+  "https://seometry.ru/blog/kak-podgotovit-chernovik-dlya-nejroseti/",
+  "https://seometry.ru/blog/konkurenty-est-v-otvetax-neirosetei-a-vas-net-cto-proverit-i-kakoi-kontent-dorabotat/",
+  "https://seometry.ru/blog/page/2/",
+  "https://seometry.ru/blog/problemy-generacii-teksta-nejrosetyami/",
+  "https://seometry.ru/blog/seo-prompty-na-praktike/",
+  "https://seometry.ru/blog/sozdanie-seo-statej/",
+  "https://seometry.ru/blog/tipichnye-oshibki-ii/",
+  "https://seometry.ru/brand/",
+  "https://seometry.ru/changelog/",
+  "https://seometry.ru/changelog/aprel-2026/",
+  "https://seometry.ru/changelog/avgust-2026/",
+  "https://seometry.ru/changelog/iiul-2026/",
+  "https://seometry.ru/changelog/mai-2026/",
+  "https://seometry.ru/changelog/march-2026/",
+  "https://seometry.ru/changelog/noiabr-2026/",
+  "https://seometry.ru/changelog/oktiabr-2026/",
+  "https://seometry.ru/changelog/sentiabr-2026/",
+  "https://seometry.ru/contacts/",
+  "https://seometry.ru/docs/",
+  "https://seometry.ru/docs/ai-assistant/",
+  "https://seometry.ru/docs/ai-visibility-actions/",
+  "https://seometry.ru/docs/ai-visibility-articles/",
+  "https://seometry.ru/docs/ai-visibility-competitors/",
+  "https://seometry.ru/docs/ai-visibility-prompts/",
+  "https://seometry.ru/docs/ai-visibility-results/",
+  "https://seometry.ru/docs/ai-visibility-setup/",
+  "https://seometry.ru/docs/ai-visibility-sources/",
+  "https://seometry.ru/docs/ai-visibility/",
+  "https://seometry.ru/docs/article-creation/",
+  "https://seometry.ru/docs/article-visibility/",
+  "https://seometry.ru/docs/articles/",
+  "https://seometry.ru/docs/billing/",
+  "https://seometry.ru/docs/branding/",
+  "https://seometry.ru/docs/brandvoices/",
+  "https://seometry.ru/docs/content-score/",
+  "https://seometry.ru/docs/editor/",
+  "https://seometry.ru/docs/fast-start/",
+  "https://seometry.ru/docs/knowledges/",
+  "https://seometry.ru/docs/mcp/",
+  "https://seometry.ru/docs/partner/",
+  "https://seometry.ru/docs/profile/",
+  "https://seometry.ru/docs/review/",
+  "https://seometry.ru/docs/serp-analysis/",
+  "https://seometry.ru/docs/settings-project/",
+  "https://seometry.ru/docs/structure/",
+  "https://seometry.ru/docs/templates/",
+  "https://seometry.ru/features/ai-assistant/",
+  "https://seometry.ru/features/ai-visibility/",
+  "https://seometry.ru/features/content/",
+  "https://seometry.ru/features/editor/",
+  "https://seometry.ru/features/knowledge-base/",
+  "https://seometry.ru/features/mcp/",
+  "https://seometry.ru/features/score/",
+  "https://seometry.ru/features/serp-analysis/",
+  "https://seometry.ru/features/structure/",
+  "https://seometry.ru/features/templates/",
+  "https://seometry.ru/features/tone-of-voice/",
+  "https://seometry.ru/pricing/",
+  "https://seometry.ru/referral/",
+  "https://seometry.ru/solutions/agency/",
+  "https://seometry.ru/solutions/brands/",
+  "https://seometry.ru/solutions/content-teams/",
+  "https://seometry.ru/solutions/ecommerce/",
+  "https://seometry.ru/solutions/seo-specialist/"
+ ]
+}

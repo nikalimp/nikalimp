@@ -200,6 +200,12 @@ if ($html !== '' && strpos($ct, 'html') !== false) {
           $ts = (string)$t;
           $h['jsonld'][] = $ts;
           if (in_array($ts, $orgTypes, true)) {
+            // Учитываем несколько типов и узлов одной организации.
+            if (!empty($x['name']) || !empty($x['url'])) {
+              $logo = $x['logo'] ?? null;
+              if (is_array($logo)) $logo = $logo['url'] ?? $logo['contentUrl'] ?? $logo['@id'] ?? null;
+              $h['orgLogo'] = !empty($h['orgLogo']) || (is_string($logo) && trim($logo) !== '');
+            }
             $miss = array();
             if (empty($x['name'])) $miss[] = 'name';
             if (empty($x['url'])) $miss[] = 'url';

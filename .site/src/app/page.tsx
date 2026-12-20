@@ -35,6 +35,8 @@ import { Cta } from "@/components/cta";
 import { SupportBillingToggle } from "@/components/support-billing-toggle";
 import { site } from "@/lib/site";
 
+export const metadata = { authors: [{ name: site.person }] };
+
 const featureIcons = {
   design: Palette,
   geo: Globe,
@@ -117,7 +119,7 @@ export default function Home() {
           </Eyebrow>
 
           <h1 className="max-w-3xl text-[2.2rem] font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            Продвижение бизнеса
+            Продвижение бизнеса{" "}
             <br />
             в ответах нейросетей
           </h1>

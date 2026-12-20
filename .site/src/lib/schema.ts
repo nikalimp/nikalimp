@@ -22,6 +22,7 @@ export const personSchema = {
 export const orgSchema = {
   "@type": ["Organization", "ProfessionalService"],
   "@id": orgId,
+  logo: `${site.url}/avatar.webp`,
   image: `${site.url}/avatar.webp`,
   email: site.email,
   telephone: site.phone,

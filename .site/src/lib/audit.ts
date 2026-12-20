@@ -12,7 +12,7 @@ export type Facts = {
     scripts: number; scriptsExternal: number; styles: number; iframes: number; forms: number; favicon: boolean; manifest: boolean; appleIcon: boolean;
     verification: string[]; analytics: string[]; generator: string | null; microdata: boolean; textRatio: number; inlineStylesBytes: number; deprecated: number;
     // для GEO-проверки (в старых кэшах их может не быть)
-    lists?: number; tables?: number; tel?: number; mailto?: number; times?: number; timesNoDatetime?: number; metaAuthor?: string | null; sameAs?: number; author?: boolean; dates?: boolean; lead?: string | null; leadWords?: number; jsonldWarnings?: string[];
+    lists?: number; tables?: number; tel?: number; mailto?: number; times?: number; timesNoDatetime?: number; orgLogo?: boolean; metaAuthor?: string | null; sameAs?: number; author?: boolean; dates?: boolean; lead?: string | null; leadWords?: number; jsonldWarnings?: string[];
   };
   robots: { status: number; text: string | null };
   sitemap: { url: string; status: number; urls: number; index: boolean; xml: boolean; lastmod: number };
@@ -145,6 +145,7 @@ export function audit(f: Facts, mode: Mode): Group[] {
   const types = h.jsonld.filter((t) => !t.startsWith("!"));
   const ldWarns = h.jsonldWarnings ?? [];
   const schema: Group = { title: "Разметка и нейросети (GEO)", checks: [
+    ...(typeof h.orgLogo === "boolean" ? [c("org-logo", "Логотип организации", h.orgLogo ? "pass" : "info", "Поле logo связывает организацию с её логотипом в разметке Schema.org.", "Укажите в поле logo адрес логотипа с сайта или объект ImageObject.", h.orgLogo ? "указан" : "не найден", 0)] : []),
     c("jsonld", "Разметка Schema.org (JSON-LD)", h.jsonld.includes("!ошибка JSON") ? "fail" : types.length ? (ldWarns.length ? "warn" : "pass") : h.microdata ? "warn" : "fail", "Разметка объясняет роботам, что на странице: компания, услуга, товар, статья, вопросы.", ldWarns.length ? `Дополните обязательные поля Schema.org: ${ldWarns.slice(0, 3).join("; ")}.` : "Добавьте JSON-LD: Organization или LocalBusiness на главной, Service, Product, Article, FAQPage — на своих страницах.", types.length ? `${types.slice(0, 8).join(", ")}${ldWarns.length ? ` (замечания: ${ldWarns.length})` : ""}` : h.microdata ? "только microdata" : "нет", 2, { level: "L2" }),
     c("faq", "Вопросы и ответы (FAQPage)", types.includes("FAQPage") ? "pass" : "warn", "Блок вопросов с разметкой часто цитируют нейросети и показывают в расширенном сниппете.", "Добавьте 4⁠–⁠8 частых вопросов клиентов с короткими ответами и разметкой FAQPage.", types.includes("FAQPage") ? "есть" : "нет", 1, { level: "L2" }),
     c("ai-bots", "Доступ для ботов нейросетей", rb.blocked.length === 0 ? "pass" : rb.blocked.length < 3 ? "warn" : "fail", "Если GPTBot, ClaudeBot или PerplexityBot закрыты в robots.txt, нейросети не прочитают сайт и не порекомендуют его.", "Откройте ботов нейросетей в robots.txt.", rb.blocked.length ? `закрыты: ${rb.blocked.join(", ")}` : "открыт для всех", 2, { level: "L0" }),

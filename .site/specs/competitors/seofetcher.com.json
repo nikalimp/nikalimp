@@ -1,0 +1,150 @@
+{
+ "host": "seofetcher.com",
+ "date": "2026-12-20",
+ "url": "https://seofetcher.com/",
+ "title": "SEOFetcher — онлайн аудиты сайтов для нейросетей и поиска",
+ "description": "Бесплатно и без регистрации: SEO-анализ мета-тегов и заголовков, проверка готовности к нейросетям. Отдельно генератор тегов, разметка для Тильды и «Проекты».",
+ "h1": "Бесплатные и экспертные проверкиSEOFetcher —онлайн аудиты сайтовдля нейросетей и поиска.",
+ "channels": [
+  "Telegram",
+  "VK"
+ ],
+ "counters": [
+  "Яндекс Метрика"
+ ],
+ "widgets": [
+  "Отзывы",
+  "Цены на сайте"
+ ],
+ "schema": [
+  "Organization",
+  "ImageObject",
+  "ContactPoint",
+  "OfferCatalog",
+  "Offer",
+  "Service",
+  "PriceSpecification",
+  "WebSite",
+  "SearchAction",
+  "EntryPoint",
+  "SoftwareApplication",
+  "WebPage"
+ ],
+ "llms": true,
+ "generator": "Next.js",
+ "sitemap": true,
+ "pagesCount": 60,
+ "fresh90": 46,
+ "sections": [
+  [
+   "/en",
+   30
+  ],
+  [
+   "/blog",
+   16
+  ],
+  [
+   "/generator",
+   3
+  ],
+  [
+   "/",
+   1
+  ],
+  [
+   "/geo-aeo",
+   1
+  ],
+  [
+   "/ai-visibility",
+   1
+  ],
+  [
+   "/analyzer",
+   1
+  ],
+  [
+   "/agencies",
+   1
+  ],
+  [
+   "/aeo",
+   1
+  ],
+  [
+   "/about",
+   1
+  ],
+  [
+   "/contacts",
+   1
+  ],
+  [
+   "/privacy",
+   1
+  ]
+ ],
+ "pages": [
+  "https://seofetcher.com",
+  "https://seofetcher.com/en",
+  "https://seofetcher.com/geo-aeo",
+  "https://seofetcher.com/en/geo-aeo",
+  "https://seofetcher.com/ai-visibility",
+  "https://seofetcher.com/en/ai-visibility",
+  "https://seofetcher.com/analyzer",
+  "https://seofetcher.com/en/analyzer",
+  "https://seofetcher.com/generator",
+  "https://seofetcher.com/en/generator",
+  "https://seofetcher.com/generator/seo",
+  "https://seofetcher.com/en/generator/seo",
+  "https://seofetcher.com/generator/geo-aeo/tilda",
+  "https://seofetcher.com/en/generator/geo-aeo/tilda",
+  "https://seofetcher.com/agencies/projects",
+  "https://seofetcher.com/en/agencies/projects",
+  "https://seofetcher.com/blog",
+  "https://seofetcher.com/en/blog",
+  "https://seofetcher.com/aeo",
+  "https://seofetcher.com/en/aeo",
+  "https://seofetcher.com/about",
+  "https://seofetcher.com/en/about",
+  "https://seofetcher.com/contacts",
+  "https://seofetcher.com/en/contacts",
+  "https://seofetcher.com/privacy",
+  "https://seofetcher.com/en/privacy",
+  "https://seofetcher.com/refund",
+  "https://seofetcher.com/en/refund",
+  "https://seofetcher.com/oferta",
+  "https://seofetcher.com/en/oferta",
+  "https://seofetcher.com/blog/kabinet-openai-i-servisy-vidimosti",
+  "https://seofetcher.com/en/blog/kabinet-openai-i-servisy-vidimosti",
+  "https://seofetcher.com/blog/prodvizhenie-v-neyrosetyah-svoimi-rukami",
+  "https://seofetcher.com/en/blog/prodvizhenie-v-neyrosetyah-svoimi-rukami",
+  "https://seofetcher.com/blog/chatgpt-vidit-moy-sayt",
+  "https://seofetcher.com/en/blog/chatgpt-vidit-moy-sayt",
+  "https://seofetcher.com/blog/llms-txt-dlya-sayta",
+  "https://seofetcher.com/en/blog/llms-txt-dlya-sayta",
+  "https://seofetcher.com/blog/konkurenty-v-otvetah-ii",
+  "https://seofetcher.com/en/blog/konkurenty-v-otvetah-ii",
+  "https://seofetcher.com/blog/eeat-chto-eto",
+  "https://seofetcher.com/en/blog/eeat-chto-eto",
+  "https://seofetcher.com/blog/geo-vs-seo",
+  "https://seofetcher.com/en/blog/geo-vs-seo",
+  "https://seofetcher.com/blog/chto-takoe-aeo",
+  "https://seofetcher.com/en/blog/chto-takoe-aeo",
+  "https://seofetcher.com/blog/kak-popast-v-otvety-chatgpt",
+  "https://seofetcher.com/en/blog/kak-popast-v-otvety-chatgpt",
+  "https://seofetcher.com/blog/cheklst-geo-optimizacii",
+  "https://seofetcher.com/en/blog/cheklst-geo-optimizacii",
+  "https://seofetcher.com/blog/schema-org-dlya-chainshchikov",
+  "https://seofetcher.com/en/blog/schema-org-dlya-chainshchikov",
+  "https://seofetcher.com/blog/kak-popast-v-neyrovydachu",
+  "https://seofetcher.com/en/blog/kak-popast-v-neyrovydachu",
+  "https://seofetcher.com/blog/pochemu-neyroset-sovetuet-konkurentov",
+  "https://seofetcher.com/en/blog/pochemu-neyroset-sovetuet-konkurentov",
+  "https://seofetcher.com/blog/seo-geo-aeo-na-tilde",
+  "https://seofetcher.com/en/blog/seo-geo-aeo-na-tilde",
+  "https://seofetcher.com/blog/golosovoy-poisk-alisa-2026",
+  "https://seofetcher.com/en/blog/golosovoy-poisk-alisa-2026"
+ ]
+}
