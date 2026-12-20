@@ -3,6 +3,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  ListChecks,
   ArrowRight,
   BarChart3,
   Calendar,
@@ -89,9 +90,10 @@ const CLIENT_NAV: NavItem[] = [
 const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
-// Студия разнесена по смыслу на три раздела. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "deals" | "clients" | "settings";
+// Студия разнесена по смыслу на четыре раздела. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "deals" | "clients" | "tasks" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
+  { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
   { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
   { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
   { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
@@ -100,6 +102,7 @@ const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.
 function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
+  if (view === "tasks") return "tasks";
   if (view === "clients" || view === "client") return "clients";
   if (view === "stages" || view === "trash" || view === "journal") return "settings";
   return "deals";

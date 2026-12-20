@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { parseStudioRoute, studioGet, studioHash, StudioApiError, type StaffMember, type StudioRole, type StudioRoute, type StudioView } from "@/lib/studio";
+import { StudioTasks } from "./studio-tasks";
 import { StudioBoard } from "./studio-board";
 import { StudioClient, StudioClients, StudioDeal, StudioJournal, StudioStages, StudioTrash } from "./studio-pages";
 import { ErrorState, Loading } from "./studio-shared";
@@ -79,6 +80,8 @@ export function StudioApp() {
 
       {adminOnly ? (
         <ErrorState error={new StudioApiError("Раздел доступен только администратору", 403)} />
+      ) : route.view === "tasks" ? (
+        <StudioTasks key={studioHash(route)} staff={who.staff} userId={who.userId} params={route.params} />
       ) : route.view === "board" ? (
         <StudioBoard q={route.params.q ?? ""} onSearch={onSearch} onOpenDeal={(id) => go({ view: "deal", id, params: {} })} />
       ) : route.view === "deal" && route.id ? (
