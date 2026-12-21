@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { parseStudioRoute, studioGet, studioHash, StudioApiError, type StaffMember, type StudioRole, type StudioRoute, type StudioView } from "@/lib/studio";
+import { StudioStrategy } from "./studio-strategy";
 import { StudioCalendar } from "./studio-calendar";
 import { StudioCalls } from "./studio-calls";
 import { StudioTasks } from "./studio-tasks";
@@ -61,7 +62,7 @@ export function StudioApp() {
   const isAdmin = who.role === "admin";
   const tabs = SETTINGS_TABS.filter((t) => !t.admin || isAdmin);
   const inSettings = SETTINGS_TABS.some((t) => t.view === route.view);
-  const adminOnly = (route.view === "trash" || route.view === "journal") && !isAdmin;
+  const adminOnly = (route.view === "strategy" || route.view === "trash" || route.view === "journal") && !isAdmin;
 
   return (
     <div className="space-y-5">
@@ -85,6 +86,8 @@ export function StudioApp() {
 
       {adminOnly ? (
         <ErrorState error={new StudioApiError("Раздел доступен только администратору", 403)} />
+      ) : route.view === "strategy" ? (
+        <StudioStrategy staff={who.staff} />
       ) : route.view === "calendar" ? (
         <StudioCalendar admin={isAdmin} staff={who.staff} />
       ) : route.view === "calls" ? (

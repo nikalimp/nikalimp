@@ -4,6 +4,7 @@ import test from "node:test";
 import { daysOnStage, formatDays, formatRub, groupBoard, moveDeal, parseRub, parseStudioRoute, studioHash } from "../src/lib/studio.ts";
 
 test("адрес раздела читается из хэша и собирается обратно", () => {
+  assert.deepEqual(parseStudioRoute("#studio/strategy"), { view: "strategy", params: {} });
   assert.deepEqual(parseStudioRoute("#studio"), { view: "board", params: {} });
   assert.deepEqual(parseStudioRoute("#studio/deal/12"), { view: "deal", id: 12, params: {} });
   assert.deepEqual(parseStudioRoute("#studio/clients?q=алёна&page=2"), { view: "clients", params: { q: "алёна", page: "2" } });

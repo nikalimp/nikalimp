@@ -3,6 +3,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  Compass,
   ListChecks,
   ArrowRight,
   BarChart3,
@@ -93,9 +94,10 @@ const CLIENT_NAV: NavItem[] = [
 const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
-// Студия разнесена по смыслу на восемь разделов. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "calls" | "settings";
+// Студия разнесена по смыслу на разделы. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "strategy" | "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "calls" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
+  { id: "strategy", label: "Стратегия", hash: "#studio/strategy", icon: Compass, help: "Позиционирование, манифест и план развития студии." },
   { id: "calendar", label: "Календарь", hash: "#studio/calendar", icon: Calendar, help: "Занятость команды и повестка планёрок." },
   { id: "calls", label: "Записи звонков", hash: "#studio/calls", icon: Mic, help: "Записи планёрок и клиентских звонков: саммари, транскрипты и задачи команды." },
   { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
@@ -109,6 +111,7 @@ const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.
 function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
+  if (view === "strategy") return "strategy";
   if (view === "calendar") return "calendar";
   if (view === "calls") return "calls";
   if (view === "tasks") return "tasks";
@@ -327,6 +330,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
   const [dataLoading, setDataLoading] = useState(false);
   const [hasPassport, setHasPassport] = useState(false);
   const [isMasterAdmin, setIsMasterAdmin] = useState(false);
+  const [studioAdmin, setStudioAdmin] = useState(false);
   const [isStudio, setIsStudio] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<AccountTab>("analytics");
@@ -421,10 +425,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
       : Promise.resolve();
 
     boot
-      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean }>("me"))
+      .then(() => accGet<{ user: AccountUser | null; access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean; studioAdmin?: boolean }>("me"))
       .then(async (res) => {
         if (res.access) setAccess(res.access);
         setIsMasterAdmin(res.isMasterAdmin === true);
+        setStudioAdmin(res.studioAdmin === true);
         setIsStudio(res.studio === true);
         if (res.user) {
           setUser(res.user);
@@ -578,10 +583,11 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         linkLogin={linkLogin}
         onLogin={(u) => {
           setUser(u);
-          accGet<{ access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean }>("me")
+          accGet<{ access?: AccessInfo; projects?: AccountProject[]; isMasterAdmin?: boolean; studio?: boolean; studioAdmin?: boolean }>("me")
             .then((r) => {
               if (r.access) setAccess(r.access);
               setIsMasterAdmin(r.isMasterAdmin === true);
+              setStudioAdmin(r.studioAdmin === true);
               setIsStudio(r.studio === true);
               const list = Array.isArray(r.projects) ? r.projects : [];
               setProjects(list);
@@ -718,6 +724,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           <div className="mt-4 space-y-1 border-t pt-4">
             <div className="space-y-1">
               {STUDIO_NAV.map((item) => {
+                if (item.id === "strategy" && !studioAdmin) return null;
                 const selected = visibleTab === "studio" && studioSection === item.id;
                 return (
                   <a

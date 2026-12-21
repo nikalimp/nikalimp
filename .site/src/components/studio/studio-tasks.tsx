@@ -75,9 +75,9 @@ export function StudioTasks({
   const [edit, open] = useState<Work>();
   const [client, choose] = useState(Number(params.client) || 0);
   const [owner, assign] = useState(0);
-  const [mode, filter] = useState(params.mode === "reports" ? "reports" : "open");
+  const [mode, filter] = useState(params.mode === "done" ? "done" : params.mode === "reports" ? "reports" : "open");
   const [view, setView] = useState<"kanban" | "list">(() => {
-    if (params.mode === "reports") return "list";
+    if (params.mode === "reports" || params.mode === "done") return "list";
     try {
       const saved = window.localStorage.getItem(VIEW_KEY);
       if (saved === "list" || saved === "kanban") return saved;
@@ -97,12 +97,14 @@ export function StudioTasks({
       // хранилище недоступно
     }
   };
-
   const load = useCallback(() => {
     fail(null);
     studioGet<Data>("tasks").then(set).catch(fail);
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (params.task) open(data?.tasks.find((t) => t.id === Number(params.task)));
+  }, [params.task, data]);
 
   const statuses = useMemo(
     () => (data?.statuses?.length ? data.statuses : DEFAULT_STATUSES),
@@ -120,7 +122,6 @@ export function StudioTasks({
     (code: string) => statuses.find((s) => s.code === code)?.title ?? FALLBACK_LABELS[code] ?? code,
     [statuses],
   );
-
   if (error) return <ErrorState error={error} onRetry={load} />;
   if (!data) return <Loading />;
 
@@ -526,6 +527,7 @@ export function StudioTasks({
           staff={staff}
           close={() => open(undefined)}
           saved={() => {
+            if (params.task) window.location.hash = "studio/strategy";
             open(undefined);
             load();
           }}
