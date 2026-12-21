@@ -403,7 +403,7 @@ export function StudioClients({
   );
 }
 
-type ClientData = { managerId: number | null; shared: boolean; client: Client; deals: Deal[]; history: HistoryEntry[] };
+type ClientData = { client: Client; deals: Deal[]; history: HistoryEntry[] };
 
 export function StudioClient({ id, role, staff, onOpenDeal, onBack }: { id: number; role: string; staff: StaffMember[]; onOpenDeal: (id: number) => void; onBack: () => void }) {
   const fetcher = useCallback(() => studioGet<ClientData>("client", { id }), [id]);
@@ -453,32 +453,6 @@ export function StudioClient({ id, role, staff, onOpenDeal, onBack }: { id: numb
         <ChevronLeft aria-hidden="true" /> К списку клиентов
       </Button>
       <a className="ml-2 text-sm text-brand hover:underline" href={"#studio/tasks?client=" + client.id}>Задачи</a>
-      {role === "admin" && !data.shared && (
-        <label className="flex flex-wrap items-center gap-3 text-sm">
-          Доступ менеджера
-          <select
-            className="rounded-md border bg-background p-2"
-            disabled={busy}
-            value={data.managerId ?? ""}
-            onChange={async (event) => {
-              const managerId = Number(event.target.value) || null;
-              setBusy(true);
-              try {
-                await studioPost("client_assign", { client_id: client.id, manager_id: managerId });
-                load();
-                toast({ title: managerId ? "Доступ передан менеджеру" : "Доступ менеджера отозван" });
-              } catch (err) {
-                toast({ title: "Не удалось изменить доступ", description: errText(err), tone: "error" });
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <option value="">Только администраторы</option>
-            {staff.filter((s) => s.role === "manager").map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </label>
-      )}
       <Section
         title={client.name}
         action={

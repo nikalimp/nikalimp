@@ -77,33 +77,6 @@ function mk_deal($db, $clientId, $title = 'Сайт', $stage = 'Лид', $uid = 
 
 $tests = array();
 
-$tests['Клиенты по назначению и отзыв доступа'] = function () {
-  $db=fresh(['100'=>'admin','200'=>'manager','300'=>'manager']);
-  $cid=mk_client($db)['id'];
-  $deal=mk_deal($db,$cid);
-  $task=['client_id'=>$cid,'owner_id'=>3,'title'=>'Проверка','description'=>'Описание','due'=>'2026-12-21'];
-  $tid=call($db,2,'task_save',$task)[1]['id'];
-  $record=['title'=>'Встреча','call_date'=>'2026-12-21','client_id'=>$cid];
-  $rid=call($db,2,'call_save',$record)[1]['id'];
-  $grant=['client_id'=>$cid,'manager_id'=>3];
-  eq(call($db,3,'client_assign',$grant)[0],403,'самоназначение запрещено');
-  eq(call($db,3,'tasks')[1]['tasks'],[],'ответственный не получает доступ автоматически');
-  eq(call($db,1,'client_assign',$grant)[0],200,'смена менеджера');
-  eq(call($db,3,'client',['id'=>$cid])[0],200,'новый менеджер');
-  foreach (['client'=>$cid,'deal'=>$deal['id'],'call'=>$rid,'client_save'=>$cid,'deal_move'=>$deal['id'],'call_save'=>$rid,'task_move'=>$tid,'task_save'=>$tid] as $action=>$id) {
-    eq(call($db,2,$action,['id'=>$id])[0],404,$action);
-  }
-  eq(call($db,2,'call_task_add',['call_id'=>$rid]+$task)[0],404,'задача из скрытой записи');
-  eq(call($db,2,'task_save',$task)[0],404,'новая задача чужому клиенту');
-  eq(call($db,2,'board')[1]['deals'],[],'скрытая сделка');
-  eq(call($db,2,'calendar',['meeting'=>'2026-12-21'])[1]['calls'],[],'календарь');
-  eq(call($db,2,'calls')[1]['clients'],[],'справочник клиентов');
-  eq(call($db,2,'tasks')[1]['tasks'],[],'задачи');
-  eq(call($db,1,'client_assign',['client_id'=>$cid,'manager_id'=>null])[0],200,'отзыв');
-  eq(call($db,3,'client',['id'=>$cid])[0],404,'бывший менеджер');
-  eq(call($db,1,'client',['id'=>$cid])[0],200,'администратор сохраняет доступ');
-};
-
 // --- Роли ------------------------------------------------------------------------------------------------
 $tests['роли: верный файл даёт роль по tg_id'] = function () {
   $db = fresh();
@@ -338,7 +311,7 @@ $tests['сделки: создать на открытом этапе'] = functi
   list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'stage_id' => stage_id($db, 'Закрыта')));
   eq($c, 400, 'нельзя создать на closed');
   list($c) = call($db, 2, 'deal_save', array('client_id' => 999, 'title' => 'X'));
-  eq($c, 404, 'нет клиента');
+  eq($c, 400, 'нет клиента');
   list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'amount' => -5));
   eq($c, 400, 'отрицательная сумма');
   list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'X', 'owner_id' => 3));
@@ -418,7 +391,7 @@ $tests['корзина: удаление клиента уносит сделк�
   list($c) = call($db, 2, 'deal', array('id' => $d['id']));
   eq($c, 404, 'менеджер: сделка 404');
   list($c) = call($db, 2, 'deal_save', array('client_id' => $cl['id'], 'title' => 'Новая'));
-  eq($c, 404, 'нельзя создать сделку на удалённого клиента');
+  eq($c, 400, 'нельзя создать сделку на удалённого клиента');
   list($c) = call($db, 1, 'deal_restore', array('id' => $d['id']));
   eq($c, 409, 'сделку удалённого клиента нельзя вернуть');
   list($c, $r) = call($db, 1, 'trash');
@@ -520,13 +493,11 @@ $tests['NikitOS: импорт создаёт клиента без сделки'
   ok(!isset($ext['evil']), 'лишние поля отброшены');
   eq(ext_deal($db),false,'отдельная воронка');
   eq(count(audit_rows($db, "actor_role = 'nikitos'")),1,'журнал клиента');
-  eq(call($db,2,'client',['id'=>$c['id']])[0],404,'импорт закрыт до назначения');
-  call($db,1,'client_assign',['client_id'=>$c['id'],'manager_id'=>2]);
   list($code, $r) = call($db, 2, 'client', array('id' => (int)$c['id']));
   eq($code, 200, 'менеджер видит карточку');
   eq($r['client']['ext']['stage']['n'], 6, 'карточка отдаёт снимок');
   eq($r['client']['synced'], true, 'метка NikitOS');
-  ok(in_array('NikitOS', array_column($r['history'],'actor'),true), 'автор в истории — NikitOS');
+  eq($r['history'][0]['actor'], 'NikitOS', 'автор в истории — NikitOS');
 };
 $tests['NikitOS: повтор без изменений не пишет журнал'] = function () {
   $db = fresh();
@@ -541,7 +512,6 @@ $tests['NikitOS: повтор без изменений не пишет журн
 $tests['NikitOS: сопровождение и архив не меняют ручную продажу'] = function () {
   $db=fresh();
   ext_sync($db,array(ext_item()));
-  call($db,1,'client_assign',['client_id'=>(int)$db->query('SELECT id FROM studio_clients')->fetchColumn(),'manager_id'=>2]);
   $d=mk_deal($db,(int)$db->query('SELECT id FROM studio_clients')->fetchColumn());
   foreach (array(10,11) as $stage) ext_sync($db,array(ext_item(array('stage'=>array('n'=>$stage)))));
   $after=studio_row($db,'studio_deals',$d['id']);
@@ -609,7 +579,6 @@ $tests['Отчёт: только свежий, без дублей, отправ
   $r=array('host'=>'uraldoma.ru','source'=>'weekly','date'=>'2026-12-13','summary'=>array('Итог'));
   file_put_contents($f,json_encode(array($r)));
   ext_sync($db,array($item));
-  call($db,1,'client_assign',['client_id'=>(int)$db->query('SELECT id FROM studio_clients')->fetchColumn(),'manager_id'=>2]);
   eq(call($db,2,'tasks')[1]['tasks'],array(),'старый пропущен');
   $r['date']='2026-12-20'; file_put_contents($f,json_encode(array($r)));
   ext_sync($db,array($item)); ext_sync($db,array($item));
@@ -620,6 +589,12 @@ $tests['Отчёт: только свежий, без дублей, отправ
   $row['status']='reviewed'; eq(call($db,2,'task_save',$row)[0],200,'проверено');
   $row['version']++; $row['status']='sent'; eq(call($db,2,'task_save',$row)[0],200,'отправлено вручную');
   eq(call($db,1,'tasks')[1]['tasks'][0]['sent_by'],2,'отправитель');
+  write_roles(['v'=>1,'roles'=>['100'=>'admin','200'=>'admin']]);
+  $GLOBALS['STUDIO_NOW']=strtotime('2026-12-27 08:00 UTC');
+  $r['date']='2026-12-27'; file_put_contents($f,json_encode([$r]));
+  ext_sync($db,[$item]);
+  eq(call($db,2,'tasks')[1]['tasks'][0]['owner_id'],2,'отчёт остаётся у сотрудника после смены роли');
+  eq(call($db,2,'client',['id'=>$row['client_id']])[0],200,'второй администратор видит клиента');
   date_default_timezone_set($tz);
   unset($GLOBALS['STUDIO_NOW']); unlink($f);
 };
@@ -627,7 +602,6 @@ $tests['NikitOS: правки Алёны живут, пока vault не изм�
   $db = fresh();
   ext_sync($db, array(ext_item()));
   $c = $db->query("SELECT * FROM studio_clients WHERE ext_key = 'nikitos:p-ural'")->fetch();
-  call($db,1,'client_assign',['client_id'=>(int)$db->query('SELECT id FROM studio_clients')->fetchColumn(),'manager_id'=>2]);
   call($db, 2, 'client_save', array('id' => (int)$c['id'], 'name' => 'УралДома', 'site' => 'uraldoma.ru', 'updated_at' => $c['updated_at']));
   ext_sync($db, array(ext_item()));
   eq($db->query("SELECT name FROM studio_clients WHERE id = " . (int)$c['id'])->fetchColumn(), 'УралДома', 'имя Алёны осталось');

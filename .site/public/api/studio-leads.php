@@ -250,12 +250,10 @@ function studio_do_lead_to_deal($ctx) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       ->execute(array($cf['name'], $cf['contact'], $cf['telegram'], $cf['site'], $cf['source'], $cf['notes'], studio_client_search($cf), $ctx['uid'], $now, $now));
     $clientId = (int)$db->lastInsertId();
-    studio_assign_created($ctx,$clientId);
     studio_log($ctx, 'create', 'client', $clientId, null, $cf);
     $client = studio_row($db, 'studio_clients', $clientId);
   } else {
     $clientId = (int)$client['id'];
-    studio_check_client($ctx,$clientId);
   }
 
   $pos = (int)$db->query('SELECT COALESCE(MAX(position), -1) + 1 FROM studio_deals WHERE stage_id = ' . (int)$stage['id'] . ' AND deleted_at IS NULL')->fetchColumn();

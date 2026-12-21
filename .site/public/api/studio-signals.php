@@ -214,12 +214,10 @@ function studio_do_signal_to_deal($ctx) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       ->execute(array($cf['name'], null, $cf['telegram'], null, $cf['source'], $cf['notes'], studio_client_search($cf), $ctx['uid'], $now, $now));
     $clientId = (int)$db->lastInsertId();
-    studio_assign_created($ctx,$clientId);
     studio_log($ctx, 'create', 'client', $clientId, null, $cf);
     $client = studio_row($db, 'studio_clients', $clientId);
   } else {
     $clientId = (int)$client['id'];
-    studio_check_client($ctx,$clientId);
   }
 
   $dealTitle = isset($in['title']) ? studio_text($in, 'title', 'Название сделки', 1, 160) : null;

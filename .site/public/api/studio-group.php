@@ -65,10 +65,6 @@ function studio_group_pull($db) {
   studio_db($db);
   studio_group_schema($db);
   // В общей группе доступны только данные внутреннего проекта.
-  return studio_scoped_read($db,0,function() use ($db) { return studio_group_context($db); });
-}
-
-function studio_group_context($db) {
   $chatId = studio_group_chat_id();
   if ($chatId === '') return array('pending' => array());
 
@@ -105,9 +101,13 @@ function studio_group_context($db) {
   $taskRows = $db->query("SELECT t.id, t.title, t.due, t.status, t.owner_id, c.name AS client
     FROM studio_tasks t
     JOIN studio_clients c ON c.id = t.client_id
-    WHERE c.deleted_at IS NULL AND t.status IN ('open', 'doing', 'waiting')
+    WHERE c.deleted_at IS NULL AND c.ext_key='nikitos:internal' AND t.status
+      IN ('open', 'doing', 'waiting')
+      AND NOT EXISTS (SELECT 1 FROM studio_call_tasks ct JOIN studio_calls sc ON sc.id=ct.call_id
+        WHERE ct.task_id=t.id AND (sc.client_id IS NULL OR sc.client_id<>t.client_id))
     ORDER BY t.due, t.id LIMIT 40")->fetchAll(PDO::FETCH_ASSOC);
   $tasks = array();
+
   foreach ($taskRows as $r) {
     $ow = isset($staffById[(int)$r['owner_id']]) ? $staffById[(int)$r['owner_id']] : null;
     $tasks[] = array(
@@ -126,17 +126,17 @@ function studio_group_context($db) {
   $agenda = $agSt->fetchAll(PDO::FETCH_ASSOC);
 
   $clients = $db->query('SELECT id, name, site, substr(COALESCE(notes, \'\'), 1, 200) AS notes
-    FROM studio_clients WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 60')->fetchAll(PDO::FETCH_ASSOC);
+    FROM studio_clients WHERE deleted_at IS NULL AND ext_key=\'nikitos:internal\' ORDER BY updated_at DESC LIMIT 60')->fetchAll(PDO::FETCH_ASSOC);
 
   $deals = $db->query('SELECT d.id, d.title, d.amount, c.name AS client, s.title AS stage
     FROM studio_deals d
     JOIN studio_clients c ON c.id = d.client_id
     JOIN studio_stages s ON s.id = d.stage_id
-    WHERE d.deleted_at IS NULL AND c.deleted_at IS NULL AND s.archived_at IS NULL
+    WHERE d.deleted_at IS NULL AND c.ext_key=\'nikitos:internal\' AND c.deleted_at IS NULL AND s.archived_at IS NULL
     ORDER BY d.updated_at DESC LIMIT 40')->fetchAll(PDO::FETCH_ASSOC);
 
   $calls = $db->query('SELECT id, title, call_date, substr(COALESCE(summary, \'\'), 1, 400) AS summary
-    FROM studio_calls WHERE deleted_at IS NULL ORDER BY call_date DESC, id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+    FROM studio_calls WHERE deleted_at IS NULL AND client_id IN (SELECT id FROM studio_clients WHERE ext_key=\'nikitos:internal\' AND deleted_at IS NULL) ORDER BY call_date DESC, id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
 
   return array(
     'chat_id' => $chatId,
