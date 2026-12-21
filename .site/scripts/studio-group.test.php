@@ -44,6 +44,8 @@ $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, name, created_at, 
 $rBad = studio_group_ingest($db, array('chat_id' => '-999', 'message_id' => 1, 'text' => 'Привет'));
 ok(!$rBad['ok'] && $rBad['status'] === 403, 'Чужая группа должна отклоняться');
 
+$blocked=studio_group_ingest($db,['chat_id'=>'-1005848618342','message_id'=>102,'from_tg_id'=>'888','text'=>'Проверка']);
+ok($blocked['status']===403,'Участник без роли не управляет Студией');
 // 2. Входящее сообщение из разрешённой группы сохраняется идемпотентно
 $r1 = studio_group_ingest($db, array(
   'chat_id' => '-1005848618342',
@@ -57,6 +59,7 @@ ok($r1['ok'] && $r1['saved'] === true, 'Первое сохранение дол
 $rDup = studio_group_ingest($db, array(
   'chat_id' => '-1005848618342',
   'message_id' => 101,
+  'from_tg_id' => '1002',
   'text' => 'дубль',
 ));
 ok($rDup['ok'] && $rDup['saved'] === false, 'Дубль message_id не должен сохраняться повторно');
@@ -92,6 +95,7 @@ $imp = studio_calls_import($db, array(
   'v' => 1,
   'calls' => array(
     array(
+      'internal' => true,
       'ext_id' => 'test-call-1',
       'title' => 'Планёрка понедельник',
       'call_date' => '2026-12-21',
@@ -114,6 +118,7 @@ $imp2 = studio_calls_import($db, array(
   'v' => 1,
   'calls' => array(
     array(
+      'internal' => true,
       'ext_id' => 'test-call-1',
       'title' => 'Планёрка понедельник',
       'call_date' => '2026-12-21',
@@ -123,6 +128,8 @@ $imp2 = studio_calls_import($db, array(
 ));
 ok($imp2['imported'] === 0 && count($sent) === 2, 'Повторный импорт звонка не должен слать повторное уведомление');
 
+studio_calls_import($db,['v'=>1,'calls'=>[['ext_id'=>'private','title'=>'Закрытая запись','call_date'=>'2026-12-21','summary'=>'Только для администратора']]]);
+ok(count($sent)===2,'Не отправлять неразмеченный звонок в группу');
 // 8. Уведомления по заявке, брифу, записи, заказу, регистрации
 studio_notify_lead(array('offer' => 'site', 'name' => 'Иван', 'contact' => '@ivan', 'site' => 'example.ru', 'task' => 'Нужен сайт', 'page' => '/'));
 studio_notify_brief(array('type' => 'Лендинг под продукт', 'sphere' => 'B2B', 'name' => 'Анна', 'telegram' => 'anna'));

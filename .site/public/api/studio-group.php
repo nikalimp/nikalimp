@@ -40,6 +40,9 @@ function studio_group_ingest($db, $in) {
   $text = studio_tg_cut($text, 4000);
   $replyTo = isset($in['reply_to_message_id']) && is_numeric($in['reply_to_message_id']) ? (int)$in['reply_to_message_id'] : null;
   $fromTgId = preg_replace('/[^0-9]/', '', (string)acc_v($in['from_tg_id'], ''));
+  if (!preg_match('/^[0-9]+$/D',(string)($in['from_tg_id'] ?? '')) || !studio_is_staff(['tg_id'=>$fromTgId])) {
+    return ['ok'=>false,'saved'=>false,'status'=>403,'error'=>'Нужен доступ сотрудника'];
+  }
   $fromUsername = acc_clean(ltrim((string)acc_v($in['from_username'], ''), '@'), 64);
   $fromName = acc_clean((string)acc_v($in['from_name'], ''), 120);
   $now = gmdate('Y-m-d\TH:i:s\Z');
@@ -61,6 +64,11 @@ function studio_group_ingest($db, $in) {
 function studio_group_pull($db) {
   studio_db($db);
   studio_group_schema($db);
+  // В общей группе доступны только данные внутреннего проекта.
+  return studio_scoped_read($db,0,function() use ($db) { return studio_group_context($db); });
+}
+
+function studio_group_context($db) {
   $chatId = studio_group_chat_id();
   if ($chatId === '') return array('pending' => array());
 
@@ -70,6 +78,9 @@ function studio_group_pull($db) {
     ORDER BY id ASC LIMIT 20');
   $st->execute(array($chatId));
   $pending = $st->fetchAll(PDO::FETCH_ASSOC);
+  $pending = array_values(array_filter($pending, function($row) {
+    return studio_is_staff(['tg_id'=>$row['from_tg_id']]);
+  }));
   if (!$pending) return array('pending' => array());
 
   $hst = $db->prepare('SELECT id, message_id, reply_to_message_id, from_tg_id, from_username, from_name, is_bot, text, created_at
@@ -77,7 +88,9 @@ function studio_group_pull($db) {
     WHERE chat_id = ?
     ORDER BY id DESC LIMIT 25');
   $hst->execute(array($chatId));
-  $history = array_reverse($hst->fetchAll(PDO::FETCH_ASSOC));
+  $history = array_values(array_filter(array_reverse($hst->fetchAll(PDO::FETCH_ASSOC)),function($row) {
+    return !$row['is_bot'] && studio_is_staff(['tg_id'=>$row['from_tg_id']]);
+  }));
 
   $now = studio_now();
   $today = gmdate('Y-m-d', $now + 10800);
@@ -203,7 +216,9 @@ function studio_group_apply($db, $payload) {
         $title = mb_substr(trim((string)($act['title'] ?? '')), 0, 160, 'UTF-8');
         if ($title === '') continue;
         $cid = $findClient($act['client_id'] ?? null, $act['client_name'] ?? null);
+        if (!$cid && (!empty($act['client_id']) || !empty($act['client_name']))) continue;
         if (!$cid) $cid = studio_calls_default_client($db);
+        if (!studio_group_shared($db,$cid)) continue;
         $role = ($act['owner_role'] ?? '') === 'manager' ? 'manager' : 'admin';
         $ownerId = $findOwner($role, $act['owner_name'] ?? null);
         $due = isset($act['due']) && studio_work_date($act['due']) ? $act['due'] : gmdate('Y-m-d', strtotime($today . ' UTC') + 2 * 86400);
@@ -224,11 +239,11 @@ function studio_group_apply($db, $payload) {
       } elseif ($type === 'complete_task') {
         $tid = isset($act['task_id']) && is_numeric($act['task_id']) ? (int)$act['task_id'] : 0;
         if ($tid <= 0) continue;
-        $st = $db->prepare('SELECT id, title, status FROM studio_tasks WHERE id = ?');
+        $st = $db->prepare('SELECT id, title, status, client_id FROM studio_tasks WHERE id = ? AND report_date IS NULL AND NOT EXISTS (SELECT 1 FROM studio_call_tasks ct JOIN studio_calls sc ON sc.id=ct.call_id WHERE ct.task_id=studio_tasks.id AND (sc.client_id IS NULL OR sc.client_id<>studio_tasks.client_id))');
         $st->execute(array($tid));
         $row = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$row || $row['status'] === 'done') continue;
-        $db->prepare("UPDATE studio_tasks SET status = 'done', updated_at = ? WHERE id = ?")->execute(array($at, $tid));
+        if (!$row || !studio_group_shared($db,$row['client_id']) || $row['status'] === 'done') continue;
+        $db->prepare("UPDATE studio_tasks SET status = 'done', version=version+1, updated_at = ? WHERE id = ?")->execute(array($at, $tid));
         studio_audit_write($db, null, 'bot', 'update', 'task', $tid, array('status' => $row['status']), array('status' => 'done'), null);
         $applied[] = array('type' => 'complete_task', 'id' => $tid, 'title' => $row['title']);
       } elseif ($type === 'add_agenda') {
@@ -251,7 +266,7 @@ function studio_group_apply($db, $payload) {
       } elseif ($type === 'add_client_note') {
         $note = mb_substr(trim((string)($act['note'] ?? '')), 0, 1000, 'UTF-8');
         $cid = $findClient($act['client_id'] ?? null, $act['client_name'] ?? null);
-        if ($note === '' || !$cid) continue;
+        if ($note === '' || !$cid || !studio_group_shared($db,$cid)) continue;
         $st = $db->prepare('SELECT id, name, notes FROM studio_clients WHERE id = ?');
         $st->execute(array($cid));
         $cl = $st->fetch(PDO::FETCH_ASSOC);
@@ -301,4 +316,10 @@ function studio_group_apply($db, $payload) {
     'sent' => $sent,
     'admin_tasks_created' => $adminTasksCreated,
   );
+}
+
+function studio_group_shared($db,$id) {
+  $q=$db->prepare("SELECT 1 FROM studio_clients WHERE id=? AND deleted_at IS NULL AND ext_key='nikitos:internal'");
+  $q->execute([$id]);
+  return (bool)$q->fetchColumn();
 }
