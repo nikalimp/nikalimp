@@ -87,6 +87,22 @@ function studio_do_calendar($ctx) {
     $q->execute(array_merge(array($meeting),$rules));
     $tasks = $q->fetchAll(PDO::FETCH_ASSOC);
   }
+  $calls = array();
+  $cq = $db->prepare('SELECT c.id, c.title, c.duration_sec, c.source, c.recording_url, c.summary,
+      (SELECT COUNT(*) FROM studio_call_tasks ct WHERE ct.call_id = c.id) AS task_count
+    FROM studio_calls c WHERE c.deleted_at IS NULL AND c.call_date = ? ORDER BY c.id DESC');
+  $cq->execute(array($meeting));
+  foreach ($cq->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $calls[] = array(
+      'id' => (int)$row['id'],
+      'title' => $row['title'],
+      'duration_sec' => $row['duration_sec'] !== null ? (int)$row['duration_sec'] : null,
+      'source' => $row['source'],
+      'recording_url' => $row['recording_url'],
+      'summary' => $row['summary'],
+      'task_count' => (int)$row['task_count'],
+    );
+  }
   return array('today'=>$today,'meeting'=>$meeting,'busy'=>studio_busy($now),'notes'=>$notes->fetchAll(PDO::FETCH_ASSOC),
-    'statuses'=>$rules,'tasks'=>$tasks);
+    'statuses'=>$rules,'tasks'=>$tasks,'calls'=>$calls);
 }

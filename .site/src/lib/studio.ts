@@ -126,6 +126,38 @@ export type StudioBooking = {
   deal_id: number | null;
 };
 
+export type StudioCallTask = {
+  id: number;
+  title: string;
+  description: string;
+  owner_id: number | null;
+  due: string;
+  status: string;
+  client_id: number;
+  client: string;
+};
+
+export type StudioCall = {
+  id: number;
+  ext_id: string | null;
+  title: string;
+  call_date: string;
+  duration_sec: number | null;
+  source: "local" | "tldv" | "manual";
+  recording_url: string | null;
+  participants: string | null;
+  summary: string;
+  transcript_len?: number;
+  transcript?: string;
+  client_id: number | null;
+  client_name: string | null;
+  deal_id: number | null;
+  is_meeting: boolean;
+  tasks?: StudioCallTask[];
+  created_at: string;
+  updated_at: string;
+};
+
 export type AuditRow = {
   id: number;
   at: string;
@@ -195,10 +227,10 @@ export function studioPost<T>(action: string, body: Record<string, unknown>): Pr
 
 // --- Адреса разделов ---------------------------------------------------------------------------------------
 
-export type StudioView = "calendar" | "tasks" | "leads" | "signals" | "board" | "deal" | "clients" | "client" | "stages" | "trash" | "journal";
+export type StudioView = "calendar" | "calls" | "tasks" | "leads" | "signals" | "board" | "deal" | "clients" | "client" | "stages" | "trash" | "journal";
 export type StudioRoute = { view: StudioView; id?: number; params: Record<string, string> };
 
-const LIST_VIEWS = new Set<StudioView>(["calendar", "tasks", "leads", "signals", "board", "clients", "stages", "trash", "journal"]);
+const LIST_VIEWS = new Set<StudioView>(["calendar", "calls", "tasks", "leads", "signals", "board", "clients", "stages", "trash", "journal"]);
 
 /** `#studio/deal/12`, `#studio/clients?q=…` → раздел. Неизвестное — доска, неверный id — список. */
 export function parseStudioRoute(hash: string): StudioRoute {

@@ -15,6 +15,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Mic,
   Network,
   Newspaper,
   SearchCheck,
@@ -92,10 +93,11 @@ const CLIENT_NAV: NavItem[] = [
 const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
-// Студия разнесена по смыслу на семь разделов. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "settings";
+// Студия разнесена по смыслу на восемь разделов. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "calls" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
   { id: "calendar", label: "Календарь", hash: "#studio/calendar", icon: Calendar, help: "Занятость команды и повестка планёрок." },
+  { id: "calls", label: "Записи звонков", hash: "#studio/calls", icon: Mic, help: "Записи планёрок и клиентских звонков: саммари, транскрипты и задачи команды." },
   { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
   { id: "leads", label: "Заявки", hash: "#studio/leads", icon: Inbox, help: "Входящие заявки с сайта и кабинета, записи на консультацию и перевод в сделку." },
   { id: "signals", label: "Сигналы", hash: "#studio/signals", icon: Zap, help: "Запросы из Telegram-чатов и веб-источников: разбор свайпами и перевод в сделку." },
@@ -108,6 +110,7 @@ function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
   if (view === "calendar") return "calendar";
+  if (view === "calls") return "calls";
   if (view === "tasks") return "tasks";
   if (view === "leads") return "leads";
   if (view === "signals") return "signals";
