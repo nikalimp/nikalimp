@@ -6,7 +6,7 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 7);
+define('STUDIO_SCHEMA', 8);
 require_once __DIR__ . '/studio-calendar.php';
 require_once __DIR__ . '/studio-calls.php';
 require_once __DIR__ . '/studio-work.php';
@@ -417,6 +417,12 @@ function studio_actions() {
     'call_task_add' => array('POST', 'manager'),
     'tasks' => array('GET', 'manager'),
     'task_save' => array('POST', 'manager'),
+    'task_move' => array('POST', 'manager'),
+    'task_statuses' => array('GET', 'manager'),
+    'task_status_save' => array('POST', 'manager'),
+    'task_status_reorder' => array('POST', 'manager'),
+    'task_status_archive' => array('POST', 'manager'),
+    'task_status_restore' => array('POST', 'manager'),
     'signals' => array('GET', 'manager'),
     'signal_status' => array('POST', 'manager'),
     'signal_to_deal' => array('POST', 'manager'),

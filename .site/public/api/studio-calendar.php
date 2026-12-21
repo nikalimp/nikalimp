@@ -32,11 +32,12 @@ function studio_agenda_rules($db) {
 function studio_do_agenda_rules($ctx) {
   $rules = $ctx['in']['statuses'] ?? null;
   if (!is_array($rules)) throw new StudioError(400,'Выберите статусы задач');
+  $db = $ctx['db'];
+  $valid = array_merge(studio_task_active_codes($db, true), array('reviewed'));
   foreach ($rules as $status) {
-    if (!in_array($status,array('open','doing','waiting','reviewed'),true)) throw new StudioError(400,'Неизвестный статус');
+    if (!in_array($status,$valid,true)) throw new StudioError(400,'Неизвестный статус');
   }
   $rules = array_values(array_unique($rules));
-  $db = $ctx['db'];
   $old = studio_agenda_rules($db);
   $db->prepare("INSERT OR REPLACE INTO studio_meta(k,v) VALUES ('agenda_rules',?)")->execute(array(json_encode($rules)));
   studio_log($ctx,'update','agenda_rules',0,$old,$rules);

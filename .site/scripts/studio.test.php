@@ -636,7 +636,7 @@ $tests['схема: база версии 1 получает столбцы ext_
   studio_db($db);
   $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
   ok(in_array('ext_json', $cols, true), 'ext_json есть');
-  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '7', 'схема 7');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '8', 'схема 8');
 };
 $tests['Сигналы: импорт, разбор, свайп-статусы и перевод в сделку'] = function () {
   $db = fresh();
@@ -831,6 +831,54 @@ $tests['звонки: список, создание, задачи, связь �
   // Админ может удалить запись
   eq(call($db, 1, 'call_delete', array('id' => $callId))[0], 200, 'админ удалил запись');
   eq(call($db, 2, 'call', array('id' => $callId))[0], 404, 'удалённая запись не открывается');
+};
+
+// --- Статусы задач и канбан (схема 8) -------------------------------------------------------------------
+$tests['статусы задач: создание, переименование, порядок, архив и перенос задачи'] = function () {
+  $db = fresh();
+  list($c, $r) = call($db, 2, 'task_statuses');
+  eq($c, 200, 'менеджер видит статусы задач');
+  eq(count($r['statuses']), 4, '4 базовых статуса');
+
+  // Создать кастомный статус
+  list($cs, $rs) = call($db, 2, 'task_status_save', array('title' => 'На проверке'));
+  eq($cs, 200, 'статус создан');
+  eq(count($rs['statuses']), 5, 'стало 5 статусов');
+  $customId = (int)$rs['id'];
+  $customCode = '';
+  foreach ($rs['statuses'] as $s) if ($s['id'] === $customId) $customCode = $s['code'];
+  ok($customCode !== '', 'код нового статуса задан');
+
+  // Переименовать
+  list($cr, $rr) = call($db, 2, 'task_status_save', array('id' => $customId, 'title' => 'Ревью'));
+  eq($cr, 200, 'статус переименован');
+
+  // Создать задачу и перенести в новый статус через task_move
+  $cid = mk_client($db)['id'];
+  list($ct, $rt) = call($db, 2, 'task_save', array(
+    'client_id' => $cid, 'owner_id' => 1, 'title' => 'Проверить канбан', 'description' => 'Тест', 'due' => '2026-12-25', 'status' => 'open',
+  ));
+  eq($ct, 200, 'задача создана');
+  $tid = (int)$rt['id'];
+
+  list($cm, $rm) = call($db, 2, 'task_move', array('id' => $tid, 'status' => $customCode, 'version' => 1));
+  eq($cm, 200, 'задача перенесена в новый статус');
+  eq($rm['status'], $customCode, 'статус обновился');
+  eq($rm['version'], 2, 'версия увеличилась');
+
+  // Нельзя архивировать статус с задачами
+  eq(call($db, 2, 'task_status_archive', array('id' => $customId))[0], 409, 'статус с задачами нельзя в архив');
+
+  // Переносим задачу обратно и архивируем статус
+  eq(call($db, 2, 'task_move', array('id' => $tid, 'status' => 'done', 'version' => 2))[0], 200, 'задача перенесена в done');
+  eq(call($db, 2, 'task_status_archive', array('id' => $customId))[0], 200, 'пустой статус ушёл в архив');
+  eq(call($db, 2, 'task_status_restore', array('id' => $customId))[0], 200, 'статус вернули из архива');
+
+  // Перестановка порядка
+  list($c2, $r2) = call($db, 2, 'task_statuses');
+  $ids = array_values(array_map(function ($s) { return $s['id']; }, $r2['statuses']));
+  $rev = array_reverse($ids);
+  eq(call($db, 2, 'task_status_reorder', array('ids' => $rev))[0], 200, 'порядок статусов обновлён');
 };
 
 // --- Статические проверки --------------------------------------------------------------------------------

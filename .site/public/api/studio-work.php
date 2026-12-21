@@ -11,6 +11,27 @@ function studio_work_schema($db) {
     report_date TEXT, reviewed_by INTEGER, sent_by INTEGER, sent_at TEXT, channel TEXT,
     created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(client_id, report_date))");
   $db->exec('CREATE INDEX IF NOT EXISTS studio_tasks_due ON studio_tasks(status,due,owner_id)');
+  $db->exec("CREATE TABLE IF NOT EXISTS studio_task_statuses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'open',
+    position INTEGER NOT NULL,
+    archived_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )");
+  if (!(int)$db->query('SELECT COUNT(*) FROM studio_task_statuses')->fetchColumn()) {
+    $at = studio_ts();
+    $seed = array(
+      array('open', 'К выполнению', 'open', 0),
+      array('doing', 'В работе', 'open', 1),
+      array('waiting', 'Ждём ответа', 'open', 2),
+      array('done', 'Готово', 'closed', 3),
+    );
+    $ins = $db->prepare('INSERT INTO studio_task_statuses(code,title,kind,position,created_at,updated_at) VALUES(?,?,?,?,?,?)');
+    foreach ($seed as $row) $ins->execute(array($row[0], $row[1], $row[2], $row[3], $at, $at));
+  }
   // Сохраняем исходные записи в корзине. Любая ручная правка защищает сделку.
   $rows = $db->query("SELECT id FROM studio_deals d WHERE ext_key LIKE 'nikitos:%'
     AND created_by=0 AND deleted_at IS NULL AND owner_id IS NULL AND outcome IS NULL
@@ -56,6 +77,123 @@ function studio_weekly_task($db,$cid,$site) {
   }
 }
 
+function studio_task_statuses_list($db) {
+  $rows = $db->query('SELECT s.*, (SELECT COUNT(*) FROM studio_tasks t JOIN studio_clients c ON c.id=t.client_id WHERE c.deleted_at IS NULL AND t.status=s.code) AS tasks
+    FROM studio_task_statuses s ORDER BY s.archived_at IS NOT NULL, s.position, s.id')->fetchAll(PDO::FETCH_ASSOC);
+  foreach ($rows as &$r) {
+    $r['id'] = (int)$r['id'];
+    $r['position'] = (int)$r['position'];
+    $r['tasks'] = (int)$r['tasks'];
+  }
+  unset($r);
+  return $rows;
+}
+
+function studio_task_active_codes($db, $openOnly = false) {
+  $sql = 'SELECT code FROM studio_task_statuses WHERE archived_at IS NULL' . ($openOnly ? " AND kind='open'" : '') . ' ORDER BY position, id';
+  return $db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function studio_do_task_statuses($ctx) {
+  return array('statuses' => studio_task_statuses_list($ctx['db']));
+}
+
+function studio_do_task_status_save($ctx) {
+  $db = $ctx['db']; $in = $ctx['in'];
+  $id = studio_id($in, 'id', false);
+  $title = studio_text($in, 'title', 'Название статуса', 1, 40);
+  $at = studio_ts();
+  if ($id) {
+    $st = $db->prepare('SELECT * FROM studio_task_statuses WHERE id=?');
+    $st->execute(array($id));
+    $old = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$old) throw new StudioError(404, 'Статус не найден');
+    $db->prepare('UPDATE studio_task_statuses SET title=?, updated_at=? WHERE id=?')->execute(array($title, $at, $id));
+    studio_log($ctx, 'update', 'task_status', $id, array('title' => $old['title']), array('title' => $title));
+  } else {
+    $closedPos = $db->query("SELECT MIN(position) FROM studio_task_statuses WHERE archived_at IS NULL AND kind='closed'")->fetchColumn();
+    $pos = $closedPos !== false && $closedPos !== null ? (int)$closedPos : (int)$db->query('SELECT COALESCE(MAX(position),-1)+1 FROM studio_task_statuses')->fetchColumn();
+    if ($closedPos !== false && $closedPos !== null) {
+      $db->prepare('UPDATE studio_task_statuses SET position=position+1 WHERE archived_at IS NULL AND position>=?')->execute(array($pos));
+    }
+    $code = 's_' . substr(bin2hex(random_bytes(4)), 0, 8);
+    $db->prepare("INSERT INTO studio_task_statuses(code,title,kind,position,created_at,updated_at) VALUES(?,?,'open',?,?,?)")
+      ->execute(array($code, $title, $pos, $at, $at));
+    $id = (int)$db->lastInsertId();
+    studio_log($ctx, 'create', 'task_status', $id, null, array('code' => $code, 'title' => $title));
+  }
+  return array('id' => $id, 'statuses' => studio_task_statuses_list($db));
+}
+
+function studio_do_task_status_reorder($ctx) {
+  $db = $ctx['db'];
+  $ids = isset($ctx['in']['ids']) && is_array($ctx['in']['ids']) ? array_map('intval', $ctx['in']['ids']) : null;
+  if (!$ids) throw new StudioError(400, 'Передайте порядок статусов', 'ids');
+  $active = array_map('intval', $db->query('SELECT id FROM studio_task_statuses WHERE archived_at IS NULL ORDER BY position, id')->fetchAll(PDO::FETCH_COLUMN));
+  $sortedIn = $ids; $sortedAct = $active;
+  sort($sortedIn); sort($sortedAct);
+  if ($sortedIn !== $sortedAct) throw new StudioError(400, 'Список статусов устарел. Обновите страницу', 'ids');
+  $at = studio_ts();
+  $upd = $db->prepare('UPDATE studio_task_statuses SET position=?, updated_at=? WHERE id=?');
+  foreach (array_values($ids) as $i => $sid) $upd->execute(array($i, $at, $sid));
+  studio_log($ctx, 'update', 'task_status', 0, array('order' => $active), array('order' => array_values($ids)));
+  return array('statuses' => studio_task_statuses_list($db));
+}
+
+function studio_do_task_status_archive($ctx) {
+  $db = $ctx['db'];
+  $id = studio_id($ctx['in'], 'id');
+  $st = $db->prepare('SELECT * FROM studio_task_statuses WHERE id=?');
+  $st->execute(array($id));
+  $row = $st->fetch(PDO::FETCH_ASSOC);
+  if (!$row) throw new StudioError(404, 'Статус не найден');
+  if ($row['archived_at']) return array('statuses' => studio_task_statuses_list($db));
+  if ($row['kind'] === 'closed') throw new StudioError(400, 'Статус для завершённых задач нельзя убрать в архив');
+  $openCount = (int)$db->query("SELECT COUNT(*) FROM studio_task_statuses WHERE archived_at IS NULL AND kind='open'")->fetchColumn();
+  if ($openCount <= 1) throw new StudioError(400, 'Должен остаться хотя бы один открытый статус');
+  $cnt = $db->prepare('SELECT COUNT(*) FROM studio_tasks t JOIN studio_clients c ON c.id=t.client_id WHERE c.deleted_at IS NULL AND t.status=?');
+  $cnt->execute(array($row['code']));
+  if ((int)$cnt->fetchColumn() > 0) throw new StudioError(409, 'Сначала перенесите задачи из этого статуса');
+  $at = studio_ts();
+  $db->prepare('UPDATE studio_task_statuses SET archived_at=?, updated_at=? WHERE id=?')->execute(array($at, $at, $id));
+  studio_log($ctx, 'update', 'task_status', $id, array('archived_at' => null), array('archived_at' => $at));
+  return array('statuses' => studio_task_statuses_list($db));
+}
+
+function studio_do_task_status_restore($ctx) {
+  $db = $ctx['db'];
+  $id = studio_id($ctx['in'], 'id');
+  $st = $db->prepare('SELECT * FROM studio_task_statuses WHERE id=?');
+  $st->execute(array($id));
+  $row = $st->fetch(PDO::FETCH_ASSOC);
+  if (!$row) throw new StudioError(404, 'Статус не найден');
+  if (!$row['archived_at']) return array('statuses' => studio_task_statuses_list($db));
+  $pos = (int)$db->query('SELECT COALESCE(MAX(position),-1)+1 FROM studio_task_statuses WHERE archived_at IS NULL')->fetchColumn();
+  $at = studio_ts();
+  $db->prepare('UPDATE studio_task_statuses SET archived_at=NULL, position=?, updated_at=? WHERE id=?')->execute(array($pos, $at, $id));
+  studio_log($ctx, 'update', 'task_status', $id, array('archived_at' => $row['archived_at']), array('archived_at' => null));
+  return array('statuses' => studio_task_statuses_list($db));
+}
+
+function studio_do_task_move($ctx) {
+  $db = $ctx['db']; $in = $ctx['in'];
+  $id = studio_id($in, 'id');
+  $st = $db->prepare('SELECT * FROM studio_tasks WHERE id=?');
+  $st->execute(array($id));
+  $old = $st->fetch(PDO::FETCH_ASSOC);
+  if (!$old) throw new StudioError(404, 'Задача не найдена');
+  if (($in['version'] ?? null) !== (int)$old['version']) throw new StudioError(409, 'Задачу изменили. Обновите список');
+  if (!empty($old['report_date'])) throw new StudioError(400, 'Статус отчёта меняется в карточке отчёта');
+  $status = trim((string)($in['status'] ?? ''));
+  $allowed = studio_task_active_codes($db);
+  if (!in_array($status, $allowed, true)) throw new StudioError(400, 'Недопустимый статус', 'status');
+  if ($old['status'] === $status) return array('id' => $id, 'version' => (int)$old['version'], 'status' => $status);
+  $at = studio_ts();
+  $db->prepare('UPDATE studio_tasks SET status=?, version=version+1, updated_at=? WHERE id=?')->execute(array($status, $at, $id));
+  studio_log($ctx, 'move', 'task', $id, array('status' => $old['status']), array('status' => $status));
+  return array('id' => $id, 'version' => (int)$old['version'] + 1, 'status' => $status);
+}
+
 function studio_do_tasks($ctx) {
   $db=$ctx['db'];
   $clients=$db->query('SELECT id,name,site,ext_json FROM studio_clients WHERE deleted_at IS NULL ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
@@ -70,7 +208,7 @@ function studio_do_tasks($ctx) {
   $deals=$db->query('SELECT id,client_id,title FROM studio_deals WHERE deleted_at IS NULL ORDER BY title')->fetchAll(PDO::FETCH_ASSOC);
   $tasks=$db->query("SELECT t.* FROM studio_tasks t JOIN studio_clients c ON c.id=t.client_id
     WHERE c.deleted_at IS NULL ORDER BY t.status IN ('done','sent'),t.due,t.id")->fetchAll(PDO::FETCH_ASSOC);
-  return array('tasks'=>$tasks,'clients'=>$clients,'deals'=>$deals,'today'=>gmdate('Y-m-d',studio_now()+10800));
+  return array('tasks'=>$tasks,'clients'=>$clients,'deals'=>$deals,'statuses'=>studio_task_statuses_list($db),'today'=>gmdate('Y-m-d',studio_now()+10800));
 }
 
 function studio_do_task_save($ctx) {
@@ -93,7 +231,8 @@ function studio_do_task_save($ctx) {
   if (!studio_work_date($due)) throw new StudioError(400,'Укажите дату срока');
   $status=$in['status']??'open';
   $report=!empty($old['report_date']);
-  $allowed=$report?array('open','doing','reviewed','sent'):array('open','doing','waiting','done');
+  $allowed=$report?array('open','doing','reviewed','sent'):studio_task_active_codes($db);
+  if (!$report && $old && !in_array($old['status'], $allowed, true)) $allowed[] = $old['status'];
   if (!in_array($status,$allowed,true)) throw new StudioError(400,'Недопустимый статус');
   $title=studio_text($in,'title','Задача',1,160);
   $desc=studio_text($in,'description','Описание',1,6000,true);

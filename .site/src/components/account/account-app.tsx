@@ -103,7 +103,7 @@ const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.
   { id: "signals", label: "Сигналы", hash: "#studio/signals", icon: Zap, help: "Запросы из Telegram-чатов и веб-источников: разбор свайпами и перевод в сделку." },
   { id: "deals", label: "Сделки", hash: "#studio", icon: KanbanSquare, help: "Доска сделок по этапам: поиск, карточка сделки, перенос между этапами и итог." },
   { id: "clients", label: "Клиенты", hash: "#studio/clients", icon: Users, help: "Клиенты студии: поиск, карточка клиента, его сделки и история изменений." },
-  { id: "settings", label: "Управление", hash: "#studio/stages", icon: Settings2, help: "Этапы доски. Администратору — ещё корзина удалённых записей и журнал изменений." },
+  { id: "settings", label: "Настройки", hash: "#studio/stages", icon: Settings2, help: "Этапы сделок и статусы задач. Администратору — ещё корзина удалённых записей и журнал изменений." },
 ];
 
 function readStudioSection(): StudioSection {
@@ -115,7 +115,7 @@ function readStudioSection(): StudioSection {
   if (view === "leads") return "leads";
   if (view === "signals") return "signals";
   if (view === "clients" || view === "client") return "clients";
-  if (view === "stages" || view === "trash" || view === "journal") return "settings";
+  if (view === "stages" || view === "task-statuses" || view === "trash" || view === "journal") return "settings";
   return "deals";
 }
 
