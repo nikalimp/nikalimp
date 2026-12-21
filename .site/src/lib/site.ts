@@ -9,7 +9,7 @@ export const site = {
     "Студия NikAlimp создаёт персональные и корпоративные сайты и продвигает бизнес в ответах нейросетей. Проверьте сайт бесплатно и получите план правок.",
   telegram: "https://t.me/nikitaaalimpiev",
   booking: "https://calendar.notion.so/meet/nikitaaalimpiev/30min", // запись на 30-минутную консультацию в Zoom
-  email: "nikitaaalimpiev@gmail.com",
+  email: "contact@nikalimp.ru",
   phone: "+7 (909) 019-97-80",
   phoneHref: "+79090199780",
   legal: { name: "Алимпиев Никита", status: "самозанятый, плательщик налога на профессиональный доход", inn: "667109362983" },
