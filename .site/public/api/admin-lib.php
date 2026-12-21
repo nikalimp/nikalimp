@@ -11,7 +11,6 @@ require_once __DIR__ . '/studio-calendar.php';
 require_once __DIR__ . '/studio-calls.php';
 require_once __DIR__ . '/studio-work.php';
 require_once __DIR__ . '/studio-signals.php';
-require_once __DIR__ . '/studio-access.php';
 require_once __DIR__ . '/studio-leads.php';
 define('STUDIO_IDLE', 12 * 3600);       // простой сессии сотрудника
 define('STUDIO_MAX_SESSION', 7 * 86400); // предел сессии в Студии с момента входа
@@ -117,7 +116,6 @@ function studio_staff($db) {
 
 function studio_db($db) {
   if (!empty($GLOBALS['STUDIO_READY'])) return;
-  studio_access_schema($db);
   $has = $db->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'studio_meta'")->fetchColumn();
   if ($has) {
     $v = $db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn();
@@ -441,7 +439,6 @@ function studio_actions() {
     'deal_restore' => array('POST', 'admin'),
     'clients' => array('GET', 'manager'),
     'client' => array('GET', 'manager'),
-    'client_assign' => array('POST', 'admin'),
     'client_save' => array('POST', 'manager'),
     'client_delete' => array('POST', 'admin'),
     'client_restore' => array('POST', 'admin'),
@@ -479,8 +476,7 @@ function studio_handle($db, $u, $method, $a, $in, $ip) {
   $write = $method === 'POST';
   try {
     if ($write) $db->exec('BEGIN IMMEDIATE');
-    if ($role === 'manager' && $write) studio_check_write($ctx, $a);
-    $res = $role === 'manager' && !$write ? studio_manager_read($ctx, $a) : call_user_func('studio_do_' . $a, $ctx);
+    $res = call_user_func('studio_do_' . $a, $ctx);
     if ($write) $db->exec('COMMIT');
     return array(200, $res);
   } catch (StudioError $e) {
@@ -719,10 +715,7 @@ function studio_do_client($ctx) {
   $c = studio_row($db, 'studio_clients', studio_id($ctx['in']));
   $st = $db->prepare('SELECT d.*, c.name AS client_name FROM studio_deals d JOIN studio_clients c ON c.id = d.client_id WHERE d.client_id = ? AND d.deleted_at IS NULL ORDER BY d.updated_at DESC');
   $st->execute(array($c['id']));
-  $assignment = $db->prepare('SELECT manager_id FROM studio_assignment WHERE client_id=?');
-  $assignment->execute([$c['id']]);
-  return array('managerId' => (int)$assignment->fetchColumn() ?: null, 'shared' => $c['ext_key']==='nikitos:internal',
-    'client' => studio_client_out($c), 'deals' => array_map('studio_deal_out', $st->fetchAll()), 'history' => studio_history($db, 'client', $c['id']));
+  return array('client' => studio_client_out($c), 'deals' => array_map('studio_deal_out', $st->fetchAll()), 'history' => studio_history($db, 'client', $c['id']));
 }
 
 function studio_do_client_save($ctx) {
@@ -735,7 +728,6 @@ function studio_do_client_save($ctx) {
     $db->prepare('INSERT INTO studio_clients (name, contact, telegram, site, source, notes, search, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       ->execute(array($f['name'], $f['contact'], $f['telegram'], $f['site'], $f['source'], $f['notes'], studio_client_search($f), $ctx['uid'], $now, $now));
     $id = (int)$db->lastInsertId();
-    studio_assign_created($ctx, $id);
     studio_log($ctx, 'create', 'client', $id, null, $f);
   } else {
     $row = studio_row($db, 'studio_clients', $id);
