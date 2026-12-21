@@ -204,7 +204,8 @@ function studio_do_call_save($ctx) {
       ->execute(array($title, $date, $duration, $source, $url, $participants, $summary, $transcript, $cid, $deal, $ctx['uid'], $at, $at));
     $id = (int)$db->lastInsertId();
     studio_log($ctx, 'create', 'call', $id, null, array('title' => $title, 'call_date' => $date, 'source' => $source));
-    if ($summary !== '' && function_exists('studio_notify_call')) {
+    if ($cid && $summary !== '' && function_exists('studio_notify_call') &&
+        studio_row($db,'studio_clients',$cid)['ext_key'] === 'nikitos:internal') {
       studio_notify_call(array('title' => $title, 'call_date' => $date, 'participants' => $participants, 'summary' => $summary));
     }
   }
@@ -327,12 +328,16 @@ function studio_calls_import($db, $payload) {
       $transcript = mb_substr(trim((string)($item['transcript'] ?? '')), 0, 150000, 'UTF-8');
       $cid = $findClient($item['client_site'] ?? null, $item['client_name'] ?? null);
 
+      // Только явно общие планёрки можно пересылать в рабочую группу.
+      $shared = !empty($item['internal']) && $item['internal'] === true && empty($item['client_site']) && empty($item['client_name']);
+      if ($shared) $cid = studio_calls_default_client($db);
       $isNewCall = false;
-      $st = $db->prepare('SELECT id, deleted_at FROM studio_calls WHERE ext_id = ?');
+      $st = $db->prepare('SELECT id, deleted_at, client_id FROM studio_calls WHERE ext_id = ?');
       $st->execute(array($extId));
       $existing = $st->fetch(PDO::FETCH_ASSOC);
       if ($existing) {
         $callId = (int)$existing['id'];
+        if ($existing['client_id']) $cid = (int)$existing['client_id'];
         if (!$existing['deleted_at']) {
           $db->prepare('UPDATE studio_calls SET title=?, call_date=?, duration_sec=COALESCE(?, duration_sec), recording_url=COALESCE(?, recording_url), participants=CASE WHEN ?!="" THEN ? ELSE participants END, summary=CASE WHEN ?!="" THEN ? ELSE summary END, transcript=CASE WHEN ?!="" THEN ? ELSE transcript END, client_id=COALESCE(client_id, ?), updated_at=? WHERE id=?')
             ->execute(array($title, $date, $duration, $url, $participants, $participants, $summary, $summary, $transcript, $transcript, $cid, $at, $callId));
@@ -358,6 +363,7 @@ function studio_calls_import($db, $payload) {
           $dup->execute(array($callId, $tTitle));
           if ($dup->fetchColumn()) continue;
           $tCid = $findClient($t['client_site'] ?? null, $t['client_name'] ?? null);
+          if ($tCid || !empty($t['client_site']) || !empty($t['client_name'])) $shared=false;
           if (!$tCid) $tCid = $cid ? $cid : studio_calls_default_client($db);
           $ownerId = $findOwner($t['owner_role'] ?? null, $t['owner_name'] ?? null);
           $due = isset($t['due']) && studio_work_date($t['due']) ? $t['due'] : gmdate('Y-m-d', strtotime($date . ' UTC') + 3 * 86400);
@@ -372,7 +378,7 @@ function studio_calls_import($db, $payload) {
           $tasksCreated++;
         }
       }
-      if ($isNewCall && ($summary !== '' || !empty($createdForCall))) {
+      if ($shared && $isNewCall && ($summary !== '' || !empty($createdForCall))) {
         $notifyQueue[] = array(
           'call' => array('title' => $title, 'call_date' => $date, 'participants' => $participants, 'summary' => $summary),
           'tasks' => $createdForCall,

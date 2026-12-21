@@ -63,7 +63,10 @@ function studio_weekly_task($db,$cid,$site) {
     $check->execute(array($cid,$week));
     if ($check->fetchColumn()) return;
     $managers=array_values(array_filter(studio_staff($db),function($u){return $u['role']==='manager';}));
-    $owner=count($managers)===1 ? $managers[0]['id'] : null;
+    $assigned=$db->prepare('SELECT manager_id FROM studio_assignment WHERE client_id=?');
+    $assigned->execute([$cid]);
+    $uid=(int)$assigned->fetchColumn();
+    $owner=in_array($uid,array_column($managers,'id'),true) ? $uid : null;
     $summary=array('Отчёт за '.studio_ext_str($r['period']??$week,100));
     foreach (array_slice((array)($r['summary']??array()),0,5) as $line) {
       if (is_string($line)) $summary[]=studio_ext_str($line,600);
