@@ -518,6 +518,35 @@ $tests['NikitOS: сопровождение и архив не меняют ру
   eq($after['outcome'],null,'нет автоматической победы');
   eq((int)$after['stage_id'],(int)$d['stage_id'],'этап не изменён');
 };
+$tests['Календарь и повестка: доступ, Москва, комментарии и правила'] = function () {
+  $db=fresh(); $now=strtotime('2026-12-21 08:30 UTC'); $GLOBALS['STUDIO_NOW']=$now;
+  $file=ACC_DIR.'/studio-busy.json';
+  try {
+    eq(call($db,3,'calendar')[0],403,'клиент не видит календарь');
+    eq(call($db,3,'agenda_add')[0],403,'клиент не пишет');
+    eq(call($db,2,'agenda_rules')[0],403,'правила только администратору');
+    eq(call($db,2,'calendar')[1]['meeting'],'2026-12-21','идёт планёрка');
+    $GLOBALS['STUDIO_NOW']=$now+1800;
+    eq(call($db,2,'calendar')[1]['meeting'],'2026-12-25','после полудня следующая встреча');
+    $GLOBALS['STUDIO_NOW']=$now;
+    $in=array('meeting'=>'2026-12-21','body'=>'Проверить договор');
+    eq(call($db,2,'agenda_add',array('meeting'=>'2026-12-22')+$in)[0],400,'неверный день');
+    eq(call($db,2,'agenda_add',array('body'=>' ')+$in)[0],400,'пустой текст');
+    eq(call($db,2,'agenda_add',$in)[0],200,'комментарий');
+    eq(call($db,1,'calendar')[1]['notes'][0]['author'],2,'автор');
+    eq(call($db,1,'calendar',array('meeting'=>'2026-12-25'))[1]['notes'],array(),'комментарии по датам');
+    $client=mk_client($db);
+    $task=array('title'=>'Тест','description'=>'Описание','owner_id'=>2,'client_id'=>$client['id'],'due'=>'2026-12-21');
+    eq(call($db,1,'task_save',$task)[0],200,'задача');
+    eq(call($db,1,'calendar')[1]['tasks'],array(),'автоподбор выключен');
+    eq(call($db,1,'agenda_rules',array('statuses'=>array('sent')))[0],400,'отправленные исключены');
+    eq(call($db,1,'agenda_rules',array('statuses'=>array('open')))[0],200,'выбор статусов');
+    eq(count(call($db,2,'calendar')[1]['tasks']),1,'общие правила');
+    file_put_contents($file,json_encode(array('at'=>$now,'from'=>$now-36000,'to'=>$now+86400,'people'=>array(array(array($now,$now+120,'secret')),null))));
+    eq(studio_busy($now)['people'],array(array(array($now,$now+120)),null),'только интервалы');
+    eq(studio_busy($now+7201),null,'устаревшие интервалы скрыты');
+  } finally {unset($GLOBALS['STUDIO_NOW']);@unlink($file);}
+};
 $tests['Задачи: проверка связей, сроков, владельца, конфликта и закрытия'] = function () {
   $db=fresh(); $c=mk_client($db); $d=mk_deal($db,$c['id']);
   $f=array('title'=>'Проверить','description'=>'Сверить с планом','owner_id'=>2,'client_id'=>$c['id'],'deal_id'=>$d['id'],'due'=>'2027-01-01');
@@ -607,7 +636,7 @@ $tests['схема: база версии 1 получает столбцы ext_
   studio_db($db);
   $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
   ok(in_array('ext_json', $cols, true), 'ext_json есть');
-  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '5', 'схема 5');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '6', 'схема 6');
 };
 $tests['Сигналы: импорт, разбор, свайп-статусы и перевод в сделку'] = function () {
   $db = fresh();
@@ -717,7 +746,7 @@ $tests['код: никто не пишет roles.json и не правит жу�
   }
 };
 $tests['код: SQL совместим с SQLite 3.26'] = function () {
-  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php', 'studio-leads.php') as $n) {
+  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php', 'studio-leads.php','studio-calendar.php') as $n) {
     $src = file_get_contents(__DIR__ . '/../public/api/' . $n);
     ok(!preg_match('/\bRETURNING\b|DROP\s+COLUMN|->>|\)\s*STRICT\b/i', $src), "$n: нет RETURNING, DROP COLUMN, ->>, STRICT");
   }

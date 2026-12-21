@@ -48,7 +48,7 @@ import { ProjectSwitcher } from "./project-switcher";
 import { ReportsTab } from "./reports-tab";
 import { SemanticsTab } from "./semantics-tab";
 import { SitemapTab } from "./sitemap-tab";
-import { AdminZone, ClientLocked, ClientZone, ZoneLabel } from "./zones";
+import { ClientLocked } from "./zones";
 import {
   accGet,
   accPost,
@@ -92,9 +92,10 @@ const CLIENT_NAV: NavItem[] = [
 const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
-// Студия разнесена по смыслу на шесть разделов. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "deals" | "leads" | "signals" | "clients" | "tasks" | "settings";
+// Студия разнесена по смыслу на семь разделов. Адреса — #studio/… (specs/studio.md §8).
+type StudioSection = "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
+  { id: "calendar", label: "Календарь", hash: "#studio/calendar", icon: Calendar, help: "Занятость команды и повестка планёрок." },
   { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
   { id: "leads", label: "Заявки", hash: "#studio/leads", icon: Inbox, help: "Входящие заявки с сайта и кабинета, записи на консультацию и перевод в сделку." },
   { id: "signals", label: "Сигналы", hash: "#studio/signals", icon: Zap, help: "Запросы из Telegram-чатов и веб-источников: разбор свайпами и перевод в сделку." },
@@ -106,6 +107,7 @@ const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.
 function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
+  if (view === "calendar") return "calendar";
   if (view === "tasks") return "tasks";
   if (view === "leads") return "leads";
   if (view === "signals") return "signals";
@@ -676,8 +678,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
         })}
 
         <div className="mt-4 space-y-1 border-t pt-4">
-          <ZoneLabel kind="client" className="px-2.5 pb-1" />
-          <div className="space-y-0.5 rounded-lg border border-brand/25 bg-brand-bg/60 p-1">
+          <div className="space-y-1">
             {CLIENT_NAV.map((item) => {
               const selected = visibleTab === item.id;
               const open = hasPassport;
@@ -690,14 +691,14 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                   onClick={() => selectTab(item.id)}
                   className={cn(
                     NAV_ITEM,
-                    selected ? "bg-background font-medium text-foreground shadow-xs" : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                    selected ? "bg-brand font-medium text-white dark:text-black" : "bg-brand-bg text-brand hover:bg-brand/15",
                   )}
                 >
-                  <item.icon className="size-4 shrink-0 text-brand" />
+                  <item.icon className="size-4 shrink-0" />
                   {item.label}
                   <NavHint
                     icon={open ? LockOpen : Lock}
-                    className={open ? "text-brand" : "text-muted-foreground"}
+                    className="text-current"
                     hint={
                       open
                         ? "Открыто: проект на сопровождении студии. Раздел доступен только клиентам."
@@ -712,8 +713,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
 
         {isStudio && (
           <div className="mt-4 space-y-1 border-t pt-4">
-            <ZoneLabel kind="admin" className="px-2.5 pb-1" />
-            <div className="zone-admin space-y-0.5 rounded-lg border p-1">
+            <div className="space-y-1">
               {STUDIO_NAV.map((item) => {
                 const selected = visibleTab === "studio" && studioSection === item.id;
                 return (
@@ -722,7 +722,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                     href={item.hash}
                     aria-current={selected ? "page" : undefined}
                     onClick={() => setMobileNav(false)}
-                    className={cn(NAV_ITEM, selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground")}
+                    className={cn(NAV_ITEM, "zone-admin hover:opacity-85", selected && "font-semibold ring-2 ring-brand ring-inset")}
                   >
                     <item.icon className={cn("size-4 shrink-0", selected ? "text-brand" : "text-muted-foreground")} />
                     {item.label}
@@ -872,7 +872,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
               </div>
             )}
             {CLIENT_TABS.has(visibleTab) && hasPassport && !dataLoading && (
-              <ClientZone>
+              <>
                 {visibleTab === "collections" && (
                   <CollectionCards
                     key={activeProject?.id ?? 0}
@@ -892,12 +892,10 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
                     projectId={activeProject?.id ?? 0}
                   />
                 )}
-              </ClientZone>
+              </>
             )}
             {visibleTab === "studio" && (
-              <AdminZone>
-                <StudioApp />
-              </AdminZone>
+              <StudioApp />
             )}
             {visibleTab === "profile" && (
               <ProfileTab

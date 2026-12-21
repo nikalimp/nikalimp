@@ -66,3 +66,7 @@ test("переход к задачам клиента и сделки сохра
   assert.deepEqual(parseStudioRoute(hash), {view:"tasks",params:{client:"4",deal:"5"}});
   assert.equal(studioHash(parseStudioRoute(hash)),hash);
 });
+
+test("календарь открывается по прямой ссылке", () => {
+  assert.equal(studioHash(parseStudioRoute("#studio/calendar")), "#studio/calendar");
+});

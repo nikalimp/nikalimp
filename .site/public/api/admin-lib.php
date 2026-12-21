@@ -6,7 +6,8 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 5);
+define('STUDIO_SCHEMA', 6);
+require_once __DIR__ . '/studio-calendar.php';
 require_once __DIR__ . '/studio-work.php';
 require_once __DIR__ . '/studio-signals.php';
 require_once __DIR__ . '/studio-leads.php';
@@ -171,6 +172,7 @@ function studio_db($db) {
     studio_work_schema($db);
     studio_signals_schema($db);
     studio_leads_schema($db);
+    studio_calendar_schema($db);
     $db->prepare("INSERT OR REPLACE INTO studio_meta (k, v) VALUES ('schema', ?)")->execute(array((string)STUDIO_SCHEMA));
     $db->exec('COMMIT');
   } catch (Throwable $e) {
@@ -403,6 +405,9 @@ function studio_like($q) {
 /** Действие => [метод, минимальная роль]. Ни одно действие не работает с ролями. */
 function studio_actions() {
   return array(
+    'calendar' => array('GET', 'manager'),
+    'agenda_add' => array('POST', 'manager'),
+    'agenda_rules' => array('POST', 'admin'),
     'tasks' => array('GET', 'manager'),
     'task_save' => array('POST', 'manager'),
     'signals' => array('GET', 'manager'),
