@@ -25,6 +25,15 @@ type Agenda = {
     due: string;
     owner_id: number | null;
   }[];
+  calls?: {
+    id: number;
+    title: string;
+    duration_sec: number | null;
+    source: string;
+    recording_url: string | null;
+    summary: string;
+    task_count: number;
+  }[];
 };
 const labels = {
   open: "К выполнению",
@@ -303,6 +312,41 @@ export function StudioCalendar({
           Добавить в повестку
         </Button>
       </form>
+      <h3 className="font-semibold">Записи этой встречи</h3>
+      {data.calls && data.calls.length > 0 ? (
+        <div className="space-y-2">
+          {data.calls.map((c) => (
+            <div key={c.id} className="rounded-md border bg-card p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <a href={"#studio/calls?id=" + c.id} className="font-medium hover:underline">
+                  {c.title}
+                </a>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {c.task_count > 0 && <span>{c.task_count} зад.</span>}
+                  {c.recording_url && (
+                    <a
+                      href={c.recording_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-foreground"
+                    >
+                      Открыть аудио
+                    </a>
+                  )}
+                </div>
+              </div>
+              {c.summary && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{c.summary}</p>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Записей за эту дату пока нет.{" "}
+          <a href={"#studio/calls?new=" + meeting} className="underline hover:text-foreground">
+            Добавить запись
+          </a>
+        </p>
+      )}
       <h3 className="font-semibold">Задачи к планёрке</h3>
       {meeting < today ? (
         <p>Для прошедших встреч сохраняются комментарии.</p>

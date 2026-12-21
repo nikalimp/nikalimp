@@ -6,8 +6,9 @@
 // Прямой запрос к файлу ничего не делает.
 if (basename(isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : '') === basename(__FILE__)) { http_response_code(404); exit; }
 
-define('STUDIO_SCHEMA', 6);
+define('STUDIO_SCHEMA', 7);
 require_once __DIR__ . '/studio-calendar.php';
+require_once __DIR__ . '/studio-calls.php';
 require_once __DIR__ . '/studio-work.php';
 require_once __DIR__ . '/studio-signals.php';
 require_once __DIR__ . '/studio-leads.php';
@@ -173,6 +174,7 @@ function studio_db($db) {
     studio_signals_schema($db);
     studio_leads_schema($db);
     studio_calendar_schema($db);
+    studio_calls_schema($db);
     $db->prepare("INSERT OR REPLACE INTO studio_meta (k, v) VALUES ('schema', ?)")->execute(array((string)STUDIO_SCHEMA));
     $db->exec('COMMIT');
   } catch (Throwable $e) {
@@ -408,6 +410,11 @@ function studio_actions() {
     'calendar' => array('GET', 'manager'),
     'agenda_add' => array('POST', 'manager'),
     'agenda_rules' => array('POST', 'admin'),
+    'calls' => array('GET', 'manager'),
+    'call' => array('GET', 'manager'),
+    'call_save' => array('POST', 'manager'),
+    'call_delete' => array('POST', 'admin'),
+    'call_task_add' => array('POST', 'manager'),
     'tasks' => array('GET', 'manager'),
     'task_save' => array('POST', 'manager'),
     'signals' => array('GET', 'manager'),

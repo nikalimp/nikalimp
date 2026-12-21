@@ -357,6 +357,13 @@ CREATE TABLE studio_proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, deal_id INT
 2. Статусы (`new`, `accepted`, `rejected`) и связь со сделкой (`deal_id`) хранятся в таблице `studio_lead_state` по ключу `s-<sha1>` (для `leads.jsonl`) или `b-<id>` (для `bookings`).
 3. Действия API (`manager` и `admin`): `GET leads`, `POST lead_status`, `POST lead_to_deal` (находит клиента по Telegram или сайту либо создаёт нового, открывает сделку на первом этапе и помечает заявку `accepted`).
 
+### 10.6. Записи звонков, схема 7
+
+1. Раздел «Записи звонков» (`#studio/calls`) в зоне «Администраторам» хранит планёрки и клиентские звонки в `studio_calls` и связь с задачами команды в `studio_call_tasks`.
+2. Действия API: `GET calls`, `GET call`, `POST call_save` (`manager` и `admin`, тело до 256 КБ под полный транскрипт), `POST call_task_add` (`manager` и `admin`), `POST call_delete` (`admin`).
+3. Связь с календарём: `GET calendar` возвращает записи за дату планёрки; карточка звонка показывает повестку `studio_agenda` за ту же дату.
+4. Плагин NikitOS выгружает локальные записи (аудио в Google Диск, расшифровка через `gigaam-voice`, саммари и задачи через LLM) по SSH через `studio_calls_import()`. Функция идемпотентна по `ext_id` и возвращает открытые задачи с ответственным `admin` для синхронизации в личный Todoist Ника.
+
 ## 11. Бэкап базы (не в первом срезе, решает Ник)
 | | Вариант А: копия на Mac раз в сутки | Вариант Б: без копии на Mac |
 |---|---|---|

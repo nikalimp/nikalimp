@@ -27,7 +27,8 @@ if ($guard) studio_out($guard[0], array('error' => $guard[1]));
 $in = array();
 if ($method === 'POST') {
   $raw = file_get_contents('php://input');
-  if (strlen($raw) > 65536) studio_out(413, array('error' => 'Слишком большой запрос'));
+  $limit = $a === 'call_save' ? 262144 : 65536;
+  if (strlen($raw) > $limit) studio_out(413, array('error' => 'Слишком большой запрос'));
   $in = json_decode($raw, true);
   if (!is_array($in)) studio_out(400, array('error' => 'Неверный JSON'));
 } else {

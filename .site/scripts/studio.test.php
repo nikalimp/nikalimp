@@ -636,7 +636,7 @@ $tests['схема: база версии 1 получает столбцы ext_
   studio_db($db);
   $cols = array_column($db->query('PRAGMA table_info(studio_clients)')->fetchAll(), 'name');
   ok(in_array('ext_json', $cols, true), 'ext_json есть');
-  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '6', 'схема 6');
+  eq($db->query("SELECT v FROM studio_meta WHERE k = 'schema'")->fetchColumn(), '7', 'схема 7');
 };
 $tests['Сигналы: импорт, разбор, свайп-статусы и перевод в сделку'] = function () {
   $db = fresh();
@@ -733,6 +733,106 @@ $tests['Заявки и записи на консультацию: список
   @unlink(LEADS_DIR . '/leads.jsonl');
 };
 
+// --- Записи звонков (схема 7) ---------------------------------------------------------------------------
+$tests['звонки: список, создание, задачи, связь с календарём и импорт'] = function () {
+  $db = fresh();
+  // Гость и клиент не имеют доступа
+  eq(call($db, 3, 'calls')[0], 403, 'клиенту записи недоступны');
+  eq(call($db, 2, 'calls')[0], 200, 'менеджер видит записи');
+
+  // Создание записи вручную (например, сегодняшняя планёрка)
+  list($cs, $rs) = call($db, 2, 'call_save', array(
+    'title' => 'Планёрка 21 декабря',
+    'call_date' => '2026-12-21',
+    'duration_sec' => 2700,
+    'source' => 'tldv',
+    'recording_url' => 'https://tldv.io/app/meetings/test-123',
+    'participants' => 'Ник, Алёна',
+    'summary' => 'Обсудили записи звонков и кнопку треда.',
+    'transcript' => 'Ник: сделаем запись звонков. Алёна: хорошо.',
+  ));
+  eq($cs, 200, 'запись создана');
+  $callId = (int)$rs['id'];
+  ok($callId > 0, 'id записи > 0');
+
+  // Проверка валидации URL
+  eq(call($db, 2, 'call_save', array('title' => 'Тест', 'call_date' => '2026-12-21', 'recording_url' => 'javascript:alert(1)'))[0], 400, 'неверный URL отклонён');
+
+  // Связь с календарём: запись видна в планёрке 2026-12-21
+  list($cc, $rc) = call($db, 2, 'calendar', array('meeting' => '2026-12-21'));
+  eq($cc, 200, 'календарь ответил');
+  eq(count($rc['calls']), 1, 'в календаре 1 запись за дату планёрки');
+  eq($rc['calls'][0]['id'], $callId, 'id записи совпадает');
+
+  // Добавление задачи со звонка (без клиента -> создаётся внутренний клиент Студия NikAlimp)
+  list($ct, $rt) = call($db, 2, 'call_task_add', array(
+    'call_id' => $callId,
+    'title' => 'Проверить транскрипт',
+    'owner_id' => 1,
+    'due' => '2026-12-22',
+  ));
+  eq($ct, 200, 'задача со звонка создана');
+  ok((int)$rt['id'] > 0, 'id задачи > 0');
+
+  // Карточка звонка отдаёт транскрипт и задачи
+  list($cd, $rd) = call($db, 2, 'call', array('id' => $callId));
+  eq($cd, 200, 'карточка звонка открыта');
+  eq(count($rd['tasks']), 1, '1 привязанная задача');
+  ok(strpos($rd['call']['transcript'], 'сделаем запись звонков') !== false, 'транскрипт возвращён');
+
+  // Удалять запись может только админ
+  eq(call($db, 2, 'call_delete', array('id' => $callId))[0], 403, 'менеджер не удаляет запись');
+
+  // Импорт из NikitOS: идемпотентный + admin_tasks содержит только задачи админа (Ника)
+  $imp = studio_calls_import($db, array(
+    'v' => 1,
+    'calls' => array(
+      array(
+        'ext_id' => 'rec-demo-1',
+        'title' => 'Пятничная планёрка',
+        'call_date' => '2026-12-25',
+        'duration_sec' => 1800,
+        'source' => 'local',
+        'recording_url' => 'https://drive.google.com/file/d/demo/view',
+        'participants' => 'Ник, Алёна',
+        'summary' => 'Подвели итоги недели.',
+        'transcript' => 'Ник: настроим синк. Алёна: напишу клиенту.',
+        'tasks' => array(
+          array('title' => 'Настроить синк', 'owner_role' => 'admin', 'due' => '2026-12-26'),
+          array('title' => 'Написать клиенту', 'owner_role' => 'manager', 'due' => '2026-12-26'),
+        ),
+      ),
+    ),
+  ));
+  eq($imp['imported'], 1, 'импортирована 1 запись');
+  eq($imp['tasks_created'], 2, 'создано 2 задачи');
+  // В admin_tasks только задачи Ника (id=1), без задачи Алёны (id=2)
+  $adminTitles = array_map(function ($x) { return $x['title']; }, $imp['admin_tasks']);
+  ok(in_array('Настроить синк', $adminTitles, true), 'задача Ника попала в admin_tasks');
+  ok(!in_array('Написать клиенту', $adminTitles, true), 'задача Алёны НЕ попала в admin_tasks');
+
+  // Повторный импорт не создаёт дублей
+  $imp2 = studio_calls_import($db, array(
+    'v' => 1,
+    'calls' => array(
+      array(
+        'ext_id' => 'rec-demo-1',
+        'title' => 'Пятничная планёрка',
+        'call_date' => '2026-12-25',
+        'tasks' => array(
+          array('title' => 'Настроить синк', 'owner_role' => 'admin', 'due' => '2026-12-26'),
+        ),
+      ),
+    ),
+  ));
+  eq($imp2['imported'], 0, 'повтор не создаёт новую запись');
+  eq($imp2['tasks_created'], 0, 'повтор не создаёт дубль задачи');
+
+  // Админ может удалить запись
+  eq(call($db, 1, 'call_delete', array('id' => $callId))[0], 200, 'админ удалил запись');
+  eq(call($db, 2, 'call', array('id' => $callId))[0], 404, 'удалённая запись не открывается');
+};
+
 // --- Статические проверки --------------------------------------------------------------------------------
 $tests['код: никто не пишет roles.json и не правит журнал'] = function () {
   foreach (glob(__DIR__ . '/../public/api/*.php') as $f) {
@@ -746,7 +846,7 @@ $tests['код: никто не пишет roles.json и не правит жу�
   }
 };
 $tests['код: SQL совместим с SQLite 3.26'] = function () {
-  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php', 'studio-leads.php','studio-calendar.php') as $n) {
+  foreach (array('admin-lib.php', 'admin.php', 'studio-work.php', 'studio-signals.php', 'studio-leads.php', 'studio-calendar.php', 'studio-calls.php') as $n) {
     $src = file_get_contents(__DIR__ . '/../public/api/' . $n);
     ok(!preg_match('/\bRETURNING\b|DROP\s+COLUMN|->>|\)\s*STRICT\b/i', $src), "$n: нет RETURNING, DROP COLUMN, ->>, STRICT");
   }
