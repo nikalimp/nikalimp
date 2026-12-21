@@ -9,6 +9,10 @@ return array(
   // Общий секрет между воркером бота и account.php?a=tg_confirm (сгенерировать: openssl rand -hex 24)
   'bot_secret' => '',
 
+  // Адрес воркера @nikalimpbot и ID рабочей Telegram-группы команды для уведомлений и ИИ-ассистента
+  'bot_worker_url' => 'https://telegram-notify-mcp.nikitaaalimpiev.workers.dev',
+  'studio_group_chat_id' => '-1005848618342',
+
   // Отправитель одноразовых кодов через PHP mail().
   'auth_email_from' => 'noreply@nikalimp.ru',
 

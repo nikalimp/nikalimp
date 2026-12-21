@@ -125,6 +125,7 @@ if ($saved || $mailed) {
         ->execute(array($lead['name'], $lead['contact'], $lead['site'] !== '' ? $lead['site'] : null, $card['id']));
     }
     client_event($cdb, $card['id'], 'lead', 'Заявка с сайта: ' . $lead['offer'], $lead['task'], array('page' => $lead['page'], 'site' => $lead['site']));
+    studio_notify_lead($lead);
   } catch (Throwable $e) {
     // карточка вторична
   }

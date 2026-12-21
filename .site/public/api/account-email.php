@@ -130,7 +130,10 @@ function acc_email_verify($db, $in, $origin) {
   $db->exec('COMMIT');
 
   acc_session_cookie($session, !preg_match('~^http://localhost~', $origin));
-  if (!$owner) acc_lead($user, 'account-signup', '', 'Регистрация в личном кабинете по почте, онбординг не пройден');
+  if (!$owner) {
+    acc_lead($user, 'account-signup', '', 'Регистрация в личном кабинете по почте, онбординг не пройден');
+    studio_notify_signup($user, 'почта');
+  }
   client_log($db, $user, 'login', $owner ? 'Вход в кабинет по почте' : 'Регистрация в кабинете по почте');
   out(200, array('user' => public_user($user)));
 }
