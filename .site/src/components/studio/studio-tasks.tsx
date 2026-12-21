@@ -62,12 +62,15 @@ export function StudioTasks({
     [edit, open] = useState<Work>();
   const [client, choose] = useState(Number(params.client) || 0),
     [owner, assign] = useState(0),
-    [mode, filter] = useState(params.mode === "reports" ? "reports" : "open");
+    [mode, filter] = useState(params.mode === "done" ? "done" : params.mode === "reports" ? "reports" : "open");
   const load = useCallback(() => {
     fail(null);
     studioGet<Data>("tasks").then(set).catch(fail);
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (params.task) open(data?.tasks.find((t) => t.id === Number(params.task)));
+  }, [params.task, data]);
   if (error) return <ErrorState error={error} onRetry={load} />;
   if (!data) return <Loading />;
   const deal = Number(params.deal) || 0;
@@ -258,6 +261,7 @@ export function StudioTasks({
           staff={staff}
           close={() => open(undefined)}
           saved={() => {
+            if (params.task) window.location.hash = "studio/strategy";
             open(undefined);
             load();
           }}

@@ -407,6 +407,7 @@ function studio_like($q) {
 /** Действие => [метод, минимальная роль]. Ни одно действие не работает с ролями. */
 function studio_actions() {
   return array(
+    'strategy' => array('GET', 'admin'),
     'calendar' => array('GET', 'manager'),
     'agenda_add' => array('POST', 'manager'),
     'agenda_rules' => array('POST', 'admin'),
@@ -486,6 +487,24 @@ function studio_handle($db, $u, $method, $a, $in, $ip) {
 
 function studio_log($ctx, $action, $entity, $id, $before, $after) {
   studio_audit_write($ctx['db'], $ctx['uid'], $ctx['role'], $action, $entity, $id, $before, $after, $ctx['ip']);
+}
+
+// Стратегия хранится вне webroot. Статусы и сроки берём из текущих задач.
+function studio_do_strategy($ctx) {
+  $plan = json_decode((string)@file_get_contents(ACC_DIR.'/studio-strategy.json'), true);
+  if (!is_array($plan) || empty($plan['phases']) || empty($plan['sections'])) {
+    throw new StudioError(503, 'План временно недоступен');
+  }
+  $tasks = array();
+  foreach (studio_do_tasks($ctx)['tasks'] as $t) {
+    $tasks[$t['id']] = array_intersect_key($t, array_flip(array('id','title','status','due','owner_id')));
+  }
+  foreach ($plan['phases'] as &$phase) {
+    $phase['tasks'] = array_map(function ($id) use ($tasks) {
+      return $tasks[$id] ?? null;
+    }, $phase['ids']);
+  }
+  return $plan;
 }
 
 function studio_do_whoami($ctx) {
