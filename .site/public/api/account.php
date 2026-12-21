@@ -252,7 +252,10 @@ switch ($a) {
     $st->execute(array($row['tg_id']));
     $u = $st->fetch();
     $db->exec('COMMIT');
-    if ($isNew) acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
+    if ($isNew) {
+      acc_lead($u, 'account-signup', '', 'Регистрация в личном кабинете, онбординг не пройден');
+      studio_notify_signup($u, 'Telegram');
+    }
     acc_session_cookie($session, !preg_match('~^http://localhost~', $origin));
     client_log($db, $u, 'login', $u['onboarded_at'] ? 'Вход в кабинет' : 'Регистрация в кабинете');
     out(200, array('user' => public_user($u)));
@@ -296,12 +299,24 @@ switch ($a) {
       $st->execute(array($tgId));
       $u = $st->fetch();
       acc_lead($u, 'account-signup-tma', '', 'Регистрация через Telegram Mini App');
+      studio_notify_signup($u, 'Telegram Mini App');
     }
     acc_session_cookie(acc_create_session($db, $u['id']), true, 'None');
     $st->execute(array($tgId));
     $u = $st->fetch();
     client_log($db, $u, 'login', 'Вход через Telegram Mini App');
     out(200, array('user' => public_user($u), 'projects' => user_projects($db, $u), 'access' => acc_v($cfg['access'], new stdClass())));
+
+  case 'tg_group_msg':
+    // Входящее сообщение из рабочей группы команды (зовёт воркер @nikalimpbot с X-Bot-Secret)
+    need_post($method);
+    $secret = (string)acc_v($cfg['bot_secret'], '');
+    if ($secret === '' || !hash_equals($secret, (string)acc_v($_SERVER['HTTP_X_BOT_SECRET'], ''))) out(403, array('error' => 'Запрещено'));
+    require_once __DIR__ . '/studio-group.php';
+    $res = studio_group_ingest($db, $in);
+    $code = isset($res['status']) ? (int)$res['status'] : 200;
+    unset($res['status']);
+    out($code, $res);
 
   case 'tg_summary':
     // Компактный JSON (до 1024 байт) для HTML-виджета клиента в Telegram-боте
@@ -419,6 +434,7 @@ switch ($a) {
       if (!$me['onboarded_at']) $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(brief_onboarding($d), date('c'), $me['id']));
       acc_lead($me, 'brief-site', $d['current'], brief_task($d));
       client_log($db, $me, 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d));
+      studio_notify_brief($d, $me);
       out(200, array('ok' => true, 'activated' => true, 'projects' => user_projects($db, $me)));
     }
     if (!preg_match('/^[A-Za-z0-9_]{5,32}$/', $d['telegram'])) out(400, array('error' => 'Укажите ник в Telegram, например @nikalimp'));
@@ -427,6 +443,7 @@ switch ($a) {
       ->execute(array($d['name'] !== '' ? $d['name'] : null, '@' . $d['telegram'], $d['current'] !== '' ? $d['current'] : null, date('c'), $c['id']));
     client_event($db, $c['id'], 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d));
     brief_lead($d);
+    studio_notify_brief($d);
     $token = bin2hex(random_bytes(12));
     $db->prepare('INSERT INTO briefs (token, client_id, data, tg_username, created_at) VALUES (?, ?, ?, ?, ?)')
       ->execute(array($token, $c['id'], json_encode($d, JSON_UNESCAPED_UNICODE), $d['telegram'], time()));
@@ -457,6 +474,7 @@ switch ($a) {
     $st = $db->prepare('SELECT * FROM users WHERE tg_id = ?');
     $st->execute(array($tgId));
     $u = $st->fetch();
+    $isNewBriefUser = !$u;
     if ($u) {
       $db->prepare('UPDATE users SET tg_username = ?, tg_name = ?, seen_at = ? WHERE id = ?')->execute(array($username, $name, $now, $u['id']));
       if (!$u['onboarded_at']) $db->prepare('UPDATE users SET onboarding = ?, onboarded_at = ? WHERE id = ?')->execute(array(brief_onboarding($d), $now, $u['id']));
@@ -467,6 +485,7 @@ switch ($a) {
     }
     $st->execute(array($tgId));
     $u = $st->fetch();
+    if ($isNewBriefUser && $u) studio_notify_signup($u, 'бриф');
     // Карточка: гостевая карточка брифа становится карточкой пользователя (или сливается с уже существующей)
     $own = client_by($db, 'user_id', $u['id']);
     if ($own) brief_merge_cards($db, (int)$b['client_id'], (int)$own['id']);

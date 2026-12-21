@@ -96,6 +96,7 @@ function collection_submit($db, $user, $selection) {
     $query = $db->prepare("UPDATE collection_orders SET phase = 'working', batch = ?, finished_at = NULL WHERE user_id = ? AND selection = ?");
     foreach ($items as $row) $query->execute(array($batch, $user['id'], $row['selection']));
     $db->exec('COMMIT');
+    if (function_exists('studio_notify_order')) studio_notify_order($user, $batch, $tasks);
   } catch (Throwable $error) {
     $db->exec('ROLLBACK');
     throw $error;

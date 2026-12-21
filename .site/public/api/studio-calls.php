@@ -204,6 +204,9 @@ function studio_do_call_save($ctx) {
       ->execute(array($title, $date, $duration, $source, $url, $participants, $summary, $transcript, $cid, $deal, $ctx['uid'], $at, $at));
     $id = (int)$db->lastInsertId();
     studio_log($ctx, 'create', 'call', $id, null, array('title' => $title, 'call_date' => $date, 'source' => $source));
+    if ($summary !== '' && function_exists('studio_notify_call')) {
+      studio_notify_call(array('title' => $title, 'call_date' => $date, 'participants' => $participants, 'summary' => $summary));
+    }
   }
   return array('id' => $id);
 }
@@ -303,6 +306,7 @@ function studio_calls_import($db, $payload) {
   $updated = 0;
   $tasksCreated = 0;
   $callIds = array();
+  $notifyQueue = array();
   $at = studio_ts();
 
   $db->exec('BEGIN IMMEDIATE');
@@ -323,6 +327,7 @@ function studio_calls_import($db, $payload) {
       $transcript = mb_substr(trim((string)($item['transcript'] ?? '')), 0, 150000, 'UTF-8');
       $cid = $findClient($item['client_site'] ?? null, $item['client_name'] ?? null);
 
+      $isNewCall = false;
       $st = $db->prepare('SELECT id, deleted_at FROM studio_calls WHERE ext_id = ?');
       $st->execute(array($extId));
       $existing = $st->fetch(PDO::FETCH_ASSOC);
@@ -339,8 +344,10 @@ function studio_calls_import($db, $payload) {
         $callId = (int)$db->lastInsertId();
         studio_audit_write($db, null, 'nikitos', 'create', 'call', $callId, null, array('ext_id' => $extId, 'title' => $title, 'call_date' => $date), null);
         $imported++;
+        $isNewCall = true;
       }
       $callIds[] = $callId;
+      $createdForCall = array();
 
       if (is_array($item['tasks'] ?? null)) {
         foreach ($item['tasks'] as $t) {
@@ -361,14 +368,29 @@ function studio_calls_import($db, $payload) {
           $taskId = (int)$db->lastInsertId();
           $db->prepare('INSERT OR IGNORE INTO studio_call_tasks(call_id, task_id) VALUES(?, ?)')->execute(array($callId, $taskId));
           studio_audit_write($db, null, 'nikitos', 'create', 'task', $taskId, null, array('call_id' => $callId, 'owner_id' => $ownerId, 'title' => $tTitle, 'due' => $due), null);
+          $createdForCall[] = array('title' => $tTitle, 'owner_id' => $ownerId, 'owner_role' => $t['owner_role'] ?? null, 'owner_name' => $t['owner_name'] ?? null, 'due' => $due);
           $tasksCreated++;
         }
+      }
+      if ($isNewCall && ($summary !== '' || !empty($createdForCall))) {
+        $notifyQueue[] = array(
+          'call' => array('title' => $title, 'call_date' => $date, 'participants' => $participants, 'summary' => $summary),
+          'tasks' => $createdForCall,
+        );
       }
     }
     $db->exec('COMMIT');
   } catch (Throwable $e) {
     $db->exec('ROLLBACK');
     throw $e;
+  }
+
+  if ($notifyQueue && function_exists('studio_notify_call')) {
+    $staffById = array();
+    foreach ($staff as $s) $staffById[(int)$s['id']] = $s;
+    foreach ($notifyQueue as $nq) {
+      studio_notify_call($nq['call'], $nq['tasks'], $staffById);
+    }
   }
 
   // Возвращаем открытые задачи со звонков, где ответственный — admin (Ник), для синхронизации в личный Todoist.

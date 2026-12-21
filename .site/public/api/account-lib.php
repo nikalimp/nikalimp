@@ -201,3 +201,5 @@ function acc_lead_merged($user, $offer, $site, $itemText) {
   flock($fp, LOCK_UN);
   fclose($fp);
 }
+
+require_once __DIR__ . '/studio-notify.php';
