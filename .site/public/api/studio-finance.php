@@ -38,7 +38,8 @@ function studio_finance_schema($db) {
  */
 function studio_finance_import($db, $payload) {
   studio_db($db);
-  if (!is_array($payload) || (int)($payload['v'] ?? 0) !== 1) {
+  if (!is_array($payload) || ($payload['v'] ?? null) !== 1 ||
+      !is_array($payload['entries'] ?? null) || !is_array($payload['subs'] ?? null)) {
     throw new InvalidArgumentException('Неверный формат пакета бухгалтерии');
   }
   $entries = is_array($payload['entries'] ?? null) ? $payload['entries'] : array();
@@ -52,15 +53,15 @@ function studio_finance_import($db, $payload) {
     $insE = $db->prepare('INSERT INTO studio_finance_entries(date, amount, currency, rub, kind, counterparty, note, status, sort_order) VALUES(?,?,?,?,?,?,?,?,?)');
     $eCount = 0;
     foreach ($entries as $i => $e) {
-      if (!is_array($e)) continue;
+      if (!is_array($e) || !is_numeric($e['amount'] ?? null) || !in_array($e['kind'] ?? '', ['income','expense'], true)) throw new InvalidArgumentException('Некорректный платёж');
       $date = trim((string)($e['date'] ?? ''));
-      if (!studio_work_date($date)) continue;
+      if (!studio_work_date($date)) throw new InvalidArgumentException('Некорректная дата');
       $amount = is_numeric($e['amount'] ?? null) ? (float)$e['amount'] : 0.0;
       $currency = mb_substr(trim((string)($e['currency'] ?? '₽')), 0, 8, 'UTF-8');
       $rub = is_numeric($e['rub'] ?? null) ? (float)$e['rub'] : $amount;
       $kind = ($e['kind'] ?? '') === 'expense' ? 'expense' : 'income';
       $cp = mb_substr(trim((string)($e['counterparty'] ?? '')), 0, 160, 'UTF-8');
-      $note = mb_substr(trim((string)($e['note'] ?? '')), 0, 1000, 'UTF-8');
+      $note = ''; // Личные заметки остаются в локальном реестре.
       $status = mb_substr(trim((string)($e['status'] ?? ($kind === 'income' ? 'получено' : 'оплачено'))), 0, 32, 'UTF-8');
       $insE->execute(array($date, $amount, $currency, $rub, $kind, $cp, $note, $status, (int)$i));
       $eCount++;
@@ -70,15 +71,15 @@ function studio_finance_import($db, $payload) {
     $insS = $db->prepare('INSERT INTO studio_finance_subs(name, amount, currency, monthly_rub, period, next_date, note, income, project, sort_order) VALUES(?,?,?,?,?,?,?,?,?,?)');
     $sCount = 0;
     foreach ($subs as $i => $s) {
-      if (!is_array($s)) continue;
+      if (!is_array($s)) throw new InvalidArgumentException('Некорректная подписка');
       $name = mb_substr(trim((string)($s['name'] ?? '')), 0, 160, 'UTF-8');
-      if ($name === '') continue;
+      if ($name === '') throw new InvalidArgumentException('Нет названия подписки');
       $amount = isset($s['amount']) && is_numeric($s['amount']) ? (float)$s['amount'] : null;
       $currency = mb_substr(trim((string)($s['currency'] ?? '₽')), 0, 8, 'UTF-8');
       $monthlyRub = is_numeric($s['monthlyRub'] ?? null) ? (float)$s['monthlyRub'] : 0.0;
       $period = mb_substr(trim((string)($s['period'] ?? 'месяц')), 0, 24, 'UTF-8');
       $next = isset($s['next']) && studio_work_date((string)$s['next']) ? (string)$s['next'] : null;
-      $note = mb_substr(trim((string)($s['note'] ?? '')), 0, 1000, 'UTF-8');
+      $note = ''; // Личные заметки остаются в локальном реестре.
       $income = !empty($s['income']) ? 1 : 0;
       $project = isset($s['project']) && trim((string)$s['project']) !== '' ? mb_substr(trim((string)$s['project']), 0, 160, 'UTF-8') : null;
       $insS->execute(array($name, $amount, $currency, $monthlyRub, $period, $next, $note, $income, $project, (int)$i));

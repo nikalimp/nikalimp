@@ -589,6 +589,12 @@ $tests['Отчёт: только свежий, без дублей, отправ
   $row['status']='reviewed'; eq(call($db,2,'task_save',$row)[0],200,'проверено');
   $row['version']++; $row['status']='sent'; eq(call($db,2,'task_save',$row)[0],200,'отправлено вручную');
   eq(call($db,1,'tasks')[1]['tasks'][0]['sent_by'],2,'отправитель');
+  write_roles(['v'=>1,'roles'=>['100'=>'admin','200'=>'admin']]);
+  $GLOBALS['STUDIO_NOW']=strtotime('2026-12-27 08:00 UTC');
+  $r['date']='2026-12-27'; file_put_contents($f,json_encode([$r]));
+  ext_sync($db,[$item]);
+  eq(call($db,2,'tasks')[1]['tasks'][0]['owner_id'],2,'отчёт остаётся у сотрудника после смены роли');
+  eq(call($db,2,'client',['id'=>$row['client_id']])[0],200,'второй администратор видит клиента');
   date_default_timezone_set($tz);
   unset($GLOBALS['STUDIO_NOW']); unlink($f);
 };

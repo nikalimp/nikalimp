@@ -206,7 +206,7 @@
   },
   "yookassa-website-integration-checklist": {
    "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg_error": "fetch failed",
    "max": "off"
   },
   "alice-ai-source-audit": {

@@ -44,6 +44,8 @@ $db->prepare('INSERT INTO users (tg_id, tg_username, tg_name, name, created_at, 
 $rBad = studio_group_ingest($db, array('chat_id' => '-999', 'message_id' => 1, 'text' => 'Привет'));
 ok(!$rBad['ok'] && $rBad['status'] === 403, 'Чужая группа должна отклоняться');
 
+$blocked=studio_group_ingest($db,['chat_id'=>'-1005848618342','message_id'=>102,'from_tg_id'=>'888','text'=>'Проверка']);
+ok($blocked['status']===403,'Участник без роли не управляет Студией');
 // 2. Входящее сообщение из разрешённой группы сохраняется идемпотентно
 $r1 = studio_group_ingest($db, array(
   'chat_id' => '-1005848618342',
@@ -57,6 +59,7 @@ ok($r1['ok'] && $r1['saved'] === true, 'Первое сохранение дол
 $rDup = studio_group_ingest($db, array(
   'chat_id' => '-1005848618342',
   'message_id' => 101,
+  'from_tg_id' => '1002',
   'text' => 'дубль',
 ));
 ok($rDup['ok'] && $rDup['saved'] === false, 'Дубль message_id не должен сохраняться повторно');
@@ -92,6 +95,7 @@ $imp = studio_calls_import($db, array(
   'v' => 1,
   'calls' => array(
     array(
+      'internal' => true,
       'ext_id' => 'test-call-1',
       'title' => 'Планёрка понедельник',
       'call_date' => '2026-12-21',
@@ -114,6 +118,7 @@ $imp2 = studio_calls_import($db, array(
   'v' => 1,
   'calls' => array(
     array(
+      'internal' => true,
       'ext_id' => 'test-call-1',
       'title' => 'Планёрка понедельник',
       'call_date' => '2026-12-21',
@@ -123,6 +128,8 @@ $imp2 = studio_calls_import($db, array(
 ));
 ok($imp2['imported'] === 0 && count($sent) === 2, 'Повторный импорт звонка не должен слать повторное уведомление');
 
+studio_calls_import($db,['v'=>1,'calls'=>[['ext_id'=>'private','title'=>'Закрытая запись','call_date'=>'2026-12-21','summary'=>'Только для администратора']]]);
+ok(count($sent)===2,'Не отправлять неразмеченный звонок в группу');
 // 8. Уведомления по заявке, брифу, записи, заказу, регистрации
 studio_notify_lead(array('offer' => 'site', 'name' => 'Иван', 'contact' => '@ivan', 'site' => 'example.ru', 'task' => 'Нужен сайт', 'page' => '/'));
 studio_notify_brief(array('type' => 'Лендинг под продукт', 'sphere' => 'B2B', 'name' => 'Анна', 'telegram' => 'anna'));
@@ -150,6 +157,18 @@ list($cMgr, ) = studio_handle($db, $uMgr, 'GET', 'finance', array(), '127.0.0.1'
 ok($cMgr === 403, 'Менеджер должен получать 403 на finance');
 list($cAdm, $dAdm) = studio_handle($db, $uAdmin, 'GET', 'finance', array(), '127.0.0.1');
 ok($cAdm === 200 && count($dAdm['entries']) === 2 && $dAdm['totals']['income_received'] === 60000.0, 'Админ должен получать бухгалтерию и итоги');
+
+ok($dAdm['entries'][0]['note'] === '' && $dAdm['subs'][0]['note'] === '', 'Не сохраняем личные заметки');
+ok(studio_handle($db, null, 'GET', 'finance', [], '127.0.0.1')[0] === 401, 'Нет доступа без входа');
+$outside = array_merge($uMgr, ['tg_id'=>'9999']);
+ok(studio_handle($db, $outside, 'GET', 'finance', [], '127.0.0.1')[0] === 403, 'Нет доступа у клиента');
+$GLOBALS['STUDIO_ROLES']['1002'] = 'admin';
+ok(studio_handle($db, $uMgr, 'GET', 'finance', [], '127.0.0.1')[0] === 200, 'Доступ второго администратора');
+try {
+  studio_finance_import($db, ['v'=>1,'entries'=>[[]],'subs'=>[]]);
+  ok(false, 'Неполный платёж должен отклоняться');
+} catch (InvalidArgumentException $e) {}
+ok(count(studio_do_finance(['db'=>$db])['entries']) === 2, 'Старый снимок сохранился');
 
 // Очистка
 @unlink(ACC_DIR . '/account.sqlite');

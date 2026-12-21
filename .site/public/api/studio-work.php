@@ -62,8 +62,14 @@ function studio_weekly_task($db,$cid,$site) {
     $check=$db->prepare('SELECT id FROM studio_tasks WHERE client_id=? AND report_date=?');
     $check->execute(array($cid,$week));
     if ($check->fetchColumn()) return;
-    $managers=array_values(array_filter(studio_staff($db),function($u){return $u['role']==='manager';}));
+    $staff=studio_staff($db);
+    $managers=array_values(array_filter($staff,function($u){return $u['role']==='manager';}));
     $owner=count($managers)===1 ? $managers[0]['id'] : null;
+    // Преемственность отчётов при изменении роли сотрудника.
+    $last=$db->prepare('SELECT owner_id FROM studio_tasks WHERE client_id=? AND report_date IS NOT NULL AND owner_id IS NOT NULL ORDER BY report_date DESC LIMIT 1');
+    $last->execute([$cid]);
+    $previous=(int)$last->fetchColumn();
+    if (in_array($previous,array_column($staff,'id'),true)) $owner=$previous;
     $summary=array('Отчёт за '.studio_ext_str($r['period']??$week,100));
     foreach (array_slice((array)($r['summary']??array()),0,5) as $line) {
       if (is_string($line)) $summary[]=studio_ext_str($line,600);

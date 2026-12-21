@@ -14,7 +14,6 @@ type FinanceEntry = {
   rub: number;
   kind: "income" | "expense";
   counterparty: string;
-  note: string;
   status: string;
 };
 
@@ -26,7 +25,6 @@ type FinanceSub = {
   monthly_rub: number;
   period: string;
   next_date: string | null;
-  note: string;
   income: boolean;
   project: string | null;
 };
@@ -86,7 +84,6 @@ export function StudioFinance() {
       if (!needle) return true;
       return (
         e.counterparty.toLowerCase().includes(needle) ||
-        e.note.toLowerCase().includes(needle) ||
         e.date.includes(needle) ||
         e.status.toLowerCase().includes(needle)
       );
@@ -99,7 +96,7 @@ export function StudioFinance() {
   const t = data.totals;
   const syncedLabel = data.synced_at
     ? new Date(data.synced_at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-    : "не синхронизировано";
+    : "не синхронизировано";
 
   return (
     <div className="space-y-6">
@@ -110,7 +107,7 @@ export function StudioFinance() {
             Бухгалтерия
           </h1>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Источник — <code className="rounded bg-muted px-1 py-0.5">Бухгалтерия.md</code> в NikitOS · Обновлено: {syncedLabel}
+            Проекты студии · Обновлено {syncedLabel}
           </p>
         </div>
         <button
@@ -123,6 +120,9 @@ export function StudioFinance() {
         </button>
       </div>
 
+      {!data.synced_at ? (
+        <p role="status">Данные ещё не поступили. После первой синхронизации здесь появятся платежи и подписки студии.</p>
+      ) : <>
       {/* Сводка */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
@@ -133,17 +133,17 @@ export function StudioFinance() {
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground">Оплачено расходов</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">−{fmtRub(t.expense_paid)}</p>
-          {t.expense_pending > 0 && <p className="mt-1 text-xs text-muted-foreground">К оплате: {fmtRub(t.expense_pending)}</p>}
+          {t.expense_pending > 0 && <p className="mt-1 text-xs text-muted-foreground">К оплате: {fmtRub(t.expense_pending)}</p>}
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Чистая прибыль</p>
+          <p className="text-xs text-muted-foreground">Разница доходов и расходов</p>
           <p className={cn("mt-1 text-2xl font-semibold tabular-nums", t.profit >= 0 ? "text-foreground" : "text-rose-600")}>
             {fmtRub(t.profit, true)}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">По закрытым платежам</p>
+          <p className="mt-1 text-xs text-muted-foreground">По закрытым платежам</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Подписки в месяц</p>
+          <p className="text-xs text-muted-foreground">Подписки в месяц</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">−{fmtRub(t.subs_expense_month)}</p>
           {t.subs_income_month > 0 && (
             <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">Абонентки: +{fmtRub(t.subs_income_month)}/мес</p>
@@ -154,7 +154,7 @@ export function StudioFinance() {
       {/* Оплаты */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Оплаты и расходы ({filtered.length})</h2>
+          <h2 className="text-base font-semibold">Оплаты и расходы ({filtered.length})</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-md border bg-card p-0.5 text-xs">
               {(
@@ -184,7 +184,7 @@ export function StudioFinance() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Проект или комментарий..."
+                placeholder="Проект, дата или статус"
                 className="h-7 rounded-md border bg-card pl-8 pr-2.5 text-xs outline-none focus:ring-2 focus:ring-brand"
               />
             </div>
@@ -193,14 +193,13 @@ export function StudioFinance() {
 
         <div className="overflow-x-auto rounded-xl border bg-card">
           {filtered.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Записей пока нет.</p>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Записей пока нет.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 font-medium">Дата</th>
                   <th className="px-3 py-2 font-medium">Проект / контрагент</th>
-                  <th className="px-3 py-2 font-medium">Комментарий</th>
                   <th className="px-3 py-2 text-right font-medium">Сумма</th>
                   <th className="px-3 py-2 font-medium">Статус</th>
                 </tr>
@@ -219,7 +218,6 @@ export function StudioFinance() {
                         {e.counterparty}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-xs text-muted-foreground">{e.note}</td>
                     <td
                       className={cn(
                         "whitespace-nowrap px-3 py-2 text-right font-medium tabular-nums",
@@ -255,11 +253,11 @@ export function StudioFinance() {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <CalendarClock className="size-4 text-muted-foreground" />
-          Подписки и регулярные платежи ({data.subs.length})
+          Подписки и регулярные платежи ({data.subs.length})
         </h2>
         <div className="overflow-x-auto rounded-xl border bg-card">
           {data.subs.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Подписок пока нет.</p>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Подписок пока нет.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
@@ -268,7 +266,6 @@ export function StudioFinance() {
                   <th className="px-3 py-2 font-medium">Следующая дата</th>
                   <th className="px-3 py-2 font-medium">Период</th>
                   <th className="px-3 py-2 text-right font-medium">Сумма</th>
-                  <th className="px-3 py-2 font-medium">Заметка</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -288,7 +285,6 @@ export function StudioFinance() {
                     >
                       {fmtAmount(s.amount, s.currency, s.income ? "income" : undefined)}
                     </td>
-                    <td className="px-3 py-2 text-xs text-muted-foreground">{s.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -296,6 +292,7 @@ export function StudioFinance() {
           )}
         </div>
       </section>
+      </>}
     </div>
   );
 }
