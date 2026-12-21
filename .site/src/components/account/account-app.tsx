@@ -28,6 +28,7 @@ import {
   Settings2,
   ShieldCheck,
   Users,
+  Wallet,
   Zap,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -95,9 +96,10 @@ const NAV: NavItem[] = [...BASE_NAV, ...CLIENT_NAV];
 const CLIENT_TABS = new Set<AccountTab>(CLIENT_NAV.map((n) => n.id));
 
 // Студия разнесена по смыслу на разделы. Адреса — #studio/… (specs/studio.md §8).
-type StudioSection = "strategy" | "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "calls" | "settings";
+type StudioSection = "strategy" | "finance" | "deals" | "leads" | "signals" | "clients" | "tasks" | "calendar" | "calls" | "settings";
 const STUDIO_NAV: { id: StudioSection; label: string; hash: string; icon: React.ComponentType<{ className?: string }>; help: string }[] = [
   { id: "strategy", label: "Стратегия", hash: "#studio/strategy", icon: Compass, help: "Позиционирование, манифест и план развития студии." },
+  { id: "finance", label: "Бухгалтерия", hash: "#studio/finance", icon: Wallet, help: "Оплаты клиентов, расходы, подписки и прибыль студии." },
   { id: "calendar", label: "Календарь", hash: "#studio/calendar", icon: Calendar, help: "Занятость команды и повестка планёрок." },
   { id: "calls", label: "Записи звонков", hash: "#studio/calls", icon: Mic, help: "Записи планёрок и клиентских звонков: саммари, транскрипты и задачи команды." },
   { id: "tasks", label: "Задачи", hash: "#studio/tasks", icon: ListChecks, help: "Ответственные, сроки и еженедельные отчёты клиентам." },
@@ -112,6 +114,7 @@ function readStudioSection(): StudioSection {
   if (typeof window === "undefined") return "deals";
   const view = window.location.hash.replace(/^#/, "").split(/[/?]/)[1] ?? "";
   if (view === "strategy") return "strategy";
+  if (view === "finance") return "finance";
   if (view === "calendar") return "calendar";
   if (view === "calls") return "calls";
   if (view === "tasks") return "tasks";
@@ -724,7 +727,7 @@ function AccountAppInner({ categories, contentPlan }: { categories: Record<strin
           <div className="mt-4 space-y-1 border-t pt-4">
             <div className="space-y-1">
               {STUDIO_NAV.map((item) => {
-                if (item.id === "strategy" && !studioAdmin) return null;
+                if ((item.id === "strategy" || item.id === "finance") && !studioAdmin) return null;
                 const selected = visibleTab === "studio" && studioSection === item.id;
                 return (
                   <a

@@ -122,7 +122,7 @@ function studio_group_pull($db) {
     WHERE d.deleted_at IS NULL AND c.deleted_at IS NULL AND s.archived_at IS NULL
     ORDER BY d.updated_at DESC LIMIT 40')->fetchAll(PDO::FETCH_ASSOC);
 
-  $calls = $db->query('SELECT id, title, call_date, substr(COALESCE(summary, \'\'), 1, 400) AS summary
+  $calls = $db->query('SELECT id, title, call_date, substr(COALESCE(summary, \'\'), 1, 3000) AS summary
     FROM studio_calls WHERE deleted_at IS NULL ORDER BY call_date DESC, id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
 
   return array(
