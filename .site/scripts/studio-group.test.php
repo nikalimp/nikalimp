@@ -138,6 +138,38 @@ studio_notify_order(array('id' => 1, 'name' => 'Ник', 'tg_username' => 'nik')
 studio_notify_signup(array('id' => 2, 'tg_name' => 'Мария', 'tg_username' => 'maria'), 'Telegram');
 ok(count($sent) === 7, 'Все 5 типов уведомлений должны отправляться');
 
+// 9. Бухгалтерия: импорт, итоги и доступ только для admin
+$finImp = studio_finance_import($db, array(
+  'v' => 1,
+  'rates' => array('$' => 83.5),
+  'entries' => array(
+    array('date' => '2026-12-11', 'amount' => 60000, 'currency' => '₽', 'rub' => 60000, 'kind' => 'income', 'counterparty' => 'Lebedeva Collection', 'note' => 'Разработка', 'status' => 'получено'),
+    array('date' => '2026-12-09', 'amount' => 23.6, 'currency' => '$', 'rub' => 1970.6, 'kind' => 'expense', 'counterparty' => 'Claude Pro', 'note' => 'Anthropic', 'status' => 'оплачено'),
+  ),
+  'subs' => array(
+    array('name' => 'Claude Pro', 'amount' => 23.6, 'currency' => '$', 'monthlyRub' => 1970.6, 'period' => 'месяц', 'next' => '2027-01-10', 'note' => 'Anthropic', 'income' => false),
+  ),
+));
+ok($finImp['entries'] === 2 && $finImp['subs'] === 1, 'Бухгалтерия должна импортировать 2 оплаты и 1 подписку');
+$uAdmin = $db->query("SELECT * FROM users WHERE tg_id = '1001'")->fetch(PDO::FETCH_ASSOC);
+$uMgr = $db->query("SELECT * FROM users WHERE tg_id = '1002'")->fetch(PDO::FETCH_ASSOC);
+list($cMgr, ) = studio_handle($db, $uMgr, 'GET', 'finance', array(), '127.0.0.1');
+ok($cMgr === 403, 'Менеджер должен получать 403 на finance');
+list($cAdm, $dAdm) = studio_handle($db, $uAdmin, 'GET', 'finance', array(), '127.0.0.1');
+ok($cAdm === 200 && count($dAdm['entries']) === 2 && $dAdm['totals']['income_received'] === 60000.0, 'Админ должен получать бухгалтерию и итоги');
+
+ok($dAdm['entries'][0]['note'] === '' && $dAdm['subs'][0]['note'] === '', 'Не сохраняем личные заметки');
+ok(studio_handle($db, null, 'GET', 'finance', [], '127.0.0.1')[0] === 401, 'Нет доступа без входа');
+$outside = array_merge($uMgr, ['tg_id'=>'9999']);
+ok(studio_handle($db, $outside, 'GET', 'finance', [], '127.0.0.1')[0] === 403, 'Нет доступа у клиента');
+$GLOBALS['STUDIO_ROLES']['1002'] = 'admin';
+ok(studio_handle($db, $uMgr, 'GET', 'finance', [], '127.0.0.1')[0] === 200, 'Доступ второго администратора');
+try {
+  studio_finance_import($db, ['v'=>1,'entries'=>[[]],'subs'=>[]]);
+  ok(false, 'Неполный платёж должен отклоняться');
+} catch (InvalidArgumentException $e) {}
+ok(count(studio_do_finance(['db'=>$db])['entries']) === 2, 'Старый снимок сохранился');
+
 // Очистка
 @unlink(ACC_DIR . '/account.sqlite');
 @unlink(ACC_DIR . '/account.sqlite-wal');
