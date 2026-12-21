@@ -20,6 +20,7 @@ import {
   type HistoryEntry,
   type StaffMember,
   type Stage,
+  type TaskStatus,
   StudioApiError,
 } from "@/lib/studio";
 import { ClientForm, DealForm } from "./studio-forms";
@@ -679,6 +680,153 @@ export function StudioStages() {
               Название этапа
             </label>
             <input id="rename-stage" className={INPUT} maxLength={40} value={renameTitle} onChange={(e) => setRenameTitle(e.target.value)} />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setRenaming(null)}>
+                Отмена
+              </Button>
+              <Button type="submit" disabled={busy || !renameTitle.trim()}>
+                Сохранить
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+export function StudioTaskStatuses() {
+  const fetcher = useCallback(() => studioGet<{ statuses: TaskStatus[] }>("task_statuses"), []);
+  const { data, error, load, setData } = useLoad(fetcher);
+  const [title, setTitle] = useState("");
+  const [renaming, setRenaming] = useState<TaskStatus | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function run(action: string, body: Record<string, unknown>, done?: string) {
+    setBusy(true);
+    try {
+      const r = await studioPost<{ statuses?: TaskStatus[] }>(action, body);
+      if (r.statuses) setData({ statuses: r.statuses });
+      else load();
+      if (done) toast({ title: done });
+      return true;
+    } catch (err) {
+      toast({ title: "Не получилось", description: errText(err), tone: "error" });
+      if (err instanceof StudioApiError && err.status === 409) load();
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (error) return <ErrorState error={error} onRetry={load} />;
+  if (!data) return <Loading />;
+  const active = data.statuses.filter((s) => !s.archived_at);
+  const archived = data.statuses.filter((s) => s.archived_at);
+
+  function shift(index: number, dir: -1 | 1) {
+    const ids = active.map((s) => s.id);
+    const j = index + dir;
+    if (j < 0 || j >= ids.length) return;
+    [ids[index], ids[j]] = [ids[j], ids[index]];
+    void run("task_status_reorder", { ids });
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-muted-foreground">
+        Колонки канбана и статусы задач сохраняются на сервере и действуют для всех сотрудников Студии.
+      </p>
+      <Section title="Статусы задач">
+        <ol className="divide-y text-sm">
+          {active.map((s, i) => (
+            <li key={s.id} className="flex items-center gap-2 py-2">
+              <span className="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {s.title}
+                {s.kind === "closed" && <span className="ml-2 text-xs font-normal text-muted-foreground">для завершённых задач</span>}
+              </span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{s.tasks ?? 0}</span>
+              <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={`«${s.title}» выше`} disabled={busy || i === 0} onClick={() => shift(i, -1)}>
+                <ArrowUp aria-hidden="true" />
+              </Button>
+              <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={`«${s.title}» ниже`} disabled={busy || i === active.length - 1} onClick={() => shift(i, 1)}>
+                <ArrowDown aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                aria-label={`Переименовать «${s.title}»`}
+                onClick={() => {
+                  setRenaming(s);
+                  setRenameTitle(s.title);
+                }}
+              >
+                <Pencil aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                aria-label={`Убрать «${s.title}» в архив`}
+                title={s.kind === "closed" ? "Статус для завершённых задач нельзя убрать в архив" : undefined}
+                disabled={busy || s.kind === "closed"}
+                onClick={() => void run("task_status_archive", { id: s.id }, `Статус «${s.title}» в архиве`)}
+              >
+                <Archive aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ol>
+        <form
+          className="mt-4 flex gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await run("task_status_save", { title }, "Статус добавлен")) setTitle("");
+          }}
+        >
+          <label className="sr-only" htmlFor="new-task-status">
+            Название нового статуса
+          </label>
+          <input id="new-task-status" className={INPUT} maxLength={40} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Новый статус" />
+          <Button type="submit" disabled={busy || !title.trim()}>
+            <Plus aria-hidden="true" /> Добавить
+          </Button>
+        </form>
+      </Section>
+      {archived.length > 0 && (
+        <Section title="Архив">
+          <ul className="divide-y text-sm">
+            {archived.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-2 py-2">
+                <span className="truncate text-muted-foreground" title={s.title}>
+                  {s.title}
+                </span>
+                <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void run("task_status_restore", { id: s.id }, `Статус «${s.title}» вернули`)}>
+                  <ArchiveRestore aria-hidden="true" /> Вернуть
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <Modal open={renaming !== null} onOpenChange={(v) => !v && setRenaming(null)} title="Переименовать статус">
+        {renaming && (
+          <form
+            className="space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await run("task_status_save", { id: renaming.id, title: renameTitle }, "Статус переименован")) setRenaming(null);
+            }}
+          >
+            <label className="sr-only" htmlFor="rename-task-status">
+              Название статуса
+            </label>
+            <input id="rename-task-status" className={INPUT} maxLength={40} value={renameTitle} onChange={(e) => setRenameTitle(e.target.value)} />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setRenaming(null)}>
                 Отмена

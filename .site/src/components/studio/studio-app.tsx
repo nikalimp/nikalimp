@@ -12,15 +12,16 @@ import { StudioTasks } from "./studio-tasks";
 import { StudioLeads } from "./studio-leads";
 import { StudioSignals } from "./studio-signals";
 import { StudioBoard } from "./studio-board";
-import { StudioClient, StudioClients, StudioDeal, StudioJournal, StudioStages, StudioTrash } from "./studio-pages";
+import { StudioClient, StudioClients, StudioDeal, StudioJournal, StudioStages, StudioTaskStatuses, StudioTrash } from "./studio-pages";
 import { ErrorState, Loading } from "./studio-shared";
 
 type Who = { role: StudioRole; name: string; userId: number; staff: StaffMember[] };
 
-// Разделы «Сделки», «Клиенты» и «Управление» живут в левом меню кабинета (account-app.tsx).
-// Здесь — только вкладки внутри «Управления».
+// Разделы «Сделки», «Клиенты» и «Настройки» живут в левом меню кабинета (account-app.tsx).
+// Здесь — только вкладки внутри «Настроек».
 const SETTINGS_TABS: { view: StudioView; label: string; admin?: boolean }[] = [
-  { view: "stages", label: "Этапы" },
+  { view: "stages", label: "Этапы сделок" },
+  { view: "task-statuses", label: "Статусы задач" },
   { view: "trash", label: "Корзина", admin: true },
   { view: "journal", label: "Журнал", admin: true },
 ];
@@ -66,7 +67,7 @@ export function StudioApp() {
   return (
     <div className="space-y-5">
       {inSettings && tabs.length > 1 && (
-      <nav className="flex gap-1 overflow-x-auto border-b" aria-label="Управление Студией">
+      <nav className="flex gap-1 overflow-x-auto border-b" aria-label="Настройки Студии">
         {tabs.map((t) => (
           <a
             key={t.view}
@@ -121,6 +122,8 @@ export function StudioApp() {
         />
       ) : route.view === "stages" ? (
         <StudioStages />
+      ) : route.view === "task-statuses" ? (
+        <StudioTaskStatuses />
       ) : route.view === "trash" ? (
         <StudioTrash />
       ) : (
