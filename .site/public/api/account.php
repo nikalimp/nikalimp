@@ -509,6 +509,7 @@ switch ($a) {
       'isMasterAdmin' => reports_is_master_admin($u, $cfg),
       // Пункт меню «Студия». Только скрывает пункт, доступ решает admin.php (specs/studio.md §7.3).
       'studio' => studio_is_staff($u),
+      'studioAdmin' => studio_role($u) === 'admin',
     ));
 
   case 'onboarding':

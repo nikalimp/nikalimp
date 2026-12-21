@@ -518,6 +518,16 @@ $tests['NikitOS: сопровождение и архив не меняют ру
   eq($after['outcome'],null,'нет автоматической победы');
   eq((int)$after['stage_id'],(int)$d['stage_id'],'этап не изменён');
 };
+$tests['Стратегия доступна только администратору'] = function () {
+  $db=fresh();
+  eq(call($db,3,'strategy')[0],403,'клиент');
+  eq(call($db,2,'strategy')[0],403,'менеджер');
+  eq(call($db,1,'strategy')[0],503,'нет файла');
+  $file=ACC_DIR.'/studio-strategy.json';
+  file_put_contents($file,'{"sections":[{}],"phases":[{"ids":[999]}]}');
+  eq(call($db,1,'strategy')[1]['phases'][0]['tasks'],array(null),'утраченная задача');
+  unlink($file);
+};
 $tests['Календарь и повестка: доступ, Москва, комментарии и правила'] = function () {
   $db=fresh(); $now=strtotime('2026-12-21 08:30 UTC'); $GLOBALS['STUDIO_NOW']=$now;
   $file=ACC_DIR.'/studio-busy.json';
