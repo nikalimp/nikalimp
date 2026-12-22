@@ -213,6 +213,11 @@
    "tg": "error",
    "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
    "max": "off"
+  },
+  "google-ai-traffic-report": {
+   "tg": "error",
+   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "max": "off"
   }
  }
 }
