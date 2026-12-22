@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Loader2, PartyPopper, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { accPost, type AccountProject, type AccountUser, type OnboardingSite } from "@/lib/account";
 import { fireConfetti, originOf } from "@/lib/confetti";
 import { cn } from "@/lib/utils";
 
@@ -32,15 +31,11 @@ const input =
   "h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40";
 
 type Props = {
-  /** Внутри кабинета пользователь уже подтвердил контакт. */
-  user?: Pick<AccountUser, "hasTelegram" | "loginEmail" | "tgUsername" | "tgName"> | null;
-  /** Кабинет: что делать после отправки (вместо экрана с активацией). */
-  onDone?: (data: OnboardingSite, projects?: AccountProject[]) => void;
   className?: string;
 };
 
 /** Бриф на новый сайт за 4 шага. Гость получает ссылку на бота: бот заводит кабинет по Telegram. */
-export function BriefWizard({ user, onDone, className }: Props) {
+export function BriefWizard({ className }: Props) {
   const [step, setStep] = useState(1);
   const [type, setType] = useState(SITE_TYPES[1]);
   const [sphere, setSphere] = useState("");
@@ -80,19 +75,20 @@ export function BriefWizard({ user, onDone, className }: Props) {
     }
     setError("");
     const tg = telegram.trim().replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
-    if (!user && !/^[A-Za-z0-9_]{5,32}$/.test(tg)) return setError("Укажите ник в Telegram, например @nikalimp. Через него откроем кабинет.");
+    if (!/^[A-Za-z0-9_]{5,32}$/.test(tg)) return setError("Укажите ник в Telegram, например @nikalimp. Через него откроем кабинет.");
     if (!consent) return setError("Поставьте галочку согласия на обработку данных.");
     setBusy(true);
     try {
       const body = { type, sphere: sphere.trim(), features, other: other.trim(), term, budget, current: current.trim(), examples: examples.trim(), name: name.trim(), telegram: tg, email: email.trim(), consent: true };
-      const res = await accPost<{ ok: boolean; activated: boolean; link?: string; projects?: AccountProject[] }>("brief", body);
+      const r = await fetch("/api/brief-submit.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const res = (await r.json().catch(() => ({}))) as { ok?: boolean; activated?: boolean; link?: string; error?: string };
+      if (!r.ok || !res.ok) throw new Error(res.error || "Не удалось отправить бриф. Попробуйте ещё раз.");
       fireConfetti(originOf(submitRef.current));
-      if (onDone) {
-        const extra = [other.trim(), term && `Сроки: ${term}.`, budget && `Бюджет: ${budget}.`].filter(Boolean).join(" ");
-        onDone({ goal: "site", sphere: sphere.trim(), type, features, other: extra, site: "" }, res.projects);
-        return;
-      }
-      setActivated(res.activated);
+      setActivated(Boolean(res.activated));
       setLink(res.link || "");
       setStep(total + 1);
     } catch (err) {
@@ -112,13 +108,13 @@ export function BriefWizard({ user, onDone, className }: Props) {
           <h2 className="mt-4 text-2xl font-semibold tracking-tight">Бриф отправлен</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
             {activated
-              ? `Пришлю план и смету ${user?.hasTelegram ? "в Telegram" : "на почту"} в течение рабочего дня.`
+              ? "Пришлю план и смету в Telegram в течение рабочего дня."
               : "Откройте бота и нажмите «Запустить». Бот создаст кабинет, где появятся план сайта, смета и мои сообщения."}
           </p>
         </div>
         <Button asChild size="lg" className="mt-6 w-full whitespace-normal sm:w-auto">
           {activated ? (
-            <Link href="/cabinet/">Открыть кабинет</Link>
+            <a href="https://cabinet.nikalimp.ru/">Открыть кабинет</a>
           ) : (
             <a href={link} target="_blank" rel="noopener">
               <Send /> Активировать кабинет в Telegram
@@ -128,9 +124,9 @@ export function BriefWizard({ user, onDone, className }: Props) {
         {!activated && (
           <p className="mt-4 text-xs text-muted-foreground">
             Отвечу в Telegram в течение рабочего дня. Можно сразу{" "}
-            <Link href="/cabinet/" className="underline underline-offset-2 hover:text-foreground">
+            <a href="https://cabinet.nikalimp.ru/" className="underline underline-offset-2 hover:text-foreground">
               войти в кабинет по коду
-            </Link>
+            </a>
             .
           </p>
         )}
@@ -234,42 +230,27 @@ export function BriefWizard({ user, onDone, className }: Props) {
       {step === 4 && (
         <fieldset className="space-y-4">
           <legend className="text-xl font-semibold tracking-tight">Куда прислать план и смету?</legend>
-          {user ? (
-            <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-              <Send className="size-3.5 shrink-0 text-brand" />
-              <span>
-                {user.hasTelegram ? "Ответ придёт в Telegram" : "Ответ придёт на почту"}{": "}
-                <strong className="break-all font-medium text-foreground">
-                  {user.hasTelegram ? (user.tgUsername ? `@${user.tgUsername}` : user.tgName || "Telegram") : user.loginEmail}
-                </strong>
-              </span>
-              <Check className="ml-auto size-3.5 text-emerald-600 dark:text-emerald-400" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="brief-tg" className="text-xs font-medium">
+                Ник в Telegram <span className="text-brand">*</span>
+              </label>
+              <input id="brief-tg" className={input} value={telegram} onChange={(e) => setTelegram(e.target.value)} placeholder="@username" autoComplete="off" required maxLength={40} />
             </div>
-          ) : (
-            <>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label htmlFor="brief-tg" className="text-xs font-medium">
-                    Ник в Telegram <span className="text-brand">*</span>
-                  </label>
-                  <input id="brief-tg" className={input} value={telegram} onChange={(e) => setTelegram(e.target.value)} placeholder="@username" autoComplete="off" required maxLength={40} />
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="brief-name" className="text-xs font-medium">
-                    Как к вам обращаться
-                  </label>
-                  <input id="brief-name" className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="brief-email" className="text-xs font-medium">
-                  Почта, если удобнее получить смету письмом
-                </label>
-                <input id="brief-email" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120} />
-              </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">По нику в Telegram откроем личный кабинет. В нём будут план, смета и наша переписка.</p>
-            </>
-          )}
+            <div className="space-y-1.5">
+              <label htmlFor="brief-name" className="text-xs font-medium">
+                Как к вам обращаться
+              </label>
+              <input id="brief-name" className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="brief-email" className="text-xs font-medium">
+              Почта, если удобнее получить смету письмом
+            </label>
+            <input id="brief-email" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120} />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">По нику в Telegram откроем личный кабинет. В нём будут план, смета и наша переписка.</p>
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-brand" />
             <span>

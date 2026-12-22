@@ -78,9 +78,9 @@ export default function SemanticsPage() {
             </p>
             <div className="mt-6 flex justify-center">
               <Button asChild size="lg">
-                <Link href="/cabinet/#semantics">
+                <a href="https://cabinet.nikalimp.ru/#semantics">
                   Открыть сбор семантики <ArrowRight className="size-4" />
-                </Link>
+                </a>
               </Button>
             </div>
             <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground">

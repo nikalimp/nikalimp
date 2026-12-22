@@ -114,7 +114,7 @@ function studio_notify_lead($lead) {
   if (!empty($lead['site'])) $lines[] = 'Сайт: ' . studio_tg_escape($lead['site']);
   if (!empty($lead['task'])) $lines[] = 'Задача: ' . studio_tg_escape(studio_tg_cut($lead['task'], 600));
   if (!empty($lead['page'])) $lines[] = 'Страница: https://nikalimp.ru' . studio_tg_escape($lead['page']);
-  $lines[] = '<a href="https://nikalimp.ru/cabinet/#studio/leads">Открыть в Студии</a>';
+  $lines[] = '<a href="https://cabinet.nikalimp.ru/#studio/leads">Открыть в Студии</a>';
   return studio_tg_notify(implode("\n", $lines));
 }
 
@@ -130,7 +130,7 @@ function studio_notify_brief($d, $user = null) {
   if (!empty($d['term'])) $lines[] = 'Сроки: ' . studio_tg_escape($d['term']);
   if (!empty($d['current'])) $lines[] = 'Текущий сайт: ' . studio_tg_escape($d['current']);
   if (!empty($d['other'])) $lines[] = 'Комментарий: ' . studio_tg_escape(studio_tg_cut($d['other'], 400));
-  $lines[] = '<a href="https://nikalimp.ru/cabinet/#studio/leads">Открыть в Студии</a>';
+  $lines[] = '<a href="https://cabinet.nikalimp.ru/#studio/leads">Открыть в Студии</a>';
   return studio_tg_notify(implode("\n", $lines));
 }
 
@@ -154,7 +154,7 @@ function studio_notify_order($user, $batch, $tasks) {
   foreach (array_slice((array)$tasks, 0, 12) as $t) {
     $lines[] = '• ' . studio_tg_escape(studio_tg_cut($t, 200));
   }
-  $lines[] = '<a href="https://nikalimp.ru/cabinet/#studio/leads">Открыть в Студии</a>';
+  $lines[] = '<a href="https://cabinet.nikalimp.ru/#studio/leads">Открыть в Студии</a>';
   return studio_tg_notify(implode("\n", $lines));
 }
 
@@ -164,7 +164,7 @@ function studio_notify_signup($user, $via = 'Telegram') {
   $lines = array('👤 <b>Новый клиент в кабинете</b> (' . studio_tg_escape($via) . ')');
   $lines[] = 'Имя: ' . studio_tg_escape($name);
   if ($contact !== '') $lines[] = 'Контакт: ' . studio_tg_escape($contact);
-  $lines[] = '<a href="https://nikalimp.ru/cabinet/#studio/clients">Открыть клиентов</a>';
+  $lines[] = '<a href="https://cabinet.nikalimp.ru/#studio/clients">Открыть клиентов</a>';
   return studio_tg_notify(implode("\n", $lines));
 }
 
@@ -201,6 +201,6 @@ function studio_notify_call($call, $tasks = array(), $staffById = array()) {
     }
   }
   $lines[] = '';
-  $lines[] = '<a href="https://nikalimp.ru/cabinet/#studio/calls">Открыть записи звонков</a>';
+  $lines[] = '<a href="https://cabinet.nikalimp.ru/#studio/calls">Открыть записи звонков</a>';
   return studio_tg_notify(implode("\n", $lines));
 }

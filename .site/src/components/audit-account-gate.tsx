@@ -45,9 +45,9 @@ export function AuditAccountGate({ mode }: { mode: Mode }) {
           Вход по одноразовому коду через Telegram или почту
         </span>
         <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-          <Link href="/cabinet/#audit">
+          <a href="https://cabinet.nikalimp.ru/#audit">
             Открыть личный кабинет <ArrowRight className="size-3.5" />
-          </Link>
+          </a>
         </Button>
       </div>
     </div>
