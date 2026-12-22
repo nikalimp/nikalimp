@@ -5,7 +5,7 @@
 ## Перед работой
 1. `.site/specs/STATUS.md` — где проект и что ждём; `.site/README.md` — устройство сайта.
 2. Стандарты — в vault NikitOS (`Resources/Frameworks/`): «AI-Ready сайт — стандарт», «Публикация — стандарт». Вёрстка и тексты — скилл `web-dev`: shadcn/ui, Главред, Типограф.
-3. Кабинет `/cabinet/` — перед правкой прочитать `.site/specs/account.md`, раздел «Зоны доступа»: функции для клиентов и для администраторов оформляются по этим правилам.
+3. Кабинет и Студия с 22.12.2026 живут в отдельном приватном репозитории `nikalimp/cabinet` (`cabinet.nikalimp.ru`). На `nikalimp.ru` стоят 301-редиректы `/cabinet/*` и `/account/*` → `https://cabinet.nikalimp.ru/*`.
 
 ## Git
 

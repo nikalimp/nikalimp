@@ -101,7 +101,7 @@ export default function Products() {
           </div>
           <div className="mt-12 max-w-3xl">
             <h2 className="mb-3 text-xl font-semibold tracking-tight">Как устроены бесплатные инструменты</h2>
-            <p className="text-muted-foreground">Генераторы и семантика работают прямо в браузере без регистрации: запросы из Вордстата, ссылки, реквизиты для договора и картинка для QR-кода никуда не отправляются. Единый аудит сайта (Техника + SEO + GEO) перенесён в <a href="/cabinet/" className="text-foreground underline underline-offset-4">личный кабинет</a>: там сохраняется история проверок, приоритетные правки и PDF-отчёт.</p>
+            <p className="text-muted-foreground">Генераторы и семантика работают прямо в браузере без регистрации: запросы из Вордстата, ссылки, реквизиты для договора и картинка для QR-кода никуда не отправляются. Единый аудит сайта (Техника + SEO + GEO) перенесён в <a href="https://cabinet.nikalimp.ru/" className="text-foreground underline underline-offset-4">личный кабинет</a>: там сохраняется история проверок, приоритетные правки и PDF-отчёт.</p>
           </div>
           <div className="mt-12 max-w-3xl">
             <h2 className="mb-4 text-xl font-semibold tracking-tight">Частые вопросы</h2>

@@ -118,7 +118,7 @@ function MobileMenu() {
         {group("Бесплатные продукты", products, { href: "/products/", label: "Все продукты" })}
         {group("Библиотеки", libraries, { href: "/libraries/", label: "Все библиотеки" })}
         <div className="mt-5 flex flex-col gap-2">
-          <Button asChild size="lg"><Link href="/cabinet/" prefetch={false}><User className="size-4" />Личный кабинет</Link></Button>
+          <Button asChild size="lg"><a href="https://cabinet.nikalimp.ru/"><User className="size-4" />Личный кабинет</a></Button>
           <ConsultationButton size="lg" variant="outline">Обсудить проект (30 мин)</ConsultationButton>
           <Button asChild size="lg" variant="outline"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
         </div>
@@ -145,7 +145,7 @@ export function Header() {
         <div className="flex items-center justify-end gap-1.5">
           <SiteSearch />
           <Button asChild size="sm">
-            <Link href="/cabinet/" prefetch={false} aria-label="Личный кабинет"><User className="size-4" />Кабинет</Link>
+            <a href="https://cabinet.nikalimp.ru/" aria-label="Личный кабинет"><User className="size-4" />Кабинет</a>
           </Button>
           <MobileMenu />
         </div>

@@ -21,10 +21,9 @@ const KPIS = [
 export function AccountPreview() {
   return (
     <div className="mx-auto mt-10 w-full max-w-5xl text-left">
-      <Link
-        href="/cabinet/"
-        prefetch={false}
-        aria-label="Открыть личный кабинет nikalimp.ru"
+      <a
+        href="https://cabinet.nikalimp.ru/"
+        aria-label="Открыть личный кабинет cabinet.nikalimp.ru"
         className="group block overflow-hidden rounded-2xl border bg-card shadow-xl transition-colors hover:border-brand/50"
       >
         {/* Верхняя полоса окна */}
@@ -35,7 +34,7 @@ export function AccountPreview() {
             <span className="size-2.5 rounded-full bg-border" />
           </div>
           <span className="rounded-md border bg-muted/60 px-3 py-0.5 font-mono text-[11px] text-muted-foreground">
-            nikalimp.ru/cabinet/
+            cabinet.nikalimp.ru
           </span>
           <span className="text-[11px] font-medium text-brand group-hover:underline">Открыть →</span>
         </div>
@@ -132,7 +131,7 @@ export function AccountPreview() {
             </div>
           </div>
         </div>
-      </Link>
+      </a>
     </div>
   );
 }

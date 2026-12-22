@@ -1,31 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 
 const field = "w-full rounded-lg border bg-background px-3 py-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 export function IdeaForm() {
-  const telegram = useRef<HTMLInputElement>(null);
-  const editedTelegram = useRef(false);
   const [hasContact, setHasContact] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/account.php?a=me", { signal: controller.signal, cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => {
-        const username = data?.user?.tgUsername;
-        if (telegram.current && !telegram.current.value && !editedTelegram.current && typeof username === "string" && /^[a-z\d_]{1,32}$/i.test(username)) {
-          telegram.current.value = `@${username}`;
-          setHasContact(true);
-        }
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,13 +53,11 @@ export function IdeaForm() {
             <span><strong className="font-medium">Telegram</strong> <span className="text-muted-foreground">(по желанию)</span></span>
             <input
               name="contact"
-              ref={telegram}
               maxLength={45}
               placeholder="@username"
               autoComplete="off"
               className={field}
               onInput={(event) => {
-                editedTelegram.current = true;
                 setHasContact(Boolean(event.currentTarget.value.trim()));
               }}
             />
