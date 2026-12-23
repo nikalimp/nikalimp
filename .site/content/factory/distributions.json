@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T04:29:20.002Z",
+  "updatedAt": "2026-12-23T05:09:24.176Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -190,6 +190,13 @@
         "url": "https://dzen.ru/a/aytNvo066jCFwNlT",
         "publishedAt": "2026-12-23",
         "title": "Какие российские сервисы заменяют Semrush и Ahrefs в 2026 году: понятный гид для владельцев сайтов"
+      },
+      {
+        "platform": "vc",
+        "label": "VC.ru",
+        "url": "https://vc.ru/services/3346841-alternativy-semrush-i-ahrefs-dlya-biznesa-v-rossii",
+        "publishedAt": "2026-12-23",
+        "title": "Чем заменить Semrush и Ahrefs в 2026 году: рабочая связка для России"
       }
     ]
   }
