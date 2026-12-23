@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T04:22:46.678Z",
+  "updatedAt": "2026-12-23T04:29:20.002Z",
   "platforms": {
     "vc": {
       "label": "VC.ru",
@@ -146,6 +146,50 @@
         "url": "https://tenchat.ru/media/6463376-cheklist-aiready-sayta-20-punktov-dlya-vidimosti-biznesa-v-neyrosetyakh",
         "publishedAt": "2026-12-16",
         "title": "Чек-лист AI-ready сайта: 20 пунктов для видимости бизнеса в нейросетях"
+      }
+    ],
+    "semrush-ahrefs-alternatives": [
+      {
+        "platform": "devto",
+        "label": "Dev.to",
+        "url": "https://dev.to/nikalimp/replacing-semrush-and-ahrefs-in-2026-a-modular-seo-geo-stack-for-yandex-and-runet-2e36",
+        "publishedAt": "2026-12-23",
+        "title": "Replacing Semrush and Ahrefs in 2026: A Modular SEO & GEO Stack for Yandex and Runet"
+      },
+      {
+        "platform": "teletype",
+        "label": "Teletype",
+        "url": "https://teletype.in/@nikalimp/fuN7qdYfTYa",
+        "publishedAt": "2026-12-23",
+        "title": "Чем заменить Semrush и Ahrefs в России в 2026 году: полный разбор по задачам"
+      },
+      {
+        "platform": "tenchat",
+        "label": "TenChat",
+        "url": "https://tenchat.ru/media/6483056-analogi-semrush-i-ahrefs-v-rossii-v-2026-godu-rabochaya-svyazka",
+        "publishedAt": "2026-12-23",
+        "title": "Аналоги Semrush и Ahrefs в России в 2026 году: рабочая связка"
+      },
+      {
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/pulse/%25D1%2587%25D0%25B5%25D0%25BC-%25D0%25B7%25D0%25B0%25D0%25BC%25D0%25B5%25D0%25BD%25D0%25B8%25D1%2582%25D1%258C-semrush-%25D0%25B8-ahrefs-%25D0%25B2-2026-%25D0%25B3%25D0%25BE%25D0%25B4%25D1%2583-%25D1%2581%25D1%2582%25D0%25B5%25D0%25BA-%25D0%25B4%25D0%25BB%25D1%258F-seo-alimpiev-fjlac/",
+        "publishedAt": "2026-12-23",
+        "title": "Чем заменить Semrush и Ahrefs в 2026 году: практический стек для SEO и видимости в нейросетях"
+      },
+      {
+        "platform": "hashnode",
+        "label": "Hashnode",
+        "url": "https://nikalimp.hashnode.dev/how-to-build-a-practical-alternative-to-semrush-and-ahrefs-in-2026-without-an-all-in-one-suite",
+        "publishedAt": "2026-12-23",
+        "title": "How to Build a Practical Alternative to Semrush and Ahrefs in 2026 Without an All-in-One Suite"
+      },
+      {
+        "platform": "dzen",
+        "label": "Дзен",
+        "url": "https://dzen.ru/a/aytNvo066jCFwNlT",
+        "publishedAt": "2026-12-23",
+        "title": "Какие российские сервисы заменяют Semrush и Ahrefs в 2026 году: понятный гид для владельцев сайтов"
       }
     ]
   }
