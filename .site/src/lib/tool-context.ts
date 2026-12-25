@@ -19,14 +19,13 @@ const semantics: Freebie = { href: "/semantics/", title: "Сбор семант�
 const utm: Freebie = { href: "/utm-generator/", title: "Генератор UTM-меток", text: "Ссылки с метками для Директа, VK и Telegram" };
 const qr: Freebie = { href: "/qr-generator/", title: "Генератор QR-кода", text: "QR с логотипом, SVG, PNG и JPEG" };
 const privacy: Freebie = { href: "/privacy-generator/", title: "Генератор политики", text: "Политика и согласие по 152-ФЗ за 5 минут" };
-const contract: Freebie = { href: "/contract-generator/", title: "Генератор договора", text: "Договор и акт для фрилансера и студии" };
 const glossary: Freebie = { href: "/glossary/", title: "Глоссарий GEO и SEO", text: "Термины простыми словами" };
 
 const freebiesByCategory: Record<string, Freebie[]> = {
   "SEO": [semantics, glossary], "GEO и AI-поиск": [glossary, semantics],
   "Маркетинг и аналитика": [utm, semantics], "Telegram и соцсети": [utm, qr], "Контент и копирайтинг": [semantics, utm],
   "No-code и CMS": [privacy, qr], "Веб-разработка": [privacy, utm], "UI/UX дизайн": [qr, glossary], "Графический дизайн и бренд": [qr, utm],
-  "Фриланс и бизнес": [contract, privacy], "Product": [contract, utm], "AI и LLM": [glossary, semantics], "Хостинг, домены, инфраструктура": [privacy, glossary],
+  "Фриланс и бизнес": [privacy, utm], "Product": [utm, glossary], "AI и LLM": [glossary, semantics], "Хостинг, домены, инфраструктура": [privacy, glossary],
 };
 
 export const toolCta = (category: string): Cta => ctaByCategory[category] ?? site;

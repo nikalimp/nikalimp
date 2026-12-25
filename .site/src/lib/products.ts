@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, CalendarDays, ClipboardCheck, FileSearch, FileSignature, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
+import { Blocks, BookOpen, Bot, CalendarDays, ClipboardCheck, FileSearch, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
 
 // Общий список продуктов: шапка, подвал, страница /products/ и главная берут его отсюда
 export type Product = {
@@ -62,16 +62,7 @@ export const products: Product[] = [
     free: true,
     group: "docs",
   },
-  {
-    href: "/contract-generator/",
-    label: "Генератор договора",
-    title: "Генератор договора оказания услуг",
-    text: "Договор оказания услуг и акт для фрилансера, студии или агентства",
-    about: "Договор оказания услуг и акт для фрилансера, студии или агентства за 10 минут. Подходит для самозанятых, ИП и ООО.",
-    icon: FileSignature,
-    free: true,
-    group: "docs",
-  },
+
   {
     href: "/utm-generator/",
     label: "Генератор UTM-меток",

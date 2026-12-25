@@ -5,7 +5,6 @@ export function magnetFor(category: string): MagnetKind {
   if (/GEO|AI-поиск/i.test(category)) return "geo-audit";
   if (/SEO|AI|LLM|Контент|копирайт/i.test(category)) return "seo-audit";
   if (/Маркетинг|аналитик|Telegram|соцсет/i.test(category)) return "utm";
-  if (/Фриланс|бизнес/i.test(category)) return "contract";
   if (/Графический|бренд/i.test(category)) return "styles";
   return "site-audit";
 }

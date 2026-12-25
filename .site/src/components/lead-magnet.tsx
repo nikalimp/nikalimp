@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { site } from "@/lib/site";
-import { ArrowRight, Blocks, Bot, FileSearch, Layers, FileSignature, Gauge, Link2, Palette, Send, ShieldCheck, Sparkles, Type } from "lucide-react";
+import { ArrowRight, Blocks, Bot, FileSearch, Layers, Gauge, Link2, Palette, Send, ShieldCheck, Sparkles, Type } from "lucide-react";
 
 // Лид-магнит на второстепенных страницах библиотек: бесплатный следующий шаг по теме страницы.
 // Аудиты принимают адрес прямо в карточке и открывают отчёт; остальные ведут в генератор или в Telegram.
-export type MagnetKind = "geo-audit" | "seo-audit" | "site-audit" | "privacy" | "utm" | "contract" | "styles" | "style-concept" | "font-pair" | "founder" | "design-system" | "ui-library";
+export type MagnetKind = "geo-audit" | "seo-audit" | "site-audit" | "privacy" | "utm" | "styles" | "style-concept" | "font-pair" | "founder" | "design-system" | "ui-library";
 
 const TG = site.telegram;
 type Def = { icon: typeof Gauge; title: string; text: string; href: string; label: string; form?: "seo-audit" | "site-audit" | "geo-audit" };
@@ -18,7 +18,6 @@ function def(kind: MagnetKind, name?: string, host?: string): Def {
     case "site-audit": return { icon: Gauge, title: "Бесплатный аудит вашего сайта", text: "Скорость и Core Web Vitals, HTTPS и редиректы, мобильная версия, robots.txt и карта сайта — отчёт с советами за минуту.", href: "/site-audit/", label: "Проверить", form: "site-audit" };
     case "privacy": return { icon: ShieldCheck, title: "Политика конфиденциальности за 5 минут", text: "Генератор соберёт политику и согласие по 152-ФЗ под ваш сайт — бесплатно, без регистрации.", href: "/privacy-generator/", label: "Открыть генератор" };
     case "utm": return { icon: Link2, title: "Ссылки с UTM-метками в один клик", text: "Генератор с пресетами Директа, VK Рекламы, Telegram и блогеров — чтобы в Метрике было видно, откуда клиенты.", href: "/utm-generator/", label: "Открыть генератор" };
-    case "contract": return { icon: FileSignature, title: "Договор и акт за 10 минут", text: "Генератор договора оказания услуг для фрилансера, студии или агентства — бесплатно, с копированием в Word.", href: "/contract-generator/", label: "Открыть генератор" };
     case "styles": return { icon: Palette, title: "Художественные направления с примерами и промптами", text: "От импрессионизма и античной скульптуры до швейцарской вёрстки и глассморфизма: палитра, шрифты, приёмы вёрстки и промпт для нейросети.", href: "/art-direction/", label: "Смотреть направления" };
     case "style-concept": return { icon: Sparkles, title: `Закажите сайт в стиле «${name}»`, text: `Мы делаем сайты под ключ в направлении «${name}»: эксклюзивный дизайн, адаптивная вёрстка и SEO-основа. Оставьте заявку — бесплатно соберу 3 референса и набросок первого экрана.`, href: "#lead", label: "Заказать сайт в этом стиле" };
     case "font-pair": return { icon: Type, title: `Подберу пару к шрифту ${name}`, text: "Пришлите ссылку на сайт или макет — бесплатно предложу 2⁠–⁠3 сочетания для заголовков и текста с кириллицей.", href: TG, label: "Написать в Telegram" };

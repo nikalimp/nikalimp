@@ -7,6 +7,7 @@ import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
 import { getBloggers } from "./bloggers";
+import { getPartners, partnerPath } from "./partner-catalog";
 import { getPlatforms } from "./platforms";
 import { EVENT_SLICES, getEvents } from "./events";
 import { processAnswer, processSteps } from "./process";
@@ -45,6 +46,8 @@ ${services.map((s) => `- [${s.title}](${site.url}/services/${s.slug}/): ${s.shor
 
 ## Партнёрская программа
 - [Партнёрская программа](${site.url}/partners/): вознаграждение от 4 до 10 % с каждого оплаченного договора приведённого клиента; ставка растёт слоями суммы договора (0–25 000 ₽ — 5 %, 25 000–50 000 — 6 %, 50 000–125 000 — 7 %, 125 000–300 000 — 8 %, 300 000–500 000 — 9 %, свыше 500 000 — 10 %); выплата за 5 рабочих дней после каждой оплаты клиента; повторные договоры клиента в течение 12 месяцев тоже засчитываются.
+- [Каталог партнёров](${site.url}/partners/catalog/): специалисты, которых подключаем на сложных проектах — ${getPartners().map((p) => `${p.name} (${p.role})`).join(", ")}.
+${getPartners().filter((p) => p.indexable).map((p) => `- [${p.name}](${site.url}${partnerPath(p.slug)}): ${p.description ?? p.role}`).join("\n")}
 
 ## Блог
 ${posts.map((p) => `- [${p.title}](${site.url}/blog/${p.slug}/): ${p.description}`).join("\n")}
@@ -79,7 +82,6 @@ ${getEvents().map((e) => `- [${e.title}](${site.url}/events/${e.slug}/): ${e.dat
 - [Генератор политики конфиденциальности](${site.url}/privacy-generator/): бесплатный конструктор политики обработки персональных данных и отдельного согласия по 152-ФЗ для сайта, копирование в Tilda и HTML.
 - [Генератор UTM-меток](${site.url}/utm-generator/): бесплатный генератор ссылок с UTM-метками — пресеты Яндекс Директа, VK Рекламы, Google Ads и Telegram, динамические параметры, транслит.
 - [Генератор QR-кода](${site.url}/qr-generator/): бесплатный генератор QR-кода для ссылки, визитки, Telegram и Wi-Fi — логотип в центре, свои цвета, скачивание в SVG, PNG и JPEG.
-- [Генератор договора оказания услуг](${site.url}/contract-generator/): бесплатный конструктор договора возмездного оказания услуг и акта для фрилансеров, студий и агентств: разработка сайта, продвижение, дизайн, реклама, консультации; фикс, абонемент или почасовая оплата; копирование в Word.
 - [Сбор семантического ядра](${site.url}/semantics/): бесплатный онлайн-инструмент для чистки поисковых запросов из Яндекс Вордстата: отсев маркетплейсов, других городов, фото и видео; минус-слова; склейка словоформ; типы запросов (коммерческий, информационный, товарный, ниша); структура сайта из запросов; генератор фраз; выгрузка в Excel и CSV. Автоматический сбор через API Вордстата — платная опция.
 ${getTerms().map((t) => `- [${t.term}](${site.url}/glossary/${t.slug}/): ${t.short}`).join("\n")}
 
