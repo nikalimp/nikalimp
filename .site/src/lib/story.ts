@@ -89,22 +89,3 @@ export const story: StoryStep[] = [
     text: `Собрал собственную систему из ${agentCount} ИИ-агентов для разработки, контента и продвижения сайтов в ответах нейросетей. Запустил линейку клиентских и собственных AI-native проектов (ALYMP, Chinana, личный кабинет nikalimp.ru) и партнёрскую сеть специалистов.`,
   },
 ];
-
-export type PartnerProfile = {
-  name: string;
-  role: string;
-  site?: string;
-  telegram?: string;
-  photo?: string;
-};
-
-export const aboutPartners: PartnerProfile[] = [
-  { name: "Кирилл Москвитин", role: "WordPress", telegram: "https://t.me/human_race" },
-  { name: "Даниил Василенко", role: "Иммерсивные конкурсные сайты", site: "https://angl.agency", telegram: "https://t.me/Cry5ta1", photo: "/partners/vasilenko.jpg" },
-  { name: "Сергей Кербер", role: "Брендинг и UI/UX", site: "https://kerber.agency", telegram: "https://t.me/Sergei_Kerber", photo: "/partners/kerber.jpg" },
-  { name: "Евгений Колодий", role: "Бренд-дизайн", telegram: "https://t.me/bykatyushapsd", photo: "/partners/kolodiy.jpg" },
-  { name: "Владислав Добролюбов", role: "Безопасность и QA" },
-  { name: "Вадим Миклин", role: "UI/UX", telegram: "https://t.me/Vadim_Miklin", photo: "/partners/miklin.jpg" },
-  { name: "Владислав Барабанщиков", role: "AI-автоматизации", telegram: "https://t.me/vl_bar", photo: "/partners/barabanshchikov.jpg" },
-  { name: "Владимир Демидов", role: "Маркетинг", telegram: "https://t.me/Volodzz", photo: "/partners/demidov.jpg" },
-];

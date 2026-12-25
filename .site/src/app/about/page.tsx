@@ -11,7 +11,8 @@ import { achievements } from "@/lib/achievements";
 import { cv } from "@/lib/cv";
 import { breadcrumbs, graph } from "@/lib/schema";
 import { site } from "@/lib/site";
-import { aboutPartners, story } from "@/lib/story";
+import { getPartners, telegramHandle } from "@/lib/partner-catalog";
+import { story } from "@/lib/story";
 
 export const metadata: Metadata = {
   title: "О нас — история Никиты Алимпиева, резюме и партнёры NikAlimp",
@@ -30,6 +31,7 @@ function initials(name: string) {
 }
 
 export default function AboutPage() {
+  const partners = getPartners();
   return (
     <>
       <JsonLd data={graph(breadcrumbs([{ name: "Главная", path: "/" }, { name: "О нас", path: "/about/" }]))} />
@@ -110,8 +112,8 @@ export default function AboutPage() {
           </div>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {aboutPartners.map((p) => {
-              const tgHandle = p.telegram ? `@${p.telegram.split("/").pop()}` : null;
+            {partners.map((p) => {
+              const tgHandle = p.telegram ? telegramHandle(p.telegram) : null;
               return (
                 <li key={p.name} className="card flex flex-col justify-between rounded-xl border bg-card p-5">
                   <div>
@@ -162,6 +164,9 @@ export default function AboutPage() {
               );
             })}
           </ul>
+          <p className="mt-8 text-center text-sm">
+            <Link href="/partners/catalog/" className="font-medium text-brand hover:underline">Каталог партнёров с фильтром по специализации</Link>
+          </p>
         </Container>
       </Section>
 
