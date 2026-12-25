@@ -6,7 +6,14 @@ import path from "node:path";
 
 const dir = path.join(process.cwd(), "../Library/Sites");
 const src = path.join(dir, "source");
-const gallery = Object.values(JSON.parse(fs.readFileSync(path.join(src, "state.json"), "utf8")).items);
+// exclude.json — сайты, которые нельзя возвращать в коллекцию (просьба владельца). Сверяем по uid и по адресу.
+const excludeFile = path.join(dir, "exclude.json");
+const exclude = (fs.existsSync(excludeFile) ? JSON.parse(fs.readFileSync(excludeFile, "utf8")).items : []);
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
+const excludedUids = new Set(exclude.map((e) => String(e.uid)));
+const excludedHosts = new Set(exclude.map((e) => host(e.url)).filter(Boolean));
+const gallery = Object.values(JSON.parse(fs.readFileSync(path.join(src, "state.json"), "utf8")).items)
+  .filter((g) => !excludedUids.has(String(g.uid)) && !excludedHosts.has(host(g.url)));
 const pages = new Map(fs.readFileSync(path.join(src, "sites.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => { const x = JSON.parse(l); return [String(x.uid), x]; }));
 const niche = new Map(fs.readFileSync(path.join(src, "niche.csv"), "utf8").split("\n").filter(Boolean).map((l) => { const [u, k] = l.trim().split(","); return [u, k]; }));
 
