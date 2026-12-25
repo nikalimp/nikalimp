@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { libraries } from "@/lib/products";
 import { getStartupsWithPages } from "@/lib/startups";
 import { getBusinessClubs } from "@/lib/business-clubs";
+import { getBloggers } from "@/lib/bloggers";
 import { getPlatforms } from "@/lib/platforms";
 import { getEvents } from "@/lib/events";
 import { getTools } from "@/lib/tools";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function LibrariesPage() {
   const count: Record<string, number> = {
-    "/events/": getEvents().length, "/platforms/": getPlatforms().length, "/business-clubs/": getBusinessClubs().length, "/startups/": getStartupsWithPages().length, "/sites/": getGallerySites().length, "/tools/": getTools().length, "/glossary/": getTerms().length,
+    "/events/": getEvents().length, "/platforms/": getPlatforms().length, "/business-clubs/": getBusinessClubs().length, "/bloggers/": getBloggers().length, "/startups/": getStartupsWithPages().length, "/sites/": getGallerySites().length, "/tools/": getTools().length, "/glossary/": getTerms().length,
     "/art-direction/": getArtDirections().length, "/fonts/": getFonts().length,
     "/agents/": getAgents().length, "/plugins/": getPlugins().length,
     "/design-systems/": getSystems().length, "/ui-libraries/": getUiLibraries().length,

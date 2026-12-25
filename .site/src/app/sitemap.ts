@@ -15,6 +15,7 @@ import { getStartupBase, getStartupCategoryPages, getStartupsWithPages } from "@
 import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
 import { getRecommendations } from "@/lib/recommendations";
 import { getBusinessClubs } from "@/lib/business-clubs";
+import { getBloggers, getIndexedBloggers } from "@/lib/bloggers";
 import { getPlatforms } from "@/lib/platforms";
 import { EVENT_SLICES, getEvents } from "@/lib/events";
 
@@ -60,6 +61,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getRecommendations().map((r) => ({ url: `${site.url}/recommendations/${r.slug}/`, lastModified: r.updated ?? r.date, priority: 0.7 })),
     ...(getBusinessClubs().length ? [{ url: `${site.url}/business-clubs/`, lastModified: getBusinessClubs().map((c) => c.updated ?? c.date).sort().at(-1), priority: 0.8 }] : []),
     ...getBusinessClubs().map((c) => ({ url: `${site.url}/business-clubs/${c.slug}/`, lastModified: c.updated ?? c.date, priority: 0.6 })),
+    ...(getBloggers().length ? [{ url: `${site.url}/bloggers/`, lastModified: getBloggers().map((b) => b.updated ?? b.date).sort().at(-1), priority: 0.8 }] : []),
+    ...getIndexedBloggers().map((b) => ({ url: `${site.url}/bloggers/${b.slug}/`, lastModified: b.updated ?? b.date, priority: 0.6 })),
     ...(getPlatforms().length ? [{ url: `${site.url}/platforms/`, lastModified: getPlatforms().map((p) => p.updated ?? p.date).sort().at(-1), priority: 0.8 }] : []),
     ...getPlatforms().map((p) => ({ url: `${site.url}/platforms/${p.slug}/`, lastModified: p.updated ?? p.date, priority: 0.6 })),
     ...(getEvents().length ? [{ url: `${site.url}/events/`, lastModified: getEvents().map((e) => e.updated ?? e.date).sort().at(-1), priority: 0.8 }] : []),
