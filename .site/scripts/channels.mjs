@@ -19,6 +19,7 @@
 //   node scripts/channels.mjs <slug> --force — опубликовать конкретную, даже если канал был off/skip; уже отправленный канал не повторяется
 //   node scripts/channels.mjs <slug> --resend — намеренно отправить ещё раз, даже если канал уже получил пост
 //   node scripts/channels.mjs --retry-errors — догнать статьи любой давности, где канал остался в error (после починки токена)
+// Выключатель: channels.enabled = false в content.config.json — автоанонс статей не работает совсем (с 25.12.2026: посты в @nikalimpru ставит очередь leadgen-social).
 // Повтор берёт только каналы без успеха: отправленный канал (ссылка или id в реестре) второй раз не получает. Правила — scripts/channels-plan.mjs.
 //   node scripts/channels.mjs --dry      — показать, что ушло бы (текст поста и ссылку), без отправки
 import fs from "node:fs";
@@ -122,6 +123,7 @@ async function sendMax(p) {
 }
 
 async function main() {
+  if (C.channels?.enabled === false) { report("notice", "автоанонс выключен: channels.enabled = false в content.config.json"); return; }
   const posts = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md")).map(parsePost);
   let reg = loadReg();
   if (!reg) { // первый запуск: всё, что уже есть, не публикуем

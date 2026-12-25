@@ -185,48 +185,39 @@
    "max": "off"
   },
   "keyword-frequency-and-backlinks-guide": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "retailcrm-vs-altcraft-vs-sendsay": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "topvisor-keysso-seranking-review": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "website-popups-seo-and-conversion": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "yookassa-website-integration-checklist": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "alice-ai-source-audit": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "google-ai-traffic-report": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "search-snippet-vs-ai-citation": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   },
   "more-impressions-flat-clicks": {
-   "tg": "error",
-   "tg_error": "Telegram: {\"ok\":false,\"error_code\":401,\"description\":\"Unauthorized\"}",
+   "tg": "skip",
    "max": "off"
   }
  }

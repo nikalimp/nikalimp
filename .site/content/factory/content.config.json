@@ -89,7 +89,7 @@
     "telegram": "@nikalimpru",
     "telegram_public": "https://t.me/s/nikalimpru",
     "max": null,
-    "enabled": true,
+    "enabled": false,
     "bot": "@nikalimpbot"
   },
   "notify": "telegram_bot",
