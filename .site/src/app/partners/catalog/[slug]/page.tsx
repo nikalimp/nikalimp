@@ -105,7 +105,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
           </p>
 
           <h2 className="mt-10 text-2xl font-semibold tracking-tight">Что известно</h2>
-          <p className="mt-3 text-sm text-muted-foreground">Направление «{p.role}» опубликовано на странице <Link href="/about/#partners" className="text-foreground underline underline-offset-4">«О нас»</Link>. Остальное взято из открытых источников.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Направление «{p.role}» опубликовано на странице <Link href="/about/#partners" className="text-foreground underline underline-offset-4">«О нас»</Link>. Остальное взято из открытых источников. У каждого факта есть ссылка на источник: сайт партнёра, его публичный профиль в Telegram или страница «О нас». Опыт, клиентов и цены мы не добавляем без подтверждения.</p>
           {p.facts.length > 0 ? (
             <ul className="mt-4 divide-y rounded-xl border bg-card">
               {p.facts.map((f) => (
@@ -119,10 +119,24 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             <p className="mt-4 rounded-xl border bg-card p-4 text-muted-foreground">Других подтверждённых фактов пока нет. Мы не добавляем опыт, клиентов и цены без источника.</p>
           )}
 
-          <h2 className="mt-10 text-2xl font-semibold tracking-tight">Как подключается партнёр</h2>
+          <h2 className="mt-10 text-2xl font-semibold tracking-tight">Какие задачи закрывает</h2>
           <p className="mt-3 text-muted-foreground">
-            На сложных проектах я подключаю проверенных специалистов по направлениям: дизайн, разработка, маркетинг, AI-автоматизации, безопасность и QA. Партнёр работает на участке, где нужна его специализация. За каждую рекомендацию и участок работы отвечаю лично. Чтобы обсудить проект, напишите мне: подскажу, кого подключить.
+            Партнёр отвечает за направление «{p.role}». Когда в проекте студии нужен специалист этого профиля, я подключаю его на эту часть работы. Всё остальное остаётся у студии: сайт, структуру, тексты, SEO и видимость в нейросетях я веду сам. Так клиент получает одну команду и одного человека, который отвечает за результат.
           </p>
+
+          <h2 className="mt-10 text-2xl font-semibold tracking-tight">Как подключается к проекту</h2>
+          <p className="mt-3 text-muted-foreground">
+            На сложных проектах я подключаю проверенных специалистов по направлениям: дизайн, разработка, маркетинг, AI-автоматизации, безопасность и QA. Партнёр работает на участке, где нужна его специализация. За каждую рекомендацию и участок работы отвечаю лично.
+          </p>
+
+          <h2 className="mt-10 text-2xl font-semibold tracking-tight">Как начать работу</h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
+            <li>Напишите мне в Telegram или на почту: что за проект и какая часть работы требует специалиста.</li>
+            <li>Я решаю, что берёт студия, а что нужно отдать партнёру по направлению «{p.role}».</li>
+            <li>При необходимости знакомлю вас с партнёром, и вы обсуждаете задачу напрямую.</li>
+            <li>Я слежу за результатом и отвечаю за него перед вами.</li>
+          </ol>
+
 
           {(p.telegram || p.site) && (
             <>
