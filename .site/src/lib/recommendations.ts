@@ -37,10 +37,16 @@ export const RECOMMENDATION_ORDER = [
   "second-page-queries-to-top",
   "competitor-sitemap-gaps",
   "ctr-snippet-upgrade",
+  "yandex-webmaster-sitemap-and-metrika",
   "brand-check-in-ai",
+  "bing-webmaster-and-indexnow-for-chatgpt",
+  "ai-bots-robots-txt-checklist",
   "llms-txt-in-10-minutes",
+  "schema-org-for-services-and-faq",
   "faq-from-client-chats",
   "quick-mobile-speed-fix",
+  "tilda-migration-301-redirects",
+  "lead-form-and-metrika-goals-check",
   "find-broken-links-and-404",
 ];
 
