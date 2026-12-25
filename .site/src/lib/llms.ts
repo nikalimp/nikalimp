@@ -6,6 +6,7 @@ import { getTerms } from "./glossary";
 import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
+import { getPartners, partnerPath } from "./partner-catalog";
 import { getPlatforms } from "./platforms";
 import { EVENT_SLICES, getEvents } from "./events";
 import { processAnswer, processSteps } from "./process";
@@ -44,6 +45,8 @@ ${services.map((s) => `- [${s.title}](${site.url}/services/${s.slug}/): ${s.shor
 
 ## Партнёрская программа
 - [Партнёрская программа](${site.url}/partners/): вознаграждение от 4 до 10 % с каждого оплаченного договора приведённого клиента; ставка растёт слоями суммы договора (0–25 000 ₽ — 5 %, 25 000–50 000 — 6 %, 50 000–125 000 — 7 %, 125 000–300 000 — 8 %, 300 000–500 000 — 9 %, свыше 500 000 — 10 %); выплата за 5 рабочих дней после каждой оплаты клиента; повторные договоры клиента в течение 12 месяцев тоже засчитываются.
+- [Каталог партнёров](${site.url}/partners/catalog/): специалисты, которых подключаем на сложных проектах — ${getPartners().map((p) => `${p.name} (${p.role})`).join(", ")}.
+${getPartners().filter((p) => p.indexable).map((p) => `- [${p.name}](${site.url}${partnerPath(p.slug)}): ${p.description ?? p.role}`).join("\n")}
 
 ## Блог
 ${posts.map((p) => `- [${p.title}](${site.url}/blog/${p.slug}/): ${p.description}`).join("\n")}

@@ -15,6 +15,7 @@ import { getStartupBase, getStartupCategoryPages, getStartupsWithPages } from "@
 import { getComparePairs, getSubcategories, getTools } from "@/lib/tools";
 import { getRecommendations } from "@/lib/recommendations";
 import { getBusinessClubs } from "@/lib/business-clubs";
+import { getPartners, partnerPath } from "@/lib/partner-catalog";
 import { getPlatforms } from "@/lib/platforms";
 import { EVENT_SLICES, getEvents } from "@/lib/events";
 
@@ -38,6 +39,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getCaseStudies().map((c) => ({ url: `${site.url}/cases/${c.slug}/`, priority: 0.7 })),
     { url: `${site.url}/contacts/`, priority: 0.6 },
     { url: `${site.url}/partners/`, priority: 0.6 },
+    ...(getPartners().length ? [{ url: `${site.url}/partners/catalog/`, lastModified: getPartners().map((p) => p.updated ?? p.date).sort().at(-1), priority: 0.6 }] : []),
+    ...getPartners().filter((p) => p.indexable).map((p) => ({ url: `${site.url}${partnerPath(p.slug)}`, lastModified: p.updated ?? p.date, priority: 0.5 })),
     { url: `${site.url}/updates/`, priority: 0.6 },
     { url: `${site.url}/backlog/`, priority: 0.5 },
     { url: `${site.url}/terms/`, priority: 0.3 },
