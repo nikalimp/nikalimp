@@ -16,10 +16,14 @@
 // Итоги пишутся аннотациями ::notice:: / ::warning:: и в $GITHUB_STEP_SUMMARY — их видно без доступа к логам.
 //
 //   node scripts/channels.mjs            — опубликовать новые статьи (date за последние 3 дня, ещё нет в реестре)
-//   node scripts/channels.mjs <slug> --force — опубликовать/переопубликовать конкретную
+//   node scripts/channels.mjs <slug> --force — опубликовать конкретную, даже если канал был off/skip; уже отправленный канал не повторяется
+//   node scripts/channels.mjs <slug> --resend — намеренно отправить ещё раз, даже если канал уже получил пост
+//   node scripts/channels.mjs --retry-errors — догнать статьи любой давности, где канал остался в error (после починки токена)
+// Повтор берёт только каналы без успеха: отправленный канал (ссылка или id в реестре) второй раз не получает. Правила — scripts/channels-plan.mjs.
 //   node scripts/channels.mjs --dry      — показать, что ушло бы (текст поста и ссылку), без отправки
 import fs from "node:fs";
 import path from "node:path";
+import { inRun, processPost } from "./channels-plan.mjs";
 
 const argv = process.argv.slice(2);
 const bi = argv.indexOf("--brand");
@@ -48,6 +52,8 @@ const report = (level, msg) => {
 const args = argv.filter((a, i) => !["--brand", "--config"].includes(a) && !["--brand", "--config"].includes(argv[i - 1]));
 const dry = args.includes("--dry");
 const force = args.includes("--force");
+const resend = args.includes("--resend");
+const retryErrors = args.includes("--retry-errors");
 const only = args.find((a) => !a.startsWith("--"));
 const env = process.env;
 const TG = env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID;
@@ -127,28 +133,19 @@ async function main() {
   const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
   console.log(`channels: Telegram ${TG ? "вкл" : "выкл"}, Max ${MAX ? "вкл" : "выкл"}, реестр ${path.relative(ROOT, REG)}`);
   if (!TG) report("notice", "Telegram выключен — нет TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID");
+  const senders = {
+    tg: { label: "Telegram", enabled: !!TG, send: sendTelegram },
+    max: { label: "Max", enabled: !!MAX, send: sendMax },
+  };
   for (const p of posts) {
-    if (only && p.slug !== only) continue;
-    if (!only && (p.date > today || p.date < since)) continue;
-    if (p.channels === "no") continue;
+    if (!inRun(p, reg.posts[p.slug], { only, today, since, retryErrors })) continue;
     const r = (reg.posts[p.slug] ||= {});
-    const want = (k) => force || !r[k] || r[k] === "error";
     if (dry) {
       console.log(`\n— ${p.slug}: tg=${r.tg ?? "—"} max=${r.max ?? "—"}\n${summary(p)}\n\nЧитать полностью на ${HOST} → ${utm(articleUrl(p.slug), "telegram", p.slug)}`);
       continue;
     }
-    if (want("tg")) {
-      if (!TG) r.tg = "off";
-      else try { r.tg = await sendTelegram(p); report("notice", `Telegram ${p.slug} → ${r.tg}`); }
-      catch (e) { r.tg = "error"; r.tg_error = e.message.slice(0, 300); report("warning", `Telegram ${p.slug}: ${e.message.slice(0, 200)}`); }
-    }
-    if (want("max")) {
-      if (!MAX) r.max = "off";
-      else try { r.max = await sendMax(p); report("notice", `Max ${p.slug} → ${r.max}`); }
-      catch (e) { r.max = "error"; r.max_error = e.message.slice(0, 300); report("warning", `Max ${p.slug}: ${e.message.slice(0, 200)}`); }
-    }
-    saveReg(reg);
-    report("notice", `реестр сохранён: ${path.relative(ROOT, REG)}`);
+    // реестр сохраняется после каждого канала: сбой следующего не потеряет уже сделанную отправку
+    await processPost(p, r, senders, { force, resend }, { save: () => saveReg(reg), log: report });
   }
 }
 
