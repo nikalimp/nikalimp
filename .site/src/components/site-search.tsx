@@ -43,7 +43,6 @@ const quick = [
   { t: "Генератор политики конфиденциальности", u: "/privacy-generator/" },
   { t: "Генератор UTM-меток", u: "/utm-generator/" },
   { t: "Генератор QR-кода", u: "/qr-generator/" },
-  { t: "Генератор договора оказания услуг", u: "/contract-generator/" },
   { t: "Сбор семантического ядра", u: "/semantics/" },
 ];
 

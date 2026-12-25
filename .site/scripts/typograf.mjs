@@ -7,7 +7,7 @@ import ts from "typescript";
 import { typograf } from "../src/lib/typograf.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SKIP_FILES = /(llms|schema|posts|typograf|utils|privacy-policy|contract|legal|semantics|semantics-xlsx)\.(ts|mjs)$|route\.ts$|sitemap\.ts$|robots\.ts$/;
+const SKIP_FILES = /(llms|schema|posts|typograf|utils|privacy-policy|legal|semantics|semantics-xlsx)\.(ts|mjs)$|route\.ts$|sitemap\.ts$|robots\.ts$/;
 const SKIP_PROPS = new Set(["slug", "group", "href", "url", "src", "className", "key", "id", "booking", "telegram", "email", "phone", "phoneHref", "inn"]);
 const CYR = /[а-яё]/i;
 const SENTINEL = "щ"; // подставляется перед {выражением}, чтобы предлог перед ним тоже «прилип»

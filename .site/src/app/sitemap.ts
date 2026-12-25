@@ -51,7 +51,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/privacy-generator/`, priority: 0.8 },
     { url: `${site.url}/utm-generator/`, priority: 0.8 },
     { url: `${site.url}/qr-generator/`, priority: 0.8 },
-    { url: `${site.url}/contract-generator/`, priority: 0.8 },
     { url: `${site.url}/semantics/`, priority: 0.8 },
     { url: `${site.url}/site-audit/`, priority: 0.8 },
     { url: `${site.url}/brief/`, priority: 0.8 },

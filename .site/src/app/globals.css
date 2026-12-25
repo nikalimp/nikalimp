@@ -333,7 +333,7 @@
   .audit details:not([open]) > div { display: block; }
 }
 
-/* Договор в PDF: на печать уходит только копия документа .print-doc (генератор договора) */
+/* PDF документа: на печать уходит только копия .print-doc (её использует и отчёт аудита .print-audit) */
 .print-doc { display: none; }
 @media print {
   @page { size: A4; margin: 2cm 1.5cm 2cm 2.5cm; }
