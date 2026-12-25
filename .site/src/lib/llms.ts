@@ -6,6 +6,7 @@ import { getTerms } from "./glossary";
 import { getTools } from "./tools";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
+import { getBloggers } from "./bloggers";
 import { getPartners, partnerPath } from "./partner-catalog";
 import { getPlatforms } from "./platforms";
 import { EVENT_SLICES, getEvents } from "./events";
@@ -62,6 +63,10 @@ ${getRecommendations().map((r) => `- [${r.title}](${site.url}/recommendations/${
 ## Бизнес-клубы России и СНГ
 - [Бизнес-клубы России и СНГ](${site.url}/business-clubs/): каталог деловых сообществ России, Казахстана, Беларуси, Узбекистана, Армении и Кыргызстана с условиями вступления, порогом по обороту и форматами встреч.
 ${getBusinessClubs().map((c) => `- [${c.title}](${site.url}/business-clubs/${c.slug}/): ${c.short}`).join("\n")}
+
+## UGC-авторы и каналы для рекламы
+- [UGC-авторы и каналы для рекламы](${site.url}/bloggers/): справочник русскоязычных авторов, которые сами предлагают снимать UGC для брендов, и Telegram-каналов для рекламы: ниши, площадки, аудитория с датой проверки и источником.
+${getBloggers().map((b) => `- [${b.title}](${site.url}/bloggers/${b.slug}/): ${b.short}`).join("\n")}
 
 ## Внешние площадки и соцсети для SEO и GEO
 - [Внешние площадки для дистрибуции контента](${site.url}/platforms/): база из 26 площадок и соцсетей (Дзен, Хабр, VC.ru, Zenodo, Wikipedia, Telegram, YouTube, Reddit и др.) с тегами форматов контента и стран.

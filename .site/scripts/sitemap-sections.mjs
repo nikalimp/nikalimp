@@ -13,6 +13,7 @@ if (!fs.existsSync(src)) { console.log("sitemap-sections: out/sitemap.xml нет
 const GROUPS = {
   blog: ["blog"], glossary: ["glossary"], tools: ["tools"], startups: ["startups"], fonts: ["fonts"], sites: ["sites"],
   clubs: ["business-clubs"],
+  bloggers: ["bloggers"],
   platforms: ["platforms"],
   events: ["events"],
   design: ["art-direction", "design-systems", "ui-libraries", "libraries"],

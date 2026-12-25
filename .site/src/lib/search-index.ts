@@ -10,6 +10,7 @@ import { getAgents } from "./agents";
 import { getPlugins } from "./plugins";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
+import { getBloggers } from "./bloggers";
 import { getPartners, partnerPath } from "./partner-catalog";
 import { getPlatforms } from "./platforms";
 import { EVENT_SLICES, getEvents } from "./events";
@@ -99,6 +100,7 @@ export function buildSearchIndex(): SearchDoc[] {
     ...getPlugins().map((p) => ({ t: p.name, u: `/plugins/${p.slug}/`, s: "Плагины и MCP", d: plain(p.short), k: `${p.kind} ${p.category} ${p.worksWith.join(" ")}`, b: cut(plain(p.body)) })),
     ...getRecommendations().map((r) => ({ t: plain(r.title), u: `/recommendations/${r.slug}/`, s: "Рекомендации", d: plain(r.short), k: `${r.category} ${r.tools.join(" ")}`, b: cut(plain(r.body)) })),
     ...getBusinessClubs().map((c) => ({ t: plain(c.title), u: `/business-clubs/${c.slug}/`, s: "Бизнес-клубы", d: plain(c.short), k: `${c.country} ${c.cities.join(" ")} ${c.segment} ${c.formats.join(" ")}`, b: cut(plain(c.body)) })),
+    ...getBloggers().map((b) => ({ t: plain(b.title), u: `/bloggers/${b.slug}/`, s: "UGC-авторы и каналы", d: plain(b.short), k: `${b.topics.join(" ")} ${b.platforms.map((p) => p.name).join(" ")} ${b.author}`, b: cut(plain(b.body)) })),
     ...getPlatforms().map((p) => ({ t: plain(p.title), u: `/platforms/${p.slug}/`, s: "Площадки", d: plain(p.short), k: `${p.category} ${p.formats.join(" ")} ${p.regions.join(" ")} ${p.geoValue}`, b: cut(plain(p.body)) })),
     ...EVENT_SLICES.map((s) => ({ t: plain(s.h1), u: `/events/${s.slug}/`, s: "Мероприятия", d: plain(s.description), k: `${s.shortLabel} ${s.category} календарь мероприятий` })),
     ...getEvents().map((e) => ({ t: plain(e.title), u: `/events/${e.slug}/`, s: "Мероприятия", d: plain(e.short), k: `${e.category} ${e.country} ${e.city} ${e.format} ${e.organizer} ${e.topics.join(" ")}`, b: cut(plain(e.body)) })),
