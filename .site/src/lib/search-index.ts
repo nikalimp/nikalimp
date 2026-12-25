@@ -10,7 +10,7 @@ import { getAgents } from "./agents";
 import { getPlugins } from "./plugins";
 import { getRecommendations } from "./recommendations";
 import { getBusinessClubs } from "./business-clubs";
-import { getPartners } from "./partner-catalog";
+import { getPartners, partnerPath } from "./partner-catalog";
 import { getPlatforms } from "./platforms";
 import { EVENT_SLICES, getEvents } from "./events";
 import { getSystems, getUiLibraries } from "./design-systems";
@@ -68,6 +68,7 @@ const pages: SearchDoc[] = [
   { t: "Календарь IT- и\u00A0маркетинг-мероприятий России и\u00A0СНГ", u: "/events/", s: "Продукты", d: "Календарь IT-конференций, форумов по маркетингу, SEO, ИИ и хакатонов в России и СНГ по месяцам: даты, города, цены и призовые фонды.", k: "календарь мероприятий конференции it маркетинг seo хакатоны highload baltic digital days риф holyjs ai journey digital almaty kolesa conf" },
   { t: "Партнёрская программа", u: "/partners/", s: "Страницы", d: "От 5 до 10 % с каждого оплаченного договора приведённого клиента. Ставка растёт слоями, калькулятор вознаграждения.", k: "партнёрка реферальная программа вознаграждение рекомендация комиссия" },
   { t: "Каталог партнёров", u: "/partners/catalog/", s: "Страницы", d: `Специалисты, которых подключаем на сложных проектах: ${getPartners().map((p) => p.role).join(", ")}.`, k: "партнёры каталог специалисты дизайнеры разработчики маркетологи исполнители" },
+  ...getPartners().filter((p) => p.indexable).map((p) => ({ t: `${p.name}: ${p.role}`, u: partnerPath(p.slug), s: "Страницы", d: p.description ?? p.role, k: `партнёр ${p.category}` })),
   { t: "Этапы разработки сайта", u: "/services/#process", s: "Страницы", d: plain(processAnswer), k: "как работаю процесс этапы сроки" },
   { t: methodTitle, u: methodPath, s: "Страницы", d: plain(methodAnswer), k: "методика замер отчёт доля упоминаний" },
   { t: "Блог", u: "/blog/", s: "Страницы", d: "Статьи о GEO, AEO, SEO и AI-ready сайтах." },

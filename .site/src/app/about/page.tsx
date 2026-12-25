@@ -11,7 +11,7 @@ import { achievements } from "@/lib/achievements";
 import { cv } from "@/lib/cv";
 import { breadcrumbs, graph } from "@/lib/schema";
 import { site } from "@/lib/site";
-import { getPartners, telegramHandle } from "@/lib/partner-catalog";
+import { getPartners, partnerPath, telegramHandle } from "@/lib/partner-catalog";
 import { story } from "@/lib/story";
 
 export const metadata: Metadata = {
@@ -146,7 +146,7 @@ export default function AboutPage() {
                         <Handshake className="size-4 text-muted-foreground/50" />
                       ) : null}
                     </div>
-                    <p className="mt-4 text-base font-semibold">{p.name}</p>
+                    <p className="mt-4 text-base font-semibold"><Link href={partnerPath(p.slug)} className="hover:text-brand">{p.name}</Link></p>
                     <p className="mt-1 text-sm text-muted-foreground">{p.role}</p>
                   </div>
                   {p.telegram && tgHandle && (

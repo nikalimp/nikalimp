@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, Send } from "lucide-react";
-import { getCaseStudy } from "@/lib/case-studies";
-import { PARTNER_CATEGORIES, getPartners, siteHost, telegramHandle } from "@/lib/partner-catalog";
+import { PARTNER_CATEGORIES, getPartners, partnerPath, siteHost, telegramHandle } from "@/lib/partner-catalog";
 import { breadcrumbs, graph, orgId } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { metaDesc, metaTitle } from "@/lib/utils";
@@ -35,10 +34,7 @@ export default function PartnerCatalogPage() {
     telegramHandle: p.telegram ? telegramHandle(p.telegram) : undefined,
     photo: p.photo,
     benefit: p.benefit,
-    projects: p.projects.flatMap((s) => {
-      const c = getCaseStudy(s);
-      return c ? [{ slug: c.slug, title: c.title }] : [];
-    }),
+    href: partnerPath(p.slug),
   }));
 
   return (
@@ -58,7 +54,7 @@ export default function PartnerCatalogPage() {
                 "@type": "Person",
                 name: p.name,
                 jobTitle: p.role,
-                ...(p.site ? { url: p.site } : {}),
+                url: `${site.url}${partnerPath(p.slug)}`,
                 ...(p.telegram || p.site ? { sameAs: [p.telegram, p.site].filter(Boolean) } : {}),
               },
             })),
@@ -78,6 +74,19 @@ export default function PartnerCatalogPage() {
           </p>
 
           <PartnerCatalog items={cards} categories={PARTNER_CATEGORIES} />
+
+          <div className="mx-auto mt-16 max-w-3xl space-y-4">
+            <h2 className="text-2xl font-semibold tracking-tight">Как работать с партнёрами</h2>
+            <p className="text-muted-foreground">
+              На сложных проектах я подключаю специалистов, с которыми уже прошёл не один запуск. Выбирайте по специализации: дизайн, разработка, маркетинг, AI-автоматизации, безопасность и QA. В карточке указаны направление, ссылки и факты, которые подтверждены открытыми источниками.
+            </p>
+            <p className="text-muted-foreground">
+              У каждого партнёра своя страница: на ней видно, откуда взят каждый факт, будь то сайт партнёра, его публичный профиль в Telegram или страница «О нас». Если фактов пока мало, страница закрыта от индексации, а текст пополняется, когда появляются подтверждённые факты. Опыт, клиентов и цены я не придумываю.
+            </p>
+            <p className="text-muted-foreground">
+              Есть проект и нужен специалист? Напишите мне в Telegram или на почту: расскажите задачу, и я подскажу, кого из партнёров подключить. За каждую рекомендацию и участок работы отвечаю лично.
+            </p>
+          </div>
 
           <div id="join" className="mx-auto mt-16 max-w-3xl scroll-mt-20 rounded-xl border bg-card p-6 sm:p-8">
             <Eyebrow>Стать партнёром</Eyebrow>

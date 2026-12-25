@@ -2,11 +2,9 @@
 name: "Вадим Миклин"
 role: "UI/UX"
 category: "Дизайн"
-site: ""
 telegram: "https://t.me/Vadim_Miklin"
 photo: "/partners/miklin.jpg"
-benefit: ""
-projects: ""
+facts: "В публичном профиле Telegram указано: дизайнер. ~ Telegram-профиль Вадима ~ https://t.me/Vadim_Miklin"
 order: 6
 date: "2026-12-25"
 ---

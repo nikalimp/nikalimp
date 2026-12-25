@@ -15,7 +15,7 @@ export type PartnerCardItem = {
   telegramHandle?: string;
   photo?: string;
   benefit?: string;
-  projects: { slug: string; title: string }[];
+  href: string;
 };
 
 function initials(name: string) {
@@ -88,22 +88,13 @@ export function PartnerCatalog({ items, categories }: { items: PartnerCardItem[]
                   <span className="flex size-12 items-center justify-center rounded-full border bg-brand-bg font-mono text-xs font-semibold text-brand">{initials(p.name)}</span>
                 )}
                 <div className="min-w-0">
-                  <p className="font-semibold leading-snug">{p.name}</p>
+                  <p className="font-semibold leading-snug"><Link href={p.href} className="hover:text-brand">{p.name}</Link></p>
                   <p className="text-sm text-muted-foreground">{p.role}</p>
                 </div>
               </div>
               <p className="mt-4 text-xs font-medium uppercase tracking-wider text-brand">{p.category}</p>
               {p.benefit && <p className="mt-2 text-sm text-muted-foreground">{p.benefit}</p>}
-              {p.projects.length > 0 && (
-                <div className="mt-3 text-sm">
-                  <p className="text-xs text-muted-foreground">Совместные проекты</p>
-                  <ul className="mt-1 space-y-0.5">
-                    {p.projects.map((pr) => (
-                      <li key={pr.slug}><Link href={`/cases/${pr.slug}/`} className="text-brand hover:underline">{pr.title}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <Link href={p.href} className="mt-3 text-sm font-medium text-brand hover:underline">О партнёре</Link>
               {(p.site || p.telegram) && (
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 pt-1 text-xs font-medium">
                   {p.telegram && p.telegramHandle && (

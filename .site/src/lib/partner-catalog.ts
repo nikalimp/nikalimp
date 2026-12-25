@@ -8,6 +8,11 @@ export const PARTNER_CATEGORIES = ["Дизайн", "Разработка", "Ма
 
 export type PartnerCategory = (typeof PARTNER_CATEGORIES)[number];
 
+export type Fact = { text: string; source: string; url: string };
+
+// Страница партнёра открыта для индексации, если подтверждено не меньше стольких фактов сверх имени и роли.
+export const MIN_FACTS = 4;
+
 export type Partner = {
   slug: string;
   name: string;
@@ -16,8 +21,12 @@ export type Partner = {
   site?: string;
   telegram?: string;
   photo?: string;
+  org?: string; // агентство, если связь подтверждена источником
+  orgUrl?: string;
+  description?: string; // уникальное описание для страницы партнёра
   benefit?: string; // чем полезен клиенту
-  projects: string[]; // slug кейсов из content/cases, где работали вместе
+  facts: Fact[]; // только подтверждённое, у каждого факта свой источник
+  indexable: boolean; // достаточно фактов — страница в индексе и в карте сайта
   date: string;
   updated?: string;
   order: number;
@@ -25,7 +34,11 @@ export type Partner = {
 
 const dir = path.join(process.cwd(), "../Library/Partners");
 const norm = (s: string) => s.replace(/ /g, " ").trim();
-const list = (s = "") => s.split(",").map((x) => x.trim()).filter(Boolean);
+
+// facts: "текст ~ название источника ~ ссылка | следующий факт ~ …"
+function parseFacts(raw = ""): Fact[] {
+  return raw.split(" | ").map((f) => f.split(" ~ ").map((x) => x.trim())).filter((a) => a.length === 3 && a[0]).map(([text, source, url]) => ({ text: typograf(text), source, url }));
+}
 
 function parse(file: string): Partner | null {
   const raw = fs.readFileSync(path.join(dir, file), "utf8");
@@ -39,6 +52,7 @@ function parse(file: string): Partner | null {
   const slug = file.replace(/\.md$/, "");
   const category = PARTNER_CATEGORIES.find((c) => norm(c) === norm(meta.category ?? ""));
   if (!meta.name || !meta.role || !category) throw new Error(`Library/Partners/${file}: нужны name, role и category из списка`);
+  const facts = parseFacts(meta.facts);
   return {
     slug,
     name: typograf(meta.name),
@@ -47,8 +61,12 @@ function parse(file: string): Partner | null {
     site: meta.site || undefined,
     telegram: meta.telegram || undefined,
     photo: meta.photo || undefined,
+    org: meta.org || undefined,
+    orgUrl: meta.orgUrl || undefined,
+    description: meta.description ? typograf(meta.description) : undefined,
     benefit: meta.benefit ? typograf(meta.benefit) : undefined,
-    projects: list(meta.projects),
+    facts,
+    indexable: facts.length >= MIN_FACTS,
     date: meta.date ?? "2026-12-25",
     updated: meta.updated || undefined,
     order: Number(meta.order) || 999,
@@ -68,5 +86,7 @@ export function getPartners(): Partner[] {
     .sort((a, b) => a.order - b.order));
 }
 
+export const getPartner = (slug: string) => getPartners().find((p) => p.slug === slug);
+export const partnerPath = (slug: string) => `/partners/catalog/${slug}/`;
 export const telegramHandle = (url: string) => `@${url.split("/").pop()}`;
 export const siteHost = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
