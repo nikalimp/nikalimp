@@ -12,32 +12,57 @@ const fonts: CollectionLink = { href: "/fonts/", title: "Шрифты с кир
 const agents: CollectionLink = { href: "/agents/", title: "ИИ-агенты NikAlimp", text: "14 ролей от брифа до заявок" };
 const plugins: CollectionLink = { href: "/plugins/", title: "Плагины и MCP", text: "инструкции по установке для ИИ-агентов" };
 const recommendations: CollectionLink = { href: "/recommendations/", title: "Рекомендации", text: "лайфхаки и пошаговые инструкции по SEO, GEO и сайтам" };
-const businessClubs: CollectionLink = { href: "/business-clubs/", title: "Бизнес-клубы России и\u00A0СНГ", text: "каталог деловых сообществ с\u00A0условиями входа и\u00A0форматами" };
-const platforms: CollectionLink = { href: "/platforms/", title: "Внешние площадки и\u00A0соцсети", text: "база площадок для\u00A0SEO, GEO и\u00A0дистрибуции контента" };
-const events: CollectionLink = { href: "/events/", title: "Календарь IT и\u00A0маркетинг-мероприятий", text: "конференции, форумы и\u00A0хакатоны России и\u00A0СНГ по\u00A0месяцам" };
+const businessClubs: CollectionLink = { href: "/business-clubs/", title: "Бизнес-клубы России и СНГ", text: "каталог деловых сообществ с условиями входа и форматами" };
+const platforms: CollectionLink = { href: "/platforms/", title: "Внешние площадки и соцсети", text: "база площадок для SEO, GEO и дистрибуции контента" };
+const events: CollectionLink = { href: "/events/", title: "Календарь IT и маркетинг-мероприятий", text: "конференции, форумы и хакатоны России и СНГ по месяцам" };
+const bloggers: CollectionLink = { href: "/bloggers/", title: "UGC-авторы и каналы", text: "проверенные авторы и Telegram-каналы для рекламы" };
+const startups: CollectionLink = { href: "/startups/", title: "База стартапов России", text: "российские продукты с фильтрами по нишам и статусам" };
+const partners: CollectionLink = { href: "/partners/catalog/", title: "Каталог партнёров", text: "проверенные специалисты и команды по смежным задачам" };
 
 const bySubcategory: Record<string, CollectionLink[]> = {
-  "Конструкторы сайтов": [sites, styles],
-  "WordPress-конструкторы и темы": [sites, styles],
+  "Конструкторы сайтов": [sites, styles, recommendations],
+  "WordPress-конструкторы и темы": [sites, styles, recommendations],
   "UI-библиотеки и компоненты": [libraries, systems],
-  "Фреймворки и библиотеки": [systems, libraries],
-  "Дизайн и прототипирование интерфейсов": [systems, styles],
+  "Фреймворки и библиотеки": [systems, libraries, plugins],
+  "Дизайн и прототипирование интерфейсов": [systems, styles, libraries],
   "Насмотренность и референсы": [sites, styles],
   "Анимация и моушн-дизайн": [libraries, styles],
   "Цвет и контраст": [styles, systems],
   "Иконки": [libraries, systems],
-  "Плагины Figma": [systems, libraries],
+  "Плагины Figma": [systems, libraries, plugins],
   "Шрифты и типографика": [fonts, styles],
+  "SEO-сервисы Рунета": [recommendations, platforms, events],
+  "Комплексные SEO-платформы": [recommendations, platforms, plugins],
+  "Технический SEO и краулеры": [recommendations, plugins],
+  "Мониторинг видимости в AI (AI visibility)": [recommendations, platforms, plugins],
+  "AI-агенты и фреймворки": [agents, plugins, startups],
+  "AI-кодинг и вайб-кодинг": [plugins, agents, libraries],
+  "AI для изображений": [styles, platforms],
+  "Веб-аналитика": [recommendations, plugins],
+  "CRM": [businessClubs, partners, startups],
+  "Контекстная и таргетированная реклама": [platforms, bloggers, events],
+  "Email-маркетинг и рассылки": [platforms, recommendations],
+  "Проверка и редактура текста": [platforms, recommendations],
+  "Хостинг и деплой": [recommendations, plugins],
+  "Таск-трекеры и управление проектами": [businessClubs, startups, agents],
+  "Счета, договоры и бухгалтерия": [businessClubs, partners],
+  "Биржи фриланса (международные)": [partners, businessClubs],
 };
 
 const byCategory: Record<string, CollectionLink[]> = {
   "UI/UX дизайн": [systems, styles, libraries, fonts],
   "Графический дизайн и бренд": [styles, fonts, sites],
-  "No-code и CMS": [sites, styles],
-  "AI и LLM": [agents, plugins, events],
-  "Веб-разработка": [plugins, agents, events],
-  "SEO": [recommendations, platforms, events],
-  "GEO и AI-поиск": [recommendations, platforms, events],
+  "No-code и CMS": [sites, styles, recommendations],
+  "AI и LLM": [agents, plugins, startups, events],
+  "Веб-разработка": [plugins, libraries, systems, agents],
+  "SEO": [recommendations, platforms, plugins, events],
+  "GEO и AI-поиск": [recommendations, platforms, plugins, agents],
+  "Маркетинг и аналитика": [recommendations, platforms, bloggers, events],
+  "Контент и копирайтинг": [platforms, bloggers, recommendations],
+  "Telegram и соцсети": [platforms, bloggers, events],
+  "Product": [startups, events, businessClubs],
+  "Фриланс и бизнес": [businessClubs, partners, startups, events],
+  "Хостинг, домены, инфраструктура": [recommendations, plugins],
 };
 
 /** Для карточки инструмента: своя страница в коллекции (если есть) + подборки по подкатегории */

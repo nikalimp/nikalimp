@@ -1189,3 +1189,6 @@ Zero-shot,Zero-shot Prompting,,AI и LLM,Z,zero-shot,/glossary/zero-shot,
 4P,Marketing Mix,,Маркетинг и аналитика,0–9,4p,/glossary/4p,
 4U,4U Formula,,Контент и копирайтинг,0–9,4u,/glossary/4u,
 8pt grid,8-point Grid,,UI/UX дизайн,0–9,8pt-grid,/glossary/8pt-grid,
+WebMCP,Web Model Context Protocol,браузерный MCP,GEO и AI-поиск,W,webmcp,/glossary/webmcp,протокол действий для ИИ-агентов в браузере
+A2A,Agent-to-Agent Protocol,Agent2Agent,GEO и AI-поиск,A,a2a,/glossary/a2a,протокол взаимодействия между ИИ-агентами
+IndexNow,IndexNow Protocol,мгновенная индексация,SEO,I,indexnow,/glossary/indexnow,протокол мгновенного уведомления поисковиков
