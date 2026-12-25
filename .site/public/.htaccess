@@ -72,7 +72,9 @@ RedirectMatch 301 ^/partnery/?$ https://nikalimp.ru/partners/
 RedirectMatch 301 ^/metodika/?$ https://nikalimp.ru/methodology/
 RedirectMatch 301 ^/soglashenie/?$ https://nikalimp.ru/terms/
 RedirectMatch 301 ^/poisk/?$ https://nikalimp.ru/search/
-RedirectMatch 301 ^/generator-dogovora/?$ https://nikalimp.ru/contract-generator/
+RedirectMatch 301 ^/generator-dogovora/?$ https://nikalimp.ru/services/
+# 25.12.2026 — генератор договора переехал в закрытый кабинет Студии (задача №41): старый адрес ведёт на услуги
+RedirectMatch 301 ^/contract-generator/?$ https://nikalimp.ru/services/
 RedirectMatch 301 ^/ru/?$ https://nikalimp.ru/
 # 23.10.2026 — английские адреса статей, терминов глоссария и политики (web:sync)
 RedirectMatch 301 ^/blog/ai-ready-sajt-chek-list/?$ https://nikalimp.ru/blog/ai-ready-website-checklist/
