@@ -147,7 +147,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
 
           <div className="mt-12 rounded-xl border bg-card p-6">
             <h2 className="text-xl font-semibold tracking-tight">Нужен специалист на проект?</h2>
-            <p className="mt-2 text-muted-foreground">Напишите мне: расскажите задачу, и я подскажу, кого из партнёров подключить. За каждую рекомендацию и участок работы отвечаю лично.</p>
+            <p className="mt-2 text-muted-foreground">Напишите мне: расскажите задачу, и я подскажу, кого из партнёров подключить. За каждую рекомендацию и участок работы отвечаю лично. Хотите сами попасть в каталог? Напишите в Telegram: расскажите о специализации и пришлите ссылки на сайт или портфолио.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button asChild><a href={site.telegram} target="_blank" rel="noopener"><Send className="size-4" aria-hidden="true" />Написать в Telegram</a></Button>
               <Button asChild variant="outline"><a href={`mailto:${site.email}`}><Mail className="size-4" aria-hidden="true" />Написать на почту</a></Button>
