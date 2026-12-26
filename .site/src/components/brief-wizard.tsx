@@ -1,5 +1,6 @@
 "use client";
 
+import { leadSource } from "@/lib/lead-source";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Loader2, PartyPopper, Send } from "lucide-react";
@@ -83,7 +84,7 @@ export function BriefWizard({ className }: Props) {
       const r = await fetch("/api/brief-submit.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, ...leadSource() }),
       });
       const res = (await r.json().catch(() => ({}))) as { ok?: boolean; activated?: boolean; link?: string; error?: string };
       if (!r.ok || !res.ok) throw new Error(res.error || "Не удалось отправить бриф. Попробуйте ещё раз.");

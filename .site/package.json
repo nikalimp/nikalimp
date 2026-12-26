@@ -13,7 +13,7 @@
     "anti-slop": "node scripts/anti-slop.mjs",
     "check": "npm run typograf:check && npm run build && node scripts/check.mjs",
     "test:channels": "node --test scripts/channels-plan.test.mjs",
-    "check:fast": "npm run typograf:check && npm run test:channels && tsc --noEmit",
+    "check:fast": "npm run typograf:check && npm run test:channels && node --test scripts/lead-source.test.mjs && tsc --noEmit",
     "compare:keep": "node scripts/compare-keep.mjs",
     "indexnow:key": "node scripts/indexnow.mjs key"
   },

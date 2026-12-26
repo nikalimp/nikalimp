@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/lead-source.php';
 @ini_set('display_errors', '0');
 // Заявки с формы LeadForm (src/components/lead-form.tsx), 18.11.2026.
 // 1) копия каждой заявки — в /var/www/u3672757/data/leads/leads.jsonl (вне папки сайта: rsync --delete её не трогает);
@@ -44,7 +45,7 @@ function clean($s, $max) {
   $s = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$s)));
   return function_exists('mb_substr') ? mb_substr($s, 0, $max, 'UTF-8') : substr($s, 0, $max);
 }
-$lead = array(
+$lead = lead_source($in) + array(
   'time'    => date('c'),
   'name'    => clean(v($in['name']), 80),
   'contact' => clean(v($in['contact']), 120),

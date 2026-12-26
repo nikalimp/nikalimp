@@ -1,5 +1,6 @@
 "use client";
 
+import { leadSource } from "@/lib/lead-source";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -140,6 +141,7 @@ export function ConsultationModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...leadSource(),
           date: selectedDate,
           slot: selectedSlot,
           name: name.trim(),

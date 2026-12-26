@@ -17,11 +17,12 @@ const policyConfig: PolicyConfig = {
   purposes: [
     { goal: GOALS[1], data: [DATA[0], DATA[1], DATA[2], DATA[3], DATA[4]], bases: [BASES[0], BASES[1]], actions: [ACTIONS[0], ACTIONS[2], ACTIONS[3]] },
     { goal: GOALS[3], data: [DATA[0], DATA[1], DATA[3], DATA[5], DATA[7]], bases: [BASES[0], BASES[1]], actions: [ACTIONS[0], ACTIONS[2], ACTIONS[3]] },
+    { goal: "определение источника заявки", data: ["При первом посещении сайт сохраняет в локальном хранилище браузера рекламные метки, домен сайта перехода и путь первой страницы без параметров. При отправке формы сайт прикладывает эти сведения к заявке."], bases: [BASES[0]], actions: [ACTIONS[0], ACTIONS[2]] },
     { goal: "сбор статистики посещений и улучшение работы сайта", data: [DATA[9]], bases: [BASES[0]], actions: [ACTIONS[0], ACTIONS[1]] },
   ],
   cookies: true,
   analytics: "Яндекс Метрика",
-  date: legalEdition,
+  date: "2026-12-26",
 };
 
 export const policyDoc = (): Doc => buildPolicy(policyConfig);

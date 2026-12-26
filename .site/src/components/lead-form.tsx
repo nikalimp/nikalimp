@@ -1,5 +1,6 @@
 "use client";
 
+import { leadSource } from "@/lib/lead-source";
 import { useState } from "react";
 import { ArrowRight, Check, Loader2, Send } from "lucide-react";
 import { site } from "@/lib/site";
@@ -26,7 +27,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
     data.page = window.location.pathname;
     setState("sending"); setError("");
     try {
-      const r = await fetch("/api/lead.php", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch("/api/lead.php", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...data, ...leadSource() }) });
       const d = await r.json().catch(() => ({ error: "Сервер не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не получилось отправить");
       setState("sent");

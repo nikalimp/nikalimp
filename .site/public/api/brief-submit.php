@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/lead-source.php';
 @ini_set('display_errors', '0');
 // Публичная отправка брифа гостем с nikalimp.ru/brief/ (22.12.2026).
 // Пишет бриф в общую базу account.sqlite, журнал заявок leads.jsonl и карточку клиента,
@@ -43,7 +44,7 @@ $token = bin2hex(random_bytes(12));
 $db->prepare('INSERT INTO briefs (token, client_id, data, tg_username, created_at) VALUES (?, ?, ?, ?, ?)')
   ->execute(array($token, $c['id'], json_encode($d, JSON_UNESCAPED_UNICODE), $d['telegram'], time()));
 
-brief_lead($d);
+brief_lead($d, lead_source($in));
 client_event($db, $c['id'], 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d), $d);
 studio_notify_brief($d);
 

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { metaDesc } from "@/lib/utils";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter/wght.css";
@@ -40,10 +42,13 @@ const contactGoalsScript = `document.addEventListener('click',function(e){var a=
 
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`;
 
+const leadSourceScript = readFileSync(join(process.cwd(), "src/lib/lead-source.inline.js"), "utf8");
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: leadSourceScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: metrikaScript }} />
         <JsonLd data={graph({ "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, inLanguage: "ru-RU", publisher: { "@id": `${site.url}/#org` }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${site.url}/search/?q={search_term_string}` }, "query-input": "required name=search_term_string" } }, orgSchema, personSchema)} />
