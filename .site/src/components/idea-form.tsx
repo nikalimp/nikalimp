@@ -1,5 +1,6 @@
 "use client";
 
+import { leadSource } from "@/lib/lead-source";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +22,7 @@ export function IdeaForm() {
       const response = await fetch(form.action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, ...leadSource() }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.ok) {

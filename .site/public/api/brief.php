@@ -51,8 +51,8 @@ function brief_task($d) {
 }
 
 /** Заявка гостя в общий журнал (вкладка «Заявки» NikitOS и Telegram CRM). */
-function brief_lead($d) {
-  $lead = array(
+function brief_lead($d, $source) {
+  $lead = $source + array(
     'time' => date('c'), 'name' => $d['name'] !== '' ? $d['name'] : 'Без имени', 'contact' => '@' . $d['telegram'],
     'site' => $d['current'], 'task' => acc_clean(brief_task($d), 4000), 'offer' => 'brief-site', 'page' => '/brief/',
   );

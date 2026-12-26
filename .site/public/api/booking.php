@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/lead-source.php';
 @ini_set('display_errors', '0');
 // API записи на онлайн-консультацию (pop-up календарь в шапке и на страницах).
 // Занятость — Google Calendar API freeBusy (учитывает повторяющиеся встречи и чужие приглашения).
@@ -41,8 +42,15 @@ $db->exec('CREATE TABLE IF NOT EXISTS bookings (
   UNIQUE(date, slot)
 )');
 // Новые поля (10.12.2026): почта клиента, событие в Google Календаре, ссылка на Meet
-foreach (array('email', 'event_id', 'meet_url') as $col) {
-  try { $db->exec("ALTER TABLE bookings ADD COLUMN $col TEXT"); } catch (Exception $e) { /* колонка уже есть */ }
+$columns = $db->query('PRAGMA table_info(bookings)')->fetchAll(PDO::FETCH_COLUMN, 1);
+foreach (array_merge(array('email', 'event_id', 'meet_url'), array_keys(lead_source(array()))) as $col) {
+  if (in_array($col, $columns, true)) continue;
+  try {
+    $db->exec("ALTER TABLE bookings ADD COLUMN $col TEXT");
+  } catch (PDOException $e) {
+    // Второй запрос мог добавить столбец между чтением схемы и ALTER TABLE.
+    if (!in_array($col, $db->query('PRAGMA table_info(bookings)')->fetchAll(PDO::FETCH_COLUMN, 1), true)) throw $e;
+  }
 }
 
 $a = preg_replace('/[^a-z_]/', '', (string)acc_v($_GET['a'], 'slots'));
@@ -296,9 +304,10 @@ if ($a === 'book') {
     bk_out(409, array('error' => 'Это время уже занято — выберите другой слот'));
   }
 
+  $source = lead_source($in);
   try {
-    $db->prepare('INSERT INTO bookings (date, slot, name, contact, email, topic, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      ->execute(array($date, $slot, $name, $telegram, $email, $topic, $ip, date('c')));
+    $db->prepare('INSERT INTO bookings (date, slot, name, contact, email, topic, ip, created_at, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      ->execute(array_merge(array($date, $slot, $name, $telegram, $email, $topic, $ip, date('c')), array_values($source)));
     $id = (int)$db->lastInsertId();
   } catch (Exception $e) {
     bk_out(409, array('error' => 'Это время только что заняли — выберите другой слот'));
@@ -322,7 +331,7 @@ if ($a === 'book') {
   $task = "Онлайн-консультация: {$date} в {$slot} МСК. Почта: {$email}"
     . ($invite ? '. Приглашение отправлено' : '. Событие в календаре НЕ создано — пришлите ссылку вручную')
     . ($topic !== '' ? ". Задача: {$topic}" : '');
-  $lead = array(
+  $lead = $source + array(
     'time' => date('c'), 'name' => $name, 'contact' => $telegram, 'site' => '',
     'task' => acc_clean($task, 500), 'offer' => 'consultation', 'page' => '/', 'ip' => $ip,
   );
