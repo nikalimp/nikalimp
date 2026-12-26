@@ -4,10 +4,10 @@ require_once __DIR__ . '/lead-source.php';
 // Публичная отправка брифа гостем с nikalimp.ru/brief/ (22.12.2026).
 // Пишет бриф в общую базу account.sqlite, журнал заявок leads.jsonl и карточку клиента,
 // затем возвращает ссылку активации в @nikalimpbot (?start=brief_<token>).
-require __DIR__ . '/account-lib.php';
-require __DIR__ . '/clients.php';
-require __DIR__ . '/brief.php';
-require __DIR__ . '/studio-notify.php';
+require_once __DIR__ . '/account-lib.php';
+require_once __DIR__ . '/clients.php';
+require_once __DIR__ . '/brief.php';
+require_once __DIR__ . '/studio-notify.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
