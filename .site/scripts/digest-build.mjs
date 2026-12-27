@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Собирает выпуск дайджеста content/digest/<год>-w<неделя>.md. Запуск — GitHub Actions по вторникам (digest.yml).
+ * Собирает выпуск дайджеста content/digest/<год>-w<неделя>.md. Недельный формат, отдельно от ежедневной автоматизации.
  *
  * Выпуск = ИИ-вступление + список сюжетов за 7 дней до запуска.
  *  1. Сюжеты: отметки «В дайджест» из ленты кабинета (.dashboard/news/picks.json).
@@ -50,9 +50,16 @@ function isoWeek(d) {
 const now = new Date();
 const end = now;
 const start = new Date(now.getTime() - 7 * 86400000);
-const { y, w } = isoWeek(now);
+// Календарные метки в МСК. Окно отбора остаётся равным семи суткам.
+const moscowDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" });
+const date = moscowDay.format(now);
+const { y, w } = isoWeek(new Date(date));
 const slug = `${y}-w${String(w).padStart(2, "0")}`;
 const file = path.join(OUT, `${slug}.md`);
+if (fs.existsSync(path.join(OUT, `${date}.md`))) {
+  console.error(`За ${date} уже есть ежедневный выпуск`);
+  process.exit(0);
+}
 if (fs.existsSync(file) && !flag("--force") && !flag("--dry-run")) {
   console.error(`Выпуск ${slug} уже есть — не трогаю`);
   process.exit(0);
@@ -123,11 +130,12 @@ if (!list.length) {
 list.sort((a, b) => ORDER.indexOf(a.topic) - ORDER.indexOf(b.topic) || b.sources - a.sources);
 
 // 3. Вступление
-const last = new Date(end.getTime() - 86400000);
+const first = new Date(moscowDay.format(start));
+const last = new Date(Date.parse(date) - 86400000);
 const range =
-  start.getUTCMonth() === last.getUTCMonth()
-    ? `${start.getUTCDate()}–${last.getUTCDate()} ${MONTHS[last.getUTCMonth()]} ${last.getUTCFullYear()}`
-    : `${start.getUTCDate()} ${MONTHS[start.getUTCMonth()]} – ${last.getUTCDate()} ${MONTHS[last.getUTCMonth()]} ${last.getUTCFullYear()}`;
+  first.getUTCMonth() === last.getUTCMonth()
+    ? `${first.getUTCDate()}–${last.getUTCDate()} ${MONTHS[last.getUTCMonth()]} ${last.getUTCFullYear()}`
+    : `${first.getUTCDate()} ${MONTHS[first.getUTCMonth()]} – ${last.getUTCDate()} ${MONTHS[last.getUTCMonth()]} ${last.getUTCFullYear()}`;
 const topics = [...new Set(list.map((x) => x.topic))];
 
 async function aiIntro() {
@@ -187,7 +195,7 @@ for (const t of topics) {
 const md = `---
 title: ${q(title)}
 description: ${q(description)}
-date: ${now.toISOString().slice(0, 10)}
+date: ${date}
 week: ${y}-W${String(w).padStart(2, "0")}
 count: ${list.length}
 ---
@@ -199,5 +207,5 @@ if (flag("--dry-run")) {
   process.exit(0);
 }
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(file, md, "utf8");
+fs.writeFileSync(file, md, { encoding: "utf8", flag: flag("--force") ? "w" : "wx" });
 console.log(path.relative(path.resolve(SITE, ".."), file));

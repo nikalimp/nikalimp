@@ -2,11 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { typograf } from "./typograf.mjs";
 
-/**
- * Дайджест — недельные подборки сюжетов из ленты кабинета с комментарием Ника.
- * Файлы content/digest/<год>-w<неделя>.md собирает scripts/digest-build.mjs из .dashboard/news/picks.json
- * (GitHub Actions, понедельник). Файл можно править руками: сборщик не перезаписывает готовый выпуск.
- */
+// Ежедневные выпуски YYYY-MM-DD по МСК и архивные недельные YYYY-wWW.
 export type Digest = { slug: string; title: string; description: string; date: string; week: string; count: number; cover?: string; body: string };
 
 const dir = path.join(process.cwd(), "content/digest");
@@ -34,7 +30,16 @@ function parse(file: string): Digest {
 
 export function getDigests(): Digest[] {
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map(parse).sort((a, b) => b.date.localeCompare(a.date));
+  const issues = fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map(parse).sort((a, b) => b.date.localeCompare(a.date));
+  for (const [i, issue] of issues.entries()) {
+    if (!/^\d{4}-w\d{2}$/.test(issue.slug) && issue.slug !== issue.date) {
+      throw new Error(`Дата выпуска не совпадает с именем файла: ${issue.slug}`);
+    }
+    if (issues[i - 1]?.date === issue.date) {
+      throw new Error(`Два выпуска за ${issue.date}: ${issues[i - 1].slug}, ${issue.slug}`);
+    }
+  }
+  return issues;
 }
 
 export function getDigest(slug: string): Digest | undefined {
