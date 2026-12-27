@@ -17,7 +17,6 @@ import { getDigests } from "@/lib/digests";
 import { formatDate, getPosts } from "@/lib/posts";
 import { cases, casesCount } from "@/lib/cases";
 import { offers, support } from "@/lib/offers";
-import { agentCount } from "@/lib/office";
 import { processFaq } from "@/lib/process";
 import { faqSchema, graph, personId } from "@/lib/schema";
 import { CaseStack } from "@/components/case-stack";
@@ -26,7 +25,6 @@ import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { AccountPreview } from "@/components/account-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
-import { OfficeBuilding } from "@/components/office-building";
 import { PositioningSection } from "@/components/positioning-section";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
@@ -134,21 +132,7 @@ export default function Home() {
         <LogoMarquee />
       </Section>
 
-      {/* 2. Интерактивное здание с архитектурой ИИ-агентов во всю ширину секции */}
-      <section id="office" aria-label="Архитектура студии NikAlimp" className="px-sky relative scroll-mt-14 overflow-hidden border-y">
-        <Container className="relative z-10 pt-14 text-center sm:pt-20">
-          <div className="mx-auto max-w-2xl">
-            <Eyebrow>Архитектура студии</Eyebrow>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">ИИ-агенты команды NikAlimp</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {agentCount} специализированных ИИ-агентов, которые ведут сайты от брифа и дизайн-системы до GEO-замеров, контент-завода и мониторинга 24/7. У каждого — своя зона ответственности и набор подключённых плагинов.
-            </p>
-          </div>
-        </Container>
-        <OfficeBuilding fullBleed compact />
-      </section>
-
-      {/* 3. Секция про сайты: выбор типа сайта + преимущества администрирования */}
+      {/* 2. Секция про сайты: выбор типа сайта + преимущества администрирования */}
       <Section id="sites" className="scroll-mt-14 border-t">
         <Container>
           <div className="mx-auto max-w-3xl text-center">
