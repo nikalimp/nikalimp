@@ -100,8 +100,8 @@
     "geo_pool": "Business/2. Content/Блог nikalimp.ru.md"
   },
   "schedule": {
-    "daily": "Пн–Пт 11:11 Asia/Bangkok",
-    "weekly": "Пт 11:11 Asia/Bangkok (отчёт), Сб 11:11 (копирайтинг)"
+    "daily": "Пн–Пт 07:11 Europe/Moscow",
+    "weekly": "Пт 07:11 Europe/Moscow (отчёт), Сб 07:11 (копирайтинг)"
   },
   "tasks": {
     "daily": "Контент-завод — публикация",

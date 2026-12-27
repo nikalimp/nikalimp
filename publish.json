@@ -11,9 +11,9 @@
   "content_dir": ".site/content",
   "factory": ".site/content/factory/content.config.json",
   "schedule": {
-    "daily": "11:11",
-    "weekly": "mon 11:22",
-    "tz": "Asia/Bangkok",
+    "daily": "07:11",
+    "weekly": "mon 07:22",
+    "tz": "Europe/Moscow",
     "days": "1-7"
   },
   "version": 1,
