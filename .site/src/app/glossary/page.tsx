@@ -28,8 +28,8 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbs, graph } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Глоссарий GEO, AEO и SEO: термины простыми словами",
-  description: "Словарь терминов GEO, AEO, SEO, веб-разработки и дизайна: что такое llms.txt, AI Overviews, query fan-out, AI-краулеры и другие понятия.",
+  title: "Глоссарий ИИ, GEO и SEO: термины простыми словами",
+  description: "Словарь терминов ИИ, нейросетей, GEO, SEO и веб-разработки простыми словами: короткие определения, примеры и связанные понятия в алфавитном порядке.",
   alternates: { canonical: "/glossary/" },
 };
 
