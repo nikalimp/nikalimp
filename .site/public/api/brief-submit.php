@@ -46,7 +46,7 @@ $db->prepare('INSERT INTO briefs (token, client_id, data, tg_username, created_a
 
 brief_lead($d, lead_source($in));
 client_event($db, $c['id'], 'brief', 'Бриф на сайт: ' . $d['type'], brief_task($d), $d);
-studio_notify_brief($d);
+studio_notify_brief($d, null, lead_source($in));
 
 $cfg = acc_cfg();
 $bot = acc_v($cfg['bot_username'], 'nikalimpbot');

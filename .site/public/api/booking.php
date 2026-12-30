@@ -351,7 +351,7 @@ if ($a === 'book') {
   studio_notify_booking(array(
     'date' => $date, 'slot' => $slot, 'name' => $name, 'telegram' => $telegram,
     'email' => $email, 'topic' => $topic, 'meet' => $meet, 'invite' => $invite,
-  ));
+  ) + $source);
 
   bk_out(200, array('ok' => true, 'invite' => $invite, 'booking' => array('date' => $date, 'slot' => $slot, 'name' => $name, 'email' => $email, 'meet' => $meet)));
 }
