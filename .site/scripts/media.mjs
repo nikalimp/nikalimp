@@ -19,6 +19,8 @@
 //                   "title": "…", "subtitle": "…", "data": …, "source": "Источник: …" } ],
 //   "telegram": { "text": "HTML-подпись поста для Telegram и Max" }
 // }
+// Обновление вышедшей статьи: новая спецификация ждёт в <specs>/next/<slug>.json, пока текст лежит в черновиках.
+// Очередь перенесла текст в блог — при этой же выкладке спецификация переходит в <specs>/<slug>.json и рисуется.
 // Результат: <out>/<slug>/cover.jpg, shot-N.jpg, photo-N.jpg, info-N.png
 import fs from "node:fs";
 import path from "node:path";
@@ -34,7 +36,7 @@ const OUT_DIR = path.resolve(opt("--out", "public/blog"));
 const STATE = path.join(SPEC_DIR, ".rendered.json");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const force = args.includes("--force");
-const valued = new Set(["--brand", "--specs", "--out", "--root"]);
+const valued = new Set(["--brand", "--specs", "--out", "--root", "--drafts", "--blog"]);
 const only = args.find((a, i) => !a.startsWith("--") && !valued.has(args[i - 1]));
 const offline = process.env.MEDIA_OFFLINE === "1";
 
@@ -277,8 +279,23 @@ async function renderHtml(browser, html, file, { w = 1200, h = null, type = "png
   await page.close();
 }
 
+/** Спецификации обновлений из next/: переносит те, чья статья уже вышла из черновиков в блог. */
+function promoteNext() {
+  const next = path.join(SPEC_DIR, "next");
+  const drafts = path.resolve(opt("--drafts", path.join(SPEC_DIR, "../factory/drafts")));
+  const blog = path.resolve(opt("--blog", path.join(SPEC_DIR, "../blog")));
+  if (!fs.existsSync(next)) return;
+  for (const f of fs.readdirSync(next).filter((x) => x.endsWith(".json"))) {
+    const md = f.replace(/\.json$/, ".md");
+    if (fs.existsSync(path.join(drafts, md)) || !fs.existsSync(path.join(blog, md))) continue;
+    fs.renameSync(path.join(next, f), path.join(SPEC_DIR, f));
+    console.log(`media: next/${f} → ${f}`);
+  }
+}
+
 async function main() {
   if (!fs.existsSync(SPEC_DIR)) { console.log("media: нет content/media — пропускаю"); return; }
+  promoteNext();
   const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")) : {};
   const skip = new Set(["channels.json", "brand.json"]);
   const specs = fs.readdirSync(SPEC_DIR).filter((f) => f.endsWith(".json") && !f.startsWith(".") && !skip.has(f) && !f.endsWith(".config.json"))
