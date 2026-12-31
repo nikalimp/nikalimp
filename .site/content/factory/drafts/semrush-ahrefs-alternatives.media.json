@@ -1,0 +1,78 @@
+{
+  "cover": {
+    "layout": "logos",
+    "title": "Аналоги Semrush и Ahrefs, которые работают в России",
+    "kicker": "Инструменты",
+    "logos": [
+      "favicon:keys.so",
+      "favicon:topvisor.com",
+      "favicon:pixeltools.ru",
+      "favicon:rush-analytics.ru",
+      "favicon:mutagen.ru",
+      "favicon:wordstat.yandex.ru"
+    ]
+  },
+  "graphics": [
+    {
+      "name": "info-1",
+      "type": "compare",
+      "kicker": "Инструменты · nikalimp.ru",
+      "title": "Semrush и Ahrefs в России заменяет связка сервисов, а не один",
+      "subtitle": "Задачи комплексных SEO-платформ и российские сервисы, которые их закрывают, декабрь 2026 года",
+      "data": {
+        "columns": [
+          "Semrush / Ahrefs",
+          "Сервисы Рунета"
+        ],
+        "highlight": 1,
+        "labelWidth": 260,
+        "rows": [
+          [
+            "Конкуренты",
+            "Domain Overview, Site Explorer",
+            "Keys.so, SpyWords"
+          ],
+          [
+            "Запросы",
+            "Keyword Magic Tool, Keywords Explorer",
+            "Яндекс Вордстат, Key Collector, Мутаген"
+          ],
+          [
+            "Позиции",
+            "Position Tracking, Rank Tracker",
+            "Топвизор, Rush Analytics"
+          ],
+          [
+            "Технический аудит",
+            "Site Audit",
+            "Яндекс Вебмастер, Search Console, Labrika"
+          ],
+          [
+            "Обратные ссылки",
+            "Лучшая база ссылок у Ahrefs",
+            "MegaIndex; полной замены нет"
+          ],
+          [
+            "Видимость в нейросетях",
+            "AI Toolkit, Brand Radar",
+            "GEO-модуль Pixel Tools, ручной замер"
+          ],
+          [
+            "Цена входа",
+            "129 $ (Ahrefs Lite) и 139 $ (Semrush SEO) в месяц",
+            "Вордстат бесплатно, Топвизор от 0,09 ₽ за проверку"
+          ],
+          [
+            "Оплата из России",
+            "российские карты и «Мир» не принимают",
+            "рубли, карта или счёт для юрлица"
+          ]
+        ]
+      },
+      "source": "Источники: semrush.com, ahrefs.com, topvisor.com, цены на 31.12.2026"
+    }
+  ],
+  "telegram": {
+    "text": "<b>Semrush ушёл, задачи остались.</b>\n\nОбновил, чем заменить Semrush и Ahrefs в России к 2027 году:\n\n— конкуренты и их запросы: Keys.so или SpyWords;\n— подбор запросов: Вордстат бесплатно, оценка конкуренции в Мутагене;\n— позиции: Топвизор, 0,09 ₽ за проверку без абонплаты;\n— ссылки: MegaIndex, но полной замены базы Ahrefs нет;\n— для сравнения: Ahrefs Lite стоит 129 $, Semrush SEO — 139 $ в месяц.\n\nP. S. Сначала выгрузите историю из старого кабинета, потом прощайтесь.\n\nТаблица по задачам и план перехода — на сайте."
+  }
+}
