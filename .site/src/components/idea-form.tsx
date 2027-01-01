@@ -43,7 +43,7 @@ export function IdeaForm() {
       <p id="idea-error" className="hidden scroll-mt-24 text-sm text-red-700 target:block dark:text-red-400">Не удалось отправить идею. Проверьте поля и попробуйте ещё раз.</p>
       <p role="status" className="text-sm font-medium">{state === "sent" && "Спасибо, идея отправлена."}</p>
       {state !== "sent" && (
-        <form method="post" action="/api/lead.php" onSubmit={submit} aria-labelledby="idea-title" className="grid gap-4">
+        <form method="post" action="/api/lead.php" onSubmit={submit} aria-labelledby="idea-title" className="ym-hide-content grid gap-4">
           <input type="hidden" name="offer" value="backlog-idea" />
           <div hidden><label>Оставьте поле пустым <input name="company" tabIndex={-1} autoComplete="off" /></label></div>
           <label className="grid gap-1.5 text-sm font-medium">

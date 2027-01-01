@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsGoal } from "@/lib/analytics";
 import { leadSource } from "@/lib/lead-source";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -154,9 +155,7 @@ export function ConsultationModal({
       const d = await r.json().catch(() => ({ error: "Сервер бронирования не ответил" }));
       if (!r.ok || !d.ok) throw new Error(d.error || "Не удалось забронировать время");
       setDone({ date: selectedDate, slot: selectedSlot, email: email.trim(), invite: Boolean(d.invite) });
-      try {
-        (window as unknown as { ym?: (...a: unknown[]) => void }).ym?.(site.metrikaId, "reachGoal", "lead");
-      } catch {}
+      if (d.confirmed === true) analyticsGoal("booking_confirmed");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -222,7 +221,7 @@ export function ConsultationModal({
           {/* Правая панель: выбор даты, слота и подтверждение */}
           <div className="p-6">
             {done ? (
-              <div className="flex h-full flex-col items-center justify-center space-y-4 py-8 text-center">
+              <div className="ym-hide-content flex h-full flex-col items-center justify-center space-y-4 py-8 text-center">
                 <span className="flex size-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                   <Check className="size-6" />
                 </span>
@@ -255,7 +254,7 @@ export function ConsultationModal({
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <form onSubmit={submit} className="space-y-4">
+              <form onSubmit={submit} className="ym-hide-content space-y-4">
                 <div>
                   <p className="mb-2 text-xs font-medium text-muted-foreground">1. Выберите день</p>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
@@ -402,7 +401,7 @@ export function ConsultationBanner() {
             Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажем слабые места сайта, план работ и смету.
           </p>
         </div>
-        <Button type="button" size="lg" className="h-auto min-h-11 max-w-full whitespace-normal py-2.5" onClick={() => setOpen(true)}>
+        <Button type="button" size="lg" className="h-auto min-h-11 max-w-full whitespace-normal py-2.5" onClick={() => { setOpen(true); analyticsGoal("booking_open"); }}>
           <Calendar className="size-4" aria-hidden="true" />
           Получить план и смету за 30 мин
         </Button>
@@ -420,12 +419,7 @@ export function ConsultationButton({ children, ...props }: React.ComponentProps<
       <Button
         type="button"
         {...props}
-        onClick={() => {
-          setOpen(true);
-          try {
-            (window as unknown as { ym?: (...a: unknown[]) => void }).ym?.(site.metrikaId, "reachGoal", "click_booking", { page: location.pathname });
-          } catch {}
-        }}
+        onClick={() => { setOpen(true); analyticsGoal("booking_open"); }}
       >
         {children}
       </Button>

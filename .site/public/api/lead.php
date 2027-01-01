@@ -1,11 +1,11 @@
 <?php
 require_once __DIR__ . '/lead-source.php';
+require_once __DIR__ . '/verified-events.php';
 @ini_set('display_errors', '0');
 // Заявки с формы LeadForm (src/components/lead-form.tsx), 18.11.2026.
 // 1) копия каждой заявки — в /var/www/u3672757/data/leads/leads.jsonl (вне папки сайта: rsync --delete её не трогает);
 // 2) письмо на почту из $MAIL_TO.
 // JSON-запрос (fetch) → JSON-ответ; обычный POST без JavaScript → редирект обратно на страницу с ?lead=sent.
-// Совместимо с PHP 5.4+.
 
 $MAIL_TO = 'contact@nikalimp.ru';
 define('PER_HOUR', 5);
@@ -102,7 +102,8 @@ if (fwrite($lock, $encoded) !== strlen($encoded) || !ftruncate($lock, strlen($en
 }
 fclose($lock);
 
-$saved = @file_put_contents($DIR . '/leads.jsonl', json_encode($lead, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0) . "\n", FILE_APPEND | LOCK_EX) !== false;
+$line = json_encode($lead, JSON_UNESCAPED_UNICODE);
+$saved = $line !== false && @file_put_contents($DIR . '/leads.jsonl', $line . "\n", FILE_APPEND | LOCK_EX) === strlen($line) + 1;
 
 $text = "Заявка с nikalimp.ru\n"
   . "Оффер: {$lead['offer']}\nСтраница: https://nikalimp.ru{$lead['page']}\n\n"
@@ -112,6 +113,10 @@ $text = "Заявка с nikalimp.ru\n"
 
 $subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта: ' . $lead['name']) . '?=';
 $mailed = @mail($MAIL_TO, $subject, $text, "From: nikalimp.ru <noreply@nikalimp.ru>\r\nContent-Type: text/plain; charset=utf-8\r\n");
+
+if (!$saved && !$isIdea && !ve_excluded($in)) ve_failure();
+$delivery = is_string($in['delivery'] ?? null) && preg_match('/^[a-f0-9-]{36}$/D', $in['delivery']) ? $in['delivery'] : null;
+$confirmed = $saved && !$isIdea && ve_record('form_confirmed', $delivery, null, $in, $lead);
 
 // Карточка клиента (clients.php): пользователь кабинета или посетитель с cookie. Ошибка карточки заявку не ломает.
 if ($saved || $mailed) {
@@ -133,4 +138,4 @@ if ($saved || $mailed) {
 }
 
 if (!$saved && !$mailed) finish(500, array('error' => 'Не получилось сохранить заявку'), $isJson);
-finish(200, array('ok' => true), $isJson);
+finish(200, array('ok' => true, 'confirmed' => $confirmed), $isJson);

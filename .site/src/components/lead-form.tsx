@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsGoal } from "@/lib/analytics";
 import { leadSource } from "@/lib/lead-source";
 import { useState } from "react";
 import { ArrowRight, Check, Loader2, Send } from "lucide-react";
@@ -9,11 +10,6 @@ import { startupPublication } from "@/lib/startup-publication";
 
 // Форма заявки (18.11.2026): POST в /api/lead.php → Telegram и почта Ника, копия заявки на сервере вне папки сайта.
 // Без JavaScript форма уходит обычным POST, и PHP возвращает человека на ту же страницу с ?lead=sent.
-// Цель Метрики lead с параметрами offer и page — по ним видно, какой оффер и раздел приносят заявки.
-
-type Ym = (...a: unknown[]) => void;
-const goal = (name: string, params?: Record<string, string>) => { try { (window as unknown as { ym?: Ym }).ym?.(site.metrikaId, "reachGoal", name, params); } catch {} };
-
 export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = false, dark = false, center = false, className = "", onSent }: { offer: LeadOfferId; siteUrl?: string; defaultTask?: string; compact?: boolean; dark?: boolean; center?: boolean; className?: string; onSent?: () => void }) {
   const o = leadOffers[offer];
   const isStartupPublication = offer === "startup-publication";
@@ -24,6 +20,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
+    if (window.crypto?.randomUUID) data.delivery = window.crypto.randomUUID();
     data.page = window.location.pathname;
     setState("sending"); setError("");
     try {
@@ -32,7 +29,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
       if (!r.ok || !d.ok) throw new Error(d.error || "Не получилось отправить");
       setState("sent");
       onSent?.();
-      goal("lead", { offer: data.offer, page: data.page });
+      if (d.confirmed === true) analyticsGoal("lead_submit");
     } catch (err) { setError((err as Error).message); setState("error"); }
   };
 
@@ -57,7 +54,7 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
           <p className={`mt-3 max-w-2xl ${center ? "mx-auto" : ""} ${muted}`}>{o.text}</p>
         </div>
       )}
-      <form action="/api/lead.php" method="post" onSubmit={submit} aria-labelledby={compact ? undefined : `${id}-title`} aria-label={compact ? o.title : undefined} className={`grid gap-3 sm:grid-cols-2 ${compact ? "" : "mt-6"}`}>
+      <form action="/api/lead.php" method="post" onSubmit={submit} aria-labelledby={compact ? undefined : `${id}-title`} aria-label={compact ? o.title : undefined} className={`ym-hide-content grid gap-3 sm:grid-cols-2 ${compact ? "" : "mt-6"}`}>
         {isStartupPublication ? (
           <label className="grid gap-1.5 text-sm sm:col-span-2">
             <span className="font-medium">Услуга</span>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/lead-source.php';
+require_once __DIR__ . '/verified-events.php';
 @ini_set('display_errors', '0');
 // API записи на онлайн-консультацию (pop-up календарь в шапке и на страницах).
 // Занятость — Google Calendar API freeBusy (учитывает повторяющиеся встречи и чужие приглашения).
@@ -313,6 +314,9 @@ if ($a === 'book') {
     bk_out(409, array('error' => 'Это время только что заняли — выберите другой слот'));
   }
 
+  // Бронь подтверждает уникальная запись слота. Приглашение отправляется отдельно.
+  $confirmed = ve_record('booking_confirmed', (string)$id, null, $in);
+
   // Событие в Google Календаре + приглашение клиенту на почту
   $invite = false;
   $meet = '';
@@ -353,7 +357,7 @@ if ($a === 'book') {
     'email' => $email, 'topic' => $topic, 'meet' => $meet, 'invite' => $invite,
   ) + $source);
 
-  bk_out(200, array('ok' => true, 'invite' => $invite, 'booking' => array('date' => $date, 'slot' => $slot, 'name' => $name, 'email' => $email, 'meet' => $meet)));
+  bk_out(200, array('ok' => true, 'confirmed' => $confirmed, 'invite' => $invite, 'booking' => array('date' => $date, 'slot' => $slot, 'name' => $name, 'email' => $email, 'meet' => $meet)));
 }
 
 bk_out(404, array('error' => 'Неизвестное действие'));
