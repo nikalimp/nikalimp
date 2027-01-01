@@ -1,3 +1,4 @@
+import { AnalyticsConsent } from "./analytics-consent";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 import { Container } from "./container";
@@ -106,6 +107,7 @@ export function Footer() {
           <NavLink href="/privacy-policy/" className="hover:text-foreground">Политика конфиденциальности и файлы cookie</NavLink>
           <NavLink href="/terms/" className="hover:text-foreground">Соглашение</NavLink>
           <span>Сайт обновлён <time dateTime={updated}>{updated.split("-").reverse().join(".")}</time></span>
+          <AnalyticsConsent />
           <ThemeToggle />
         </div>
       </Container>

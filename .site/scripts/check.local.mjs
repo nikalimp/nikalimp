@@ -25,6 +25,13 @@ export default async ({ fail, ok, warn }) => {
   };
   const outDir = new URL("../out", import.meta.url).pathname;
   if (fs.existsSync(outDir)) walk(outDir);
+  for (const name of ["lead", "booking", "verified-click", "verified-events", "verified-events-export"]) {
+    const file = `api/${name}.php`;
+    if (!fs.existsSync(`${outDir}/${file}`) ||
+        !fs.readFileSync(`${outDir}/${file}`).equals(fs.readFileSync(`public/${file}`))) {
+      fail(`Сборка: отсутствует или изменён ${file}`);
+    }
+  }
   if (forbidden.length) forbidden.forEach((f) => fail(`Секретный файл в сборке: ${f.replace(outDir, "out")}`));
   else ok("Сборка: нет roles.json, config.php и *.sqlite");
 
