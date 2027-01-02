@@ -13,6 +13,10 @@ jobs:
     uses: nikalimp/deploy-kit/.github/workflows/pr.yml@main
     with:
       site_dir: ".site"
+      checked_prod_url: https://nikalimp.ru
+      check_command: npm run check
+    secrets:
+      NEXT_PUBLIC_PSI_KEY: ${{ secrets.NEXT_PUBLIC_PSI_KEY }}
   deploy:
     needs: pr
     if: needs.pr.outputs.merged == 'true'
@@ -21,6 +25,8 @@ jobs:
     uses: nikalimp/deploy-kit/.github/workflows/site.yml@main
     with:
       ref: main
+      checked_prod_url: https://nikalimp.ru
+      deploy_minutes: 180
       adapter: ssh-ftp
       site_dir: ".site"
       out_dir: out
