@@ -41,9 +41,10 @@
   <If "%{REQUEST_URI} =~ m#^/_next/static/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
-  <If "%{REQUEST_URI} == '/analytics.js'">
+  <Files "analytics-runtime">
+    ForceType application/javascript
     Header set Cache-Control "public, max-age=0, must-revalidate"
-  </If>
+  </Files>
 </IfModule>
 
 # Кодировка для llms.txt, robots.txt, sitemap.xml

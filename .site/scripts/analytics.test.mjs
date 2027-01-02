@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { randomFillSync } from "node:crypto";
 
-const analyticsScript = readFileSync(new URL("../public/analytics.js", import.meta.url), "utf8");
+const analyticsScript = readFileSync(new URL("../public/analytics-runtime", import.meta.url), "utf8");
 
 function createEnv({ cookie = "", path = "/services/?utm_source=tg", referrer = "https://t.me/channel", queue } = {}) {
   const store = new Map();
@@ -202,5 +202,27 @@ test("шаблон, подвал и кеширование отделены от
   assert.doesNotMatch(footer, /new Date\(/);
   assert.doesNotMatch(footer, /Сайт обновлён/);
 
-  assert.match(htaccess, /REQUEST_URI\} == '\/analytics\.js'[\s\S]*?Cache-Control "public, max-age=0, must-revalidate"/);
+  assert.match(htaccess, /<Files "analytics-runtime">\s+ForceType application\/javascript\s+Header set Cache-Control "public, max-age=0, must-revalidate"/);
+});
+
+test("загрузчик ждёт согласия и не дублирует подключение", () => {
+  const loader = readFileSync(new URL("../public/analytics.js", import.meta.url), "utf8");
+  let accept;
+  const scripts = [];
+  const document = {
+    cookie: "nk_analytics=no",
+    getElementById: (id) => scripts.find(s => s.id === id),
+    createElement: () => ({}),
+    head: { appendChild: s => scripts.push(s) },
+  };
+  runInNewContext(loader, {document, window: {addEventListener(event, fn) {
+    assert.equal(event, "analytics-accepted");
+    accept = fn;
+  }}});
+  accept();
+  assert.equal(scripts.length, 0);
+  document.cookie = "other=1; nk_analytics=yes";
+  accept();
+  accept();
+  assert.deepEqual(scripts.map(s => s.src), ["/analytics-runtime"]);
 });
