@@ -1,12 +1,20 @@
 # PR агента: проверка → автослияние → выкладка (deploy-kit pr.yml + site.yml). Стандарт — «Публикация — стандарт» §4.
 # Ветка claude/* с зелёным check сливается сама и сразу выкладывается этим же запуском:
 # слияние токеном GITHUB_TOKEN не запускает deploy.yml. Правки паспорта и workflow проходят тот же PR.
-# Значения with: у job deploy — те же, что в deploy.yml (паспорт publish.json).
+# Выкладывается ровно коммит слияния (merge_sha) с экспортом, проверенным в PR (head_sha). Откат — только PR с git revert.
+# Очередь статей запускает этот же сценарий через workflow_dispatch с номером PR: deploy-kit сам находит SHA и проверяет ветку.
+# Адаптер, папки, адрес и секреты у job deploy — по паспорту publish.json.
 name: PR
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-concurrency: { group: "pr-${{ github.event.pull_request.number }}", cancel-in-progress: true }
+  workflow_dispatch:
+    inputs:
+      queue_pr:
+        description: Номер PR из очереди
+        required: true
+        type: string
+concurrency: { group: "pr-${{ github.event.pull_request.number || inputs.queue_pr }}", cancel-in-progress: true }
 jobs:
   pr:
     permissions: { contents: write, pull-requests: write }
@@ -24,7 +32,8 @@ jobs:
     permissions: { contents: write }
     uses: nikalimp/deploy-kit/.github/workflows/site.yml@main
     with:
-      ref: main
+      ref: ${{ needs.pr.outputs.merge_sha }}
+      checked_head: ${{ needs.pr.outputs.head_sha }}
       checked_prod_url: https://nikalimp.ru
       deploy_minutes: 180
       adapter: ssh-ftp
