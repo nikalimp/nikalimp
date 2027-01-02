@@ -4,15 +4,25 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { execFileSync } from "node:child_process";
 
-const script = readFileSync(new URL("../src/lib/lead-source.inline.js", import.meta.url), "utf8");
+const script = readFileSync(new URL("../public/analytics.js", import.meta.url), "utf8");
 function storage() {
   const entries = new Map();
   return { getItem: key => entries.get(key), setItem: (key, value) => entries.set(key, value) };
 }
 function visit(localStorage, path, referrer = "") {
-  const window = {};
+  const window = { addEventListener() {} };
+  const head = { appendChild() {} };
+  const document = {
+    cookie: "nk_analytics=yes",
+    referrer,
+    scripts: [],
+    head,
+    addEventListener() {},
+    createElement: () => ({}),
+    getElementsByTagName: () => [],
+  };
   runInNewContext(script, {
-    URL, URLSearchParams, location: new URL(path, "https://nikalimp.ru"), document: { referrer }, localStorage, window,
+    URL, URLSearchParams, location: new URL(path, "https://nikalimp.ru"), document, localStorage, window,
   });
   return { ...window.leadSource };
 }

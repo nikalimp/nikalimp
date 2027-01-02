@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { metaDesc } from "@/lib/utils";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter/wght.css";
@@ -29,19 +27,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-// Яндекс Метрика, счётчик 113548506
-const metrikaId = 113548506;
-// Запускаем атрибуцию и Метрику только после отдельного согласия.
-const metrikaScript = `(function(){
-  function start(){
-    if (!document.cookie.split("; ").includes("nk_analytics=yes") || window.ym) return;
-    ${readFileSync(join(process.cwd(), "src/lib/lead-source.inline.js"), "utf8")}
-    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=${metrikaId}','ym');ym(${metrikaId},'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:"",url:location.origin+location.pathname,accurateTrackBounce:true,trackLinks:true});
-  }
-  addEventListener("analytics-accepted", start);
-  start();
-})()`;
-
 // Подсветка рамки карточки за курсором: только CSS-переменные, контент не трогает
 const spotlightScript = `document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});`;
 
@@ -53,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: metrikaScript }} />
+        <script src="/analytics.js" defer />
         <JsonLd data={graph({ "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, inLanguage: "ru-RU", publisher: { "@id": `${site.url}/#org` }, potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${site.url}/search/?q={search_term_string}` }, "query-input": "required name=search_term_string" } }, orgSchema, personSchema)} />
       </head>
       <body className="flex min-h-screen flex-col">

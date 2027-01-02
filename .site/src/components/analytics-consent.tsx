@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { contactClick } from "@/lib/analytics";
 import { Button } from "./ui/button";
 
 export function AnalyticsConsent() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     setOpen(!/(?:^|; )nk_analytics=(yes|no)(?:;|$)/.test(document.cookie));
-    document.addEventListener("click", contactClick, true);
-    return () => document.removeEventListener("click", contactClick, true);
   }, []);
 
   function choose(accept: boolean) {

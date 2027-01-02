@@ -7,9 +7,6 @@ import { ThemeToggle } from "./theme-toggle";
 import { SocialGlyph, type SocialIcon } from "./social-icons";
 import { libraries, products } from "@/lib/products";
 
-// Дата сборки: сайт пересобирается только при изменениях, поэтому это дата последнего обновления
-const updated = new Date().toISOString().slice(0, 10);
-
 // Значок для каждой соцсети; у Behance нет glyph — показываем буквы
 const glyph: Record<string, SocialIcon | undefined> = {
   YouTube: "youtube",
@@ -100,13 +97,12 @@ export function Footer() {
       </Container>
       <Container className="mt-10 flex flex-col gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <p>© {new Date().getFullYear()} {site.person} · самозанятый, ИНН {site.legal.inn}</p>
+          <p>© {site.person} · самозанятый, ИНН {site.legal.inn}</p>
           <p>{site.metaNote}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <NavLink href="/privacy-policy/" className="hover:text-foreground">Политика конфиденциальности и файлы cookie</NavLink>
           <NavLink href="/terms/" className="hover:text-foreground">Соглашение</NavLink>
-          <span>Сайт обновлён <time dateTime={updated}>{updated.split("-").reverse().join(".")}</time></span>
           <AnalyticsConsent />
           <ThemeToggle />
         </div>
