@@ -54,7 +54,7 @@ export default function LibrariesPage() {
                     <p className="font-semibold">{l.title} <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">{count[l.href]}</span></p>
                     <p className="mt-1 text-sm text-muted-foreground">{l.about}</p>
                   </div>
-                  <ArrowRight className="mt-1 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="mt-1 size-4 text-muted-foreground" />
                 </a>
               );
             })}

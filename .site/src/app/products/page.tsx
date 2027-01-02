@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { metaTitle } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { audit } from "@/lib/services";
-import { products } from "@/lib/products";
+import { cabinetProducts, products } from "@/lib/products";
 import { getRecommendations } from "@/lib/recommendations";
 import { site } from "@/lib/site";
 import { Container, Section } from "@/components/container";
@@ -58,8 +58,30 @@ export default function Products() {
               <p className="text-lg font-semibold">Бесплатно в кабинете</p>
               <p className="text-sm text-muted-foreground">полный аудит {audit.price} · {audit.days}</p>
             </div>
-            <ArrowRight className="hidden size-5 text-brand transition-transform group-hover:translate-x-1 sm:block" />
+            <ArrowRight className="hidden size-5 text-brand sm:block" />
           </a>
+
+          <section id="cabinet" className="mt-12 scroll-mt-20">
+            <h2 className="text-xl font-semibold tracking-tight">Личный кабинет</h2>
+            <p className="mt-1 mb-4 text-muted-foreground">Все данные о сайте в одном месте. Регистрация занимает минуту: код приходит в Telegram или на почту.</p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {cabinetProducts.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <a key={p.href} href={p.href} className="card flex items-start gap-3 rounded-xl border p-5 hover:bg-accent">
+                    <span className="card-icon inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-bg text-brand"><Icon className="size-4.5" aria-hidden="true" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-semibold">{p.title}</span>
+                        <span className="rounded-full border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{p.free ? "Бесплатно" : "Для клиентов"}</span>
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{p.about}</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
 
           {groups.map((g) => (
             <section key={g.id} className="mt-12">
@@ -87,7 +109,7 @@ export default function Products() {
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">{p.about}</p>
                       </div>
-                      <ArrowRight className="mt-1 size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="mt-1 size-4 text-muted-foreground" />
                     </a>
                   );
                 })}

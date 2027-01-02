@@ -114,7 +114,7 @@ export default function AgentsPage() {
                             </div>
                           )}
                           <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-                            Описание и плагины<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                            Описание и плагины<ArrowRight className="size-3.5" />
                           </span>
                         </Link>
                       </li>

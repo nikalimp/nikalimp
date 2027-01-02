@@ -14,7 +14,7 @@ stack: React, Vite, TypeScript, Tailwind CSS, Next.js, shadcn/ui, PWA, Lucide, T
 cover: /cases/facebase/cover.webp
 coverShot: new-site.webp
 coverPhone: app-mobile.webp
-order: 2
+order: 3
 metric: 3 продукта | сайт, приложение для блогеров и кабинет брендов в одной системе
 metric: 8 площадок | Telegram, ВКонтакте, YouTube, TikTok, Дзен, Max, Rutube, Одноклассники
 metric: 200+ адресов | старого сайта в карте переезда — каждый получает 301

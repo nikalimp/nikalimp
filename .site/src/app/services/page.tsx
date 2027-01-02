@@ -101,7 +101,7 @@ export default function Services() {
             <div className="sm:text-right">
               <p className="text-lg font-semibold">{audit.price}</p>
             </div>
-            <ArrowRight className="hidden size-5 text-brand transition-transform group-hover:translate-x-1 sm:block" />
+            <ArrowRight className="hidden size-5 text-brand sm:block" />
           </Link>
           <div className="mt-12">
             <h2 className="mb-4 text-xl font-semibold tracking-tight">Услуги в сравнении</h2>

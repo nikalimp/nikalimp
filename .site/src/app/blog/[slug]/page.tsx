@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { formatDate, getPost, getPosts } from "@/lib/posts";
+import { formatDate, getPost, getPosts, splitBody } from "@/lib/posts";
 import { site } from "@/lib/site";
 import { Container, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
@@ -36,6 +36,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const p = getPost(slug);
   if (!p) notFound();
   const path = `/blog/${p.slug}/`;
+  const [intro, rest] = splitBody(linkTerms(p.body));
   return (
     <>
       <JsonLd
@@ -56,9 +57,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             <img src={p.cover} alt={p.coverAlt ?? p.title} width={1200} height={630} className="mt-8 aspect-[40/21] w-full rounded-xl border object-cover" />
           )}
           <article className="prose-site mt-10">
-            <Markdown remarkPlugins={[remarkGfm]}>{linkTerms(p.body)}</Markdown>
+            <Markdown remarkPlugins={[remarkGfm]}>{intro}</Markdown>
           </article>
-          <InlineAuditStrip className="mt-10" />
+          <InlineAuditStrip className="my-10" />
+          {rest && (
+            <article className="prose-site">
+              <Markdown remarkPlugins={[remarkGfm]}>{rest}</Markdown>
+            </article>
+          )}
         </Container>
       </Section>
       <Cta offer={offerForPost(p.slug)} />

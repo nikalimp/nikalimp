@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Mail, Phone, Send } from "lucide-react";
+import { Mail, Phone, Send } from "lucide-react";
 import { site } from "@/lib/site";
+import { ConsultationButton } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -14,7 +15,6 @@ const channels = [
   { icon: Send, title: "Telegram", value: `@${site.telegram.split("/").pop()}`, href: site.telegram, note: "Отвечаю сам, здесь быстрее всего" },
   { icon: Mail, title: "Почта", value: site.email, href: `mailto:${site.email}`, note: "Для писем, брифов и документов" },
   { icon: Phone, title: "Телефон", value: site.phone, href: `tel:${site.phoneHref}`, note: "Звонки и мессенджеры" },
-  { icon: CalendarDays, title: "Консультация", value: "30 минут в Zoom", href: site.booking, note: "Выберите время, как вам удобно" },
 ];
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ export default function ContactsPage() {
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground text-center mx-auto max-w-2xl">{answer}</p>
           <div className="mt-8 flex flex-wrap gap-3 justify-center">
             <Button asChild size="lg"><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></Button>
-            <Button asChild size="lg" variant="outline"><a href={site.booking} target="_blank" rel="noopener">Записаться на консультацию</a></Button>
+            <ConsultationButton size="lg" variant="outline">Забронировать звонок</ConsultationButton>
           </div>
         </Container>
       </Section>

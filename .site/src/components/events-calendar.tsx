@@ -414,7 +414,7 @@ export function EventsCalendar({ items, categories, countries, months }: Props) 
                       <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
                         Программа и условия
                         <ArrowRight
-                          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="size-3.5"
                           aria-hidden="true"
                         />
                       </span>

@@ -70,7 +70,7 @@ export function WorkflowSection() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold group-hover:text-brand">{emp.name}</p>
-                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground group-hover:text-brand" />
                   </div>
                   <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{emp.tool}</p>
                   <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">{emp.about ?? emp.speech}</p>

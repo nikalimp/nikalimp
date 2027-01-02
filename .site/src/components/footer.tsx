@@ -5,7 +5,7 @@ import { Container } from "./container";
 import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
 import { SocialGlyph, type SocialIcon } from "./social-icons";
-import { libraries, products } from "@/lib/products";
+import { cabinetProducts, libraries, openTools } from "@/lib/products";
 
 // Значок для каждой соцсети; у Behance нет glyph — показываем буквы
 const glyph: Record<string, SocialIcon | undefined> = {
@@ -22,13 +22,15 @@ const company = [
   { href: "/services/#process", label: "Этапы работы" },
   { href: "/methodology/", label: "Методика замеров" },
   { href: "/blog/", label: "Блог", section: true },
-  { href: "/digest/", label: "Дайджест", section: true },
+  { href: "/digest/", label: "Новости", section: true },
   { href: "/partners/", label: "Партнёрская программа" },
   { href: "/contacts/", label: "Контакты и реквизиты" },
 ];
 
 const head = "mb-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground";
-const link = "text-foreground/80 hover:text-foreground";
+// Подписи — строго в одну строку: длинные обрезаются многоточием, полный текст — в title
+const link = "block truncate text-foreground/80 hover:text-foreground";
+const sub = "mb-2 mt-5 truncate text-xs text-muted-foreground";
 
 // Подвал — карта сайта: четыре группы ссылок, контакты, соцсети значками (решение Ника 10.12.2026)
 export function Footer() {
@@ -68,44 +70,48 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <nav aria-label="Карта сайта" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1.8fr_1fr]">
+        <nav aria-label="Карта сайта" className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           <div>
             <p className={head}><NavLink href="/services/" className="hover:text-foreground">Услуги</NavLink></p>
             <ul className="space-y-1.5">
-              {services.map((s) => <li key={s.slug}><NavLink href={`/services/${s.slug}/`} className={link}>{s.title}</NavLink></li>)}
+              {services.map((s) => <li key={s.slug}><NavLink href={`/services/${s.slug}/`} title={s.title} className={link}>{s.title}</NavLink></li>)}
             </ul>
           </div>
           <div>
             <p className={head}><NavLink href="/products/" className="hover:text-foreground">Продукты</NavLink></p>
             <ul className="space-y-1.5">
-              {products.map((p) => <li key={p.href}><NavLink section href={p.href} className={link}>{p.label}</NavLink></li>)}
+              {cabinetProducts.map((p) => <li key={p.href}><NavLink href={p.href} title={p.title} className={link}>{p.label}</NavLink></li>)}
+            </ul>
+            <p className={sub}>Без регистрации</p>
+            <ul className="space-y-1.5">
+              {openTools.map((p) => <li key={p.href}><NavLink section href={p.href} title={p.title} className={link}>{p.label}</NavLink></li>)}
             </ul>
           </div>
           <div>
             <p className={head}><NavLink href="/libraries/" className="hover:text-foreground">Библиотеки</NavLink></p>
-            <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-              {libraries.map((p) => <li key={p.href}><NavLink section href={p.href} className={link}>{p.label}</NavLink></li>)}
+            <ul className="space-y-1.5">
+              {libraries.map((p) => <li key={p.href}><NavLink section href={p.href} title={p.title} className={link}>{p.label}</NavLink></li>)}
             </ul>
           </div>
           <div>
             <p className={head}>Компания</p>
             <ul className="space-y-1.5">
-              {company.map((c) => <li key={c.href}><NavLink section={c.section} href={c.href} className={link}>{c.label}</NavLink></li>)}
+              {company.map((c) => <li key={c.href}><NavLink section={c.section} href={c.href} title={c.label} className={link}>{c.label}</NavLink></li>)}
             </ul>
           </div>
         </nav>
       </Container>
       <Container className="mt-10 flex flex-col gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <p>© {site.person} · самозанятый, ИНН {site.legal.inn}</p>
-          <p>{site.metaNote}</p>
-        </div>
+        <p>© {site.person} · самозанятый, ИНН {site.legal.inn}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <NavLink href="/privacy-policy/" className="hover:text-foreground">Политика конфиденциальности и файлы cookie</NavLink>
           <NavLink href="/terms/" className="hover:text-foreground">Соглашение</NavLink>
           <AnalyticsConsent />
           <ThemeToggle />
         </div>
+      </Container>
+      <Container className="mt-5 text-center text-xs text-muted-foreground">
+        <p>{site.metaNote}</p>
       </Container>
     </footer>
   );

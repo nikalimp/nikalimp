@@ -97,7 +97,7 @@ export default function RecommendationsPage() {
                           </p>
                         )}
                         <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">
-                          Открыть инструкцию<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                          Открыть инструкцию<ArrowRight className="size-3.5" />
                         </span>
                       </Link>
                     </li>

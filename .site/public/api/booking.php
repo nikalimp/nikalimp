@@ -3,8 +3,10 @@ require_once __DIR__ . '/lead-source.php';
 require_once __DIR__ . '/verified-events.php';
 @ini_set('display_errors', '0');
 // API записи на онлайн-консультацию (pop-up календарь в шапке и на страницах).
-// Занятость — Google Calendar API freeBusy (учитывает повторяющиеся встречи и чужие приглашения).
-// Запись — событие в календаре Ника с Google Meet; Google сам отправляет клиенту приглашение на почту.
+// Занятость — Google Calendar API freeBusy по общему календарю студии и личным календарям команды:
+// слот свободен, только когда свободны все. Список календарей — studio_gcal_cfg() кабинета на том же хостинге
+// или ключи studio_calendar_id и team в config.php. В публичный репозиторий адреса календарей не кладём.
+// Запись — событие в общем календаре студии с Google Meet; Google сам отправляет клиенту приглашение на почту.
 // Доступ — OAuth refresh token Ника в config.php (ключ google, см. scripts/account-config.example.php
 // и scripts/google-calendar-token.mjs). Без ключей — запасной путь через iCal-ссылку (booking_ics_url).
 // Каждая запись дублируется в leads.jsonl (вкладка «Заявки» NikitOS).
@@ -110,9 +112,34 @@ function gcal_token($g) {
   return $d['access_token'];
 }
 
-/** Занятые интервалы [startTs, endTs] из freeBusy. null — API недоступен. Кэш 60 с (для записи — без кэша). */
+/** Календари для проверки занятости: основной Ника, общий студии и личные команды. Первый — обязательный. */
+function gcal_team($g) {
+  $cabinet = dirname(dirname(__DIR__)) . '/cabinet.nikalimp.ru/api/studio-gcal.php';
+  if ((empty($g['studio_calendar_id']) || empty($g['team'])) && is_file($cabinet)) {
+    try {
+      require_once $cabinet;
+      $c = function_exists('studio_gcal_cfg') ? studio_gcal_cfg() : null;
+      if (is_array($c)) $g += $c;
+    } catch (Throwable $e) {
+      error_log('booking: studio calendar config error');
+    }
+  }
+  $g['busy_ids'] = array_values(array_unique(array_filter(array_merge(
+    array($g['calendar_id'], (string)acc_v($g['studio_calendar_id'], '')),
+    array_values((array)acc_v($g['team'], array()))
+  ))));
+  if (empty($g['studio_calendar_id'])) error_log('booking: studio calendar is not configured, only the main calendar is checked');
+  return $g;
+}
+
+/**
+ * Занятые интервалы [startTs, endTs] из freeBusy. Кэш 60 с (для записи — без кэша).
+ * null — Google не ответил или не отдал основной либо общий календарь. Личный календарь сотрудника
+ * без доступа запись не останавливает: его встречи с клиентами стоят и в общем календаре.
+ */
 function gcal_freebusy($g, $fresh) {
-  $cache = ACC_DIR . '/gcal-busy.json';
+  $g = gcal_team($g);
+  $cache = ACC_DIR . '/gcal-busy-team.json';
   if (!$fresh && is_file($cache) && filemtime($cache) > time() - 60) {
     $c = json_decode((string)file_get_contents($cache), true);
     if (is_array($c)) return $c;
@@ -122,18 +149,22 @@ function gcal_freebusy($g, $fresh) {
   list($code, $d) = gcal_http('POST', 'https://www.googleapis.com/calendar/v3/freeBusy', array(
     'timeMin' => gmdate('Y-m-d\TH:i:s\Z'),
     'timeMax' => gmdate('Y-m-d\TH:i:s\Z', time() + 40 * 86400),
-    'items' => array(array('id' => $g['calendar_id'])),
+    'items' => array_map(function ($id) { return array('id' => $id); }, $g['busy_ids']),
   ), $token);
-  $cal = is_array($d) ? acc_v($d['calendars'][$g['calendar_id']], null) : null;
-  if ($code !== 200 || !is_array($cal) || !empty($cal['errors'])) {
-    error_log('booking: freeBusy error ' . $code . ' ' . json_encode($d));
-    return null;
-  }
+  $required = array($g['calendar_id'], (string)acc_v($g['studio_calendar_id'], ''));
   $ranges = array();
-  foreach ((array)acc_v($cal['busy'], array()) as $b) {
-    $s = strtotime((string)acc_v($b['start'], ''));
-    $e = strtotime((string)acc_v($b['end'], ''));
-    if ($s && $e) $ranges[] = array($s, $e);
+  foreach ($g['busy_ids'] as $i => $id) {
+    $cal = $code === 200 && is_array($d) && isset($d['calendars'][$id]) ? $d['calendars'][$id] : null;
+    if (!is_array($cal) || !empty($cal['errors'])) {
+      error_log('booking: freeBusy error ' . $code . ', calendar #' . $i);
+      if (in_array($id, $required, true)) return null;
+      continue;
+    }
+    foreach ((array)acc_v($cal['busy'], array()) as $b) {
+      $s = strtotime((string)acc_v($b['start'], ''));
+      $e = strtotime((string)acc_v($b['end'], ''));
+      if ($s && $e) $ranges[] = array($s, $e);
+    }
   }
   @file_put_contents($cache, json_encode($ranges), LOCK_EX);
   return $ranges;
@@ -141,6 +172,7 @@ function gcal_freebusy($g, $fresh) {
 
 /** Событие с Google Meet и приглашением клиенту. Возвращает [event_id, meet_url] или null. */
 function gcal_create_event($g, $date, $slot, $tz, $name, $email, $telegram, $topic) {
+  $g = gcal_team($g);
   $token = gcal_token($g);
   if (!$token) return null;
   $start = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $slot, $tz);
@@ -149,9 +181,7 @@ function gcal_create_event($g, $date, $slot, $tz, $name, $email, $telegram, $top
   $desc = "Онлайн-консультация с nikalimp.ru\n\nКлиент: {$name}\nTelegram: {$telegram}\nПочта: {$email}";
   if ($topic !== '') $desc .= "\nЗадача: {$topic}";
   $desc .= "\n\nЕсли планы изменятся, напишите в Telegram: https://t.me/nikitaaalimpiev";
-  $url = 'https://www.googleapis.com/calendar/v3/calendars/' . rawurlencode($g['calendar_id'])
-    . '/events?conferenceDataVersion=1&sendUpdates=all';
-  list($code, $d) = gcal_http('POST', $url, array(
+  $event = array(
     'summary' => "Консультация NikAlimp — {$name}",
     'description' => $desc,
     'start' => array('dateTime' => $start->format('Y-m-d\TH:i:s'), 'timeZone' => 'Europe/Moscow'),
@@ -162,7 +192,16 @@ function gcal_create_event($g, $date, $slot, $tz, $name, $email, $telegram, $top
       'conferenceSolutionKey' => array('type' => 'hangoutsMeet'),
     )),
     'reminders' => array('useDefault' => true),
-  ), $token);
+  );
+  // Общий календарь видит вся команда. Если он недоступен, встреча уходит в основной календарь Ника.
+  $code = 0;
+  $d = null;
+  foreach (array_unique(array_filter(array((string)acc_v($g['studio_calendar_id'], ''), $g['calendar_id']))) as $cal) {
+    list($code, $d) = gcal_http('POST', 'https://www.googleapis.com/calendar/v3/calendars/' . rawurlencode($cal)
+      . '/events?conferenceDataVersion=1&sendUpdates=all', $event, $token);
+    // Повторяем только при явном отказе: после обрыва связи событие могло создаться, и клиент получил бы два приглашения
+    if ($code < 400 || $code >= 500) break;
+  }
   if ($code < 200 || $code >= 300 || empty($d['id'])) {
     error_log('booking: event insert error ' . $code . ' ' . json_encode($d));
     return null;
@@ -327,7 +366,7 @@ if ($a === 'book') {
       $invite = true;
       $meet = $ev[1];
       $db->prepare('UPDATE bookings SET event_id = ?, meet_url = ? WHERE id = ?')->execute(array($ev[0], $meet, $id));
-      @unlink(ACC_DIR . '/gcal-busy.json'); // слот сразу пропадёт у следующих посетителей
+      @unlink(ACC_DIR . '/gcal-busy-team.json'); // слот сразу пропадёт у следующих посетителей
     }
   }
 

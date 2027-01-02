@@ -36,6 +36,21 @@ export function getPost(slug: string): Post | undefined {
   return getPosts().find((p) => p.slug === slug);
 }
 
+/** Делит статью перед заголовком H2, ближайшим к середине: между частями стоит блок аудита. Короткие тексты не делит. */
+export function splitBody(body: string): [string, string] {
+  let pos = 0, code = false;
+  const cuts: number[] = [];
+  for (const line of body.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) code = !code;
+    else if (!code && /^## /.test(line) && pos > 0) cuts.push(pos);
+    pos += line.length + 1;
+  }
+  if (cuts.length < 2) return [body, ""];
+  const mid = body.length / 2;
+  const cut = cuts.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a));
+  return [body.slice(0, cut), body.slice(cut)];
+}
+
 export function formatDate(d: string) {
   return new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 }

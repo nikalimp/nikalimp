@@ -108,7 +108,7 @@ export default async function PluginDetailPage({ params }: { params: Promise<{ s
                         <span className="block font-semibold group-hover:text-brand">{a.emp.name}</span>
                         <span className="block text-xs text-muted-foreground">{a.floor.number} этаж · {a.emp.role}</span>
                       </span>
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
                     </Link>
                   </li>
                 ))}

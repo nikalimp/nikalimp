@@ -7,6 +7,7 @@ type HeroSiteFormProps = {
   className?: string;
   buttonLabel?: string;
   placeholder?: string;
+  defaultValue?: string;
   animated?: boolean;
   compact?: boolean;
 };
@@ -14,7 +15,8 @@ type HeroSiteFormProps = {
 export function HeroSiteForm({
   className,
   buttonLabel = "Проверить сайт",
-  placeholder = "nikalimp.ru",
+  placeholder = "example.ru",
+  defaultValue,
   animated = true,
   compact = false,
 }: HeroSiteFormProps) {
@@ -46,6 +48,7 @@ export function HeroSiteForm({
             required
             pattern={".*\\S.*"}
             placeholder={placeholder}
+            defaultValue={defaultValue}
             className={cn(
               "min-w-0 placeholder:text-muted-foreground",
               compact

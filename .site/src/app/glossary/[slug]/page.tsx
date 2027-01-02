@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeadMagnet } from "@/components/lead-magnet";
 import { InlineAuditStrip } from "@/components/inline-audit-strip";
-import { magnetFor } from "@/lib/lead-magnets";
 import { termCollections } from "@/lib/collections";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -63,8 +61,6 @@ export default async function TermPage({ params }: { params: Promise<{ slug: str
               <span aria-hidden className="text-muted-foreground">→</span>
             </Link>
           )}
-          {/* Термины про нейросети ведут на GEO-проверку: /geo-audit/ — главная услуга (Search Console 9.11) */}
-          <LeadMagnet kind={/AI и LLM/.test(t.category) ? "geo-audit" : magnetFor(t.category)} className="mt-10" />
           {t.related.length > 0 && (
             <div className="mt-12">
               <h2 className="mb-3 text-lg font-semibold">Связанные термины</h2>

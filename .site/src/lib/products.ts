@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, Bot, CalendarDays, ClipboardCheck, FileSearch, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
+import { BarChart3, Blocks, BookOpen, Bot, CalendarDays, ClipboardCheck, Factory, FileBarChart2, FolderKanban, Inbox, KeyRound, Network, Newspaper, Orbit, SearchCheck, Target, Zap, FileSearch, Gauge, Globe, Layers, Lightbulb, Link2, ListTree, Palette, Plug, QrCode, Rocket, ShieldCheck, Type, Users, Wrench, type LucideIcon, LayoutTemplate } from "lucide-react";
 
 // Общий список продуктов: шапка, подвал, страница /products/ и главная берут его отсюда
 export type Product = {
@@ -65,7 +65,7 @@ export const products: Product[] = [
 
   {
     href: "/utm-generator/",
-    label: "Генератор UTM-меток",
+    label: "UTM-метки",
     title: "Генератор UTM-меток",
     text: "Ссылки с метками для Директа, VK, Google Ads и Telegram",
     about: "Собирает ссылку с UTM-метками: пресеты площадок, динамические параметры, транслит кириллицы и копирование в один клик.",
@@ -93,6 +93,25 @@ export const products: Product[] = [
     free: true,
     group: "guides",
   },
+];
+
+const CABINET = "https://cabinet.nikalimp.ru/";
+
+// Разделы личного кабинета: меню «Продукты» ведёт сразу на вкладку. Адреса — из cabinet/src/components/account/account-app.tsx.
+// free: true — раздел открыт после регистрации, остальные включаются вместе с сопровождением проекта.
+export const cabinetProducts: Product[] = [
+  { href: `${CABINET}#audit`, label: "Аудит сайта", title: "Аудит сайта", text: "Техника, SEO и GEO в одном отчёте", about: "Проверяет скорость, индексацию, разметку и доступ для нейросетей. Показывает, что исправить сначала, и хранит историю.", icon: SearchCheck, free: true },
+  { href: `${CABINET}#analytics`, label: "Аналитика", title: "Аналитика", text: "Вебмастер, Search Console и Bing", about: "Собирает показы, клики и позиции из Яндекс Вебмастера, Google Search Console и Bing в одном разделе.", icon: BarChart3, free: true },
+  { href: `${CABINET}#master`, label: "Модули", title: "Модули продвижения", text: "Что уже работает на проекте и что подключить", about: "Показывает, какие модули продвижения работают на вашем сайте и какие можно подключить, с ценами.", icon: Orbit, free: true },
+  { href: `${CABINET}#reports`, label: "Отчёты", title: "Отчёты", text: "История отчётов по проекту", about: "Хранит отчёты о трафике, позициях и работах по сайту. Отчёт удобно переслать команде.", icon: FileBarChart2, free: true },
+  { href: `${CABINET}#semantics`, label: "Ключи", title: "Ключи", text: "Частотность поисковых запросов", about: "Показывает, сколько раз в месяц люди ищут ваши услуги и товары.", icon: KeyRound, free: false },
+  { href: `${CABINET}#competitors`, label: "Конкуренты", title: "Конкуренты", text: "Сравнение с сайтами конкурентов", about: "Сравнивает ваш сайт с сайтами конкурентов и показывает, что у них изменилось.", icon: Target, free: true },
+  { href: `${CABINET}#sitemap`, label: "Карта сайта", title: "Карта сайта", text: "Все страницы проекта по разделам", about: "Раскладывает страницы вашего сайта по разделам, чтобы увидеть структуру целиком.", icon: Network, free: true },
+  { href: `${CABINET}#leads`, label: "Заявки", title: "Заявки", text: "Обращения с форм сайта", about: "Собирает обращения с форм сайта в одном месте, с историей и статусами.", icon: Inbox, free: false },
+  { href: `${CABINET}#signals`, label: "Сигналы", title: "Сигналы", text: "Запросы клиентов из чатов и площадок", about: "Находит запросы потенциальных клиентов в Telegram-чатах и на тематических площадках.", icon: Zap, free: false },
+  { href: `${CABINET}#collections`, label: "Коллекции", title: "Коллекции", text: "Справочники и каталоги под спрос", about: "Показывает справочники и каталоги вашего сайта: сколько в них страниц и какой трафик они приводят.", icon: FolderKanban, free: false },
+  { href: `${CABINET}#news`, label: "Новости", title: "Новостной дайджест", text: "Отраслевые новости на вашем сайте", about: "Собирает новости отрасли, пересказывает их в голосе бренда и публикует на сайте.", icon: Newspaper, free: false },
+  { href: `${CABINET}#blog`, label: "Контент-завод", title: "Контент-завод", text: "План статей и публикации", about: "Ведёт блог по плану: темы из поисковых запросов, статьи, обложки и даты выхода.", icon: Factory, free: false },
 ];
 
 // Библиотеки — справочные базы сайта: отдельный пункт меню после «Продуктов» и страница /libraries/
@@ -224,3 +243,6 @@ export const libraries: Product[] = [
     free: true,
   },
 ];
+
+// Инструменты без регистрации: аудиты в меню не повторяем — они работают в кабинете
+export const openTools = products.filter((p) => p.free && p.group !== "audit");

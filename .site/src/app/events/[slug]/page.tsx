@@ -328,7 +328,7 @@ export default async function EventDetailPage({
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand">
                         Открыть карточку
                         <ArrowRight
-                          className="size-3 transition-transform group-hover:translate-x-0.5"
+                          className="size-3"
                           aria-hidden="true"
                         />
                       </span>

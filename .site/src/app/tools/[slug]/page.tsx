@@ -9,9 +9,7 @@ import { ArrowRight, ArrowUpRight, Minus, Plus, Send, ThumbsDown, ThumbsUp, Trop
 import { getComparePairs, getSubcategories, getTool, getTools, headingId, RUSSIA_OK, type Tool } from "@/lib/tools";
 import { getPosts } from "@/lib/posts";
 import { getTerms, linkTerms } from "@/lib/glossary";
-import { LeadMagnet } from "@/components/lead-magnet";
 import { RegruBanner } from "@/components/regru-banner";
-import { magnetFor } from "@/lib/lead-magnets";
 import { toolCta, toolFreebies } from "@/lib/tool-context";
 import { toolCollections } from "@/lib/collections";
 import { site } from "@/lib/site";
@@ -162,7 +160,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             return term ? <p className="mt-6 text-sm text-muted-foreground">Что такое {term.term} простыми словами — <Link href={`/glossary/${term.slug}/`} className="underline underline-offset-4 hover:text-foreground">в глоссарии</Link>.</p> : null;
           })()}
 
-          <LeadMagnet kind={magnetFor(t.category)} className="my-10" />
+          <InlineAuditStrip className="my-10" />
           {/* 6. Плюсы и минусы */}
           {(t.pros.length > 0 || t.cons.length > 0) && (
             <div id="pros-cons" className="mt-10 grid scroll-mt-20 gap-4 sm:grid-cols-2">
@@ -266,8 +264,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               </div>
             </div>
           )}
-
-          <InlineAuditStrip className="mt-10" />
 
           {/* 16. Призыв к услуге по теме */}
           <div className="mt-12 flex flex-col gap-4 rounded-xl border border-brand/40 bg-brand-bg p-5 sm:flex-row sm:items-center">
