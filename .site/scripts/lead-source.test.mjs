@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { execFileSync } from "node:child_process";
 
-const script = readFileSync(new URL("../public/analytics.js", import.meta.url), "utf8");
+const script = readFileSync(new URL("../public/analytics-runtime", import.meta.url), "utf8");
 function storage() {
   const entries = new Map();
   return { getItem: key => entries.get(key), setItem: (key, value) => entries.set(key, value) };

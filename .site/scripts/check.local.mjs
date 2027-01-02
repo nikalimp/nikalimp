@@ -25,7 +25,7 @@ export default async ({ fail, ok, warn }) => {
   };
   const outDir = new URL("../out", import.meta.url).pathname;
   if (fs.existsSync(outDir)) walk(outDir);
-  for (const file of ["analytics.js", ...["lead", "booking", "verified-click", "verified-events", "verified-events-export"].map((name) => `api/${name}.php`)]) {
+  for (const file of ["analytics.js", "analytics-runtime", ...["lead", "booking", "verified-click", "verified-events", "verified-events-export"].map((name) => `api/${name}.php`)]) {
     if (!fs.existsSync(`${outDir}/${file}`) ||
         !fs.readFileSync(`${outDir}/${file}`).equals(fs.readFileSync(`public/${file}`))) {
       fail(`Сборка: отсутствует или изменён ${file}`);
