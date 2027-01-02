@@ -14,7 +14,7 @@ on:
         description: Номер PR из очереди
         required: true
         type: string
-concurrency: { group: "pr-${{ github.event.pull_request.number || inputs.queue_pr }}", cancel-in-progress: true }
+concurrency: { group: "pr-${{ github.event.pull_request.number || inputs.queue_pr }}", cancel-in-progress: false }
 jobs:
   pr:
     permissions: { contents: write, pull-requests: write }
