@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { serviceBySlug, services } from "@/lib/services";
 import { site } from "@/lib/site";
+import { ConsultationButton } from "@/components/booking-modal";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Cta } from "@/components/cta";
 import { ServiceCard } from "@/components/service-card";
-import { SupportBillingToggle } from "@/components/support-billing-toggle";
+import { SupportPlans } from "@/components/support-plans";
 import { ExpressBand, GeoFit, GeoHowAiChooses, GeoSourcesByAi, GeoWorkGrid } from "@/components/geo-sections";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -67,7 +68,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground text-center mx-auto max-w-2xl">{s.answer}</p>
           <div className="mt-8 flex flex-wrap items-center gap-4 justify-center">
             <Button asChild size="lg"><a href="#lead">Обсудить проект</a></Button>
-            <p className="text-sm text-muted-foreground">{s.prices[0].value} · <a href={site.booking} target="_blank" rel="noopener" className="underline underline-offset-4">или 30 минут в Zoom</a></p>
+            <p className="text-sm text-muted-foreground">{s.prices[0].value} · <ConsultationButton variant="link" className="h-auto p-0 font-normal text-muted-foreground underline underline-offset-4">или звонок на 30 минут</ConsultationButton></p>
           </div>
         </Container>
       </Section>
@@ -160,7 +161,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Container className="max-w-3xl">
           <Eyebrow>Стоимость</Eyebrow>
           <h2 className="mb-8 text-2xl font-semibold tracking-tight">Сколько стоит</h2>
-          {s.slug === "website-support" && <SupportBillingToggle className="mb-6" />}
+          {s.slug === "website-support" && <SupportPlans className="mb-8" />}
           <div className="divide-y rounded-xl border">
             {s.prices.map((p) => (
               <div key={p.name} className="flex flex-col gap-1 p-5 sm:flex-row sm:items-center sm:justify-between">

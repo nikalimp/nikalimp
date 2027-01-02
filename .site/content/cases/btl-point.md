@@ -12,7 +12,7 @@ role: бриф, структура, дизайн, тексты на трёх я�
 duration:
 stack: Next.js, Tailwind CSS, shadcn/ui, Radix, lucide-react, Geologica, Readex Pro, Calendly, Typeform
 cover: /cases/btl-point/cover.webp
-order: 3
+order: 4
 metric: 3 | языка: английский, русский и арабский справа налево
 metric: 48 | страниц в карте сайта — по 16 на каждом языке
 metric: 9 | страниц услуг с прямым ответом и FAQ

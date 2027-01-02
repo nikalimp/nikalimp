@@ -30,8 +30,8 @@ export default function CardPage() {
       <p className="mt-5 text-pretty leading-relaxed">Делаю личные и корпоративные сайты, которые находят поисковики и рекомендуют нейросети: ChatGPT, Алиса, GigaChat. Дизайн, разработка и GEO с {site.since} года — больше 100 сайтов.</p>
 
       <div className="mt-7 grid w-full grid-cols-2 gap-2">
-        <a href={site.telegram} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-foreground text-sm font-medium text-background hover:opacity-90"><Send className="size-4" />Telegram</a>
-        <a href={`tel:${site.phoneHref}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border text-sm font-medium hover:bg-accent"><Phone className="size-4" />Позвонить</a>
+        <a href={site.telegram} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1 rounded-lg bg-foreground text-sm font-medium text-background hover:opacity-90"><Send className="size-4" />Telegram</a>
+        <a href={`tel:${site.phoneHref}`} className="inline-flex h-11 items-center justify-center gap-1 rounded-lg border text-sm font-medium hover:bg-accent"><Phone className="size-4" />Позвонить</a>
       </div>
 
       <ul className="mt-6 w-full space-y-2 text-left">
@@ -40,7 +40,7 @@ export default function CardPage() {
             <a href={p.href} className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-brand/40">
               <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-bg text-brand"><p.icon className="size-5" /></span>
               <span className="min-w-0 flex-1"><span className="block font-medium">{p.label}</span><span className="block text-sm text-muted-foreground">{p.text}</span></span>
-              <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="size-4 text-muted-foreground" />
             </a>
           </li>
         ))}

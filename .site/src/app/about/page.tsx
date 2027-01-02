@@ -185,7 +185,7 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      <Cta offer="site" center />
+      <Cta offer="site" />
     </>
   );
 }

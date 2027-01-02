@@ -20,7 +20,7 @@ export function ServiceCard({ s }: { s: Service }) {
     <Link href={`/services/${s.slug}/`} className="card group flex flex-col rounded-xl border p-6 hover:border-foreground/20 hover:bg-accent">
       <div className="flex items-center justify-between">
         <Icon className="card-icon size-5 text-muted-foreground" />
-        <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+        <ArrowRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
       <p className="mt-4 font-semibold">{s.title}</p>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{s.short}</p>

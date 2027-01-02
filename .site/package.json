@@ -12,7 +12,7 @@
     "typograf:check": "node scripts/typograf.mjs --check",
     "anti-slop": "node scripts/anti-slop.mjs",
     "check": "npm run typograf:check && npm run test:php && npm run build && node scripts/check.mjs",
-    "test:php": "node --test scripts/php-endpoints.test.mjs",
+    "test:php": "node --test scripts/php-endpoints.test.mjs scripts/booking-calendar.test.mjs",
     "test:channels": "node --test scripts/channels-plan.test.mjs",
     "check:fast": "npm run typograf:check && npm run test:channels && npm run test:php && node --test scripts/lead-source.test.mjs scripts/analytics.test.mjs && tsc --noEmit",
     "compare:keep": "node scripts/compare-keep.mjs",

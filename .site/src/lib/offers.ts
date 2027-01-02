@@ -8,6 +8,8 @@ export type OfferFeature = {
 
 export type BundleItem = {
   title: string;
+  when: string; // когда подключаем в течение года
+  text: string;
   price: string;
   href: string;
 };
@@ -50,15 +52,18 @@ export const offers = {
   },
   bundle: {
     title: "Комплекс: новый сайт + рост на год",
+    months: 12,
+    // 250 000 ₽ / 12 = 20 833,33 ₽. Рассрочку оформляет банк-партнёр, его условия называем до договора.
+    monthlyPrice: "20 834 ₽",
     saving: "Выгода 100 000 ₽",
     price: "250 000 ₽",
     oldPrice: "350 000 ₽",
     items: [
-      { title: "Новый сайт", price: "150 000 ₽", href: "/services/website/" },
-      { title: "Администрирование на год", price: "100 000 ₽", href: "/services/website-support/" },
-      { title: "Контент-завод", price: "50 000 ₽", href: "/services/content-factory/" },
-      { title: "Коллекции", price: "30 000 ₽", href: "/services/collections/" },
-      { title: "Консультация", price: "20 000 ₽", href: "/services/consultation/" },
+      { title: "Консультация", when: "Старт", text: "Разбираем нишу и конкурентов, собираем план на год", price: "20 000 ₽", href: "/services/consultation/" },
+      { title: "Новый сайт", when: "1 месяц", text: "Страница на каждую услугу, понятная людям и нейросетям", price: "150 000 ₽", href: "/services/website/" },
+      { title: "Контент-завод", when: "2 месяц", text: "Запускаем блог: темы из запросов клиентов и автопубликация", price: "50 000 ₽", href: "/services/content-factory/" },
+      { title: "Коллекции", when: "3 месяц", text: "Добавляем справочник, который приводит людей по точным запросам", price: "30 000 ₽", href: "/services/collections/" },
+      { title: "Администрирование", when: "Весь год", text: "Следим за сайтом, вносим правки и показываем цифры в кабинете", price: "100 000 ₽", href: "/services/website-support/" },
     ] as BundleItem[],
   },
 };

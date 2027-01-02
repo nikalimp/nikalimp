@@ -391,14 +391,14 @@ export function ConsultationBanner() {
 
   return (
     <>
-      <div className="flex flex-col items-center gap-6 rounded-2xl border border-brand/30 bg-brand-bg/50 p-6 text-center sm:p-10">
+      <div className="flex flex-col items-center gap-6 text-center">
         <div className="max-w-xl space-y-2">
           <p className="font-mono text-xs uppercase tracking-wider text-brand">Онлайн-консультация · 30 минут</p>
-          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             Разберём ваш сайт и точки роста в нейросетях
-          </h3>
+          </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet или Telegram, покажем слабые места сайта, план работ и смету.
+            Выберите удобный день и слот в календаре — без лишней переписки. Созвонимся в Google Meet, покажем слабые места сайта, план работ и смету.
           </p>
         </div>
         <Button type="button" size="lg" className="h-auto min-h-11 max-w-full whitespace-normal py-2.5" onClick={() => { setOpen(true); analyticsGoal("booking_open"); }}>

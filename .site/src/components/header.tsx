@@ -7,11 +7,12 @@ import { Button } from "./ui/button";
 import { SiteSearch } from "./site-search";
 import { ConsultationButton } from "./booking-modal";
 import { NavLink } from "./nav-link";
-import { libraries, products, type Product } from "@/lib/products";
+import { cabinetProducts, libraries, openTools, products, type Product } from "@/lib/products";
 
-// Шапка — четыре пункта: Услуги ▾, Инструменты ▾ (продукты + библиотеки), Кейсы, Блог.
-// «О нас», «Контакты» и переключатель темы — в подвале и мобильном меню (решение Ника 10.12.2026).
+// Шапка — шесть пунктов: Услуги ▾, Продукты ▾ (кабинет и открытые инструменты), Библиотеки ▾, Новости, Кейсы, Блог.
+// «О нас», «Контакты» и переключатель темы — в подвале и мобильном меню. Подписи в меню — строго в одну строку.
 const navAfter = [
+  { href: "/digest/", label: "Новости" },
   { href: "/cases/", label: "Кейсы" },
   { href: "/blog/", label: "Блог" },
 ];
@@ -38,8 +39,8 @@ function ServicesMenu() {
           {services.map((s) => (
             <li key={s.slug}>
               <NavLink href={`/services/${s.slug}/`} className="group/p block rounded-md px-3 py-2 hover:bg-accent">
-                <span className="block text-foreground group-[.nav-active]/p:text-brand">{s.title}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{s.short}</span>
+                <span className="block truncate text-foreground group-[.nav-active]/p:text-brand">{s.title}</span>
+                <span className="mt-0.5 block truncate text-xs text-muted-foreground">{s.short}</span>
               </NavLink>
             </li>
           ))}
@@ -59,34 +60,53 @@ function ToolLink({ p }: { p: Product }) {
   return (
     <NavLink href={p.href} section className="group/p flex items-center gap-2.5 rounded-md px-2.5 py-1.5 hover:bg-accent">
       <Icon className="size-4 shrink-0 text-muted-foreground group-hover/p:text-foreground group-[.nav-active]/p:text-brand" />
-      <span className="text-foreground group-[.nav-active]/p:text-brand">{p.label}</span>
+      <span className="min-w-0 truncate text-foreground group-[.nav-active]/p:text-brand">{p.label}</span>
     </NavLink>
   );
 }
 
-// Мега-меню «Инструменты»: слева бесплатные продукты, справа библиотеки в две колонки
-function ToolsMenu() {
+const headCls = "mb-1.5 truncate px-2.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground";
+const allCls = "mt-2 flex items-center gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground";
+
+// «Продукты»: слева разделы кабинета, справа инструменты без регистрации
+function ProductsMenu() {
   return (
     <div className="group relative">
-      <NavLink href="/products/" section also={[...products, ...libraries].map((p) => p.href).concat("/libraries/")} className={triggerCls}>
-        Инструменты <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+      <NavLink href="/products/" section also={products.map((p) => p.href)} className={triggerCls}>
+        Продукты <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
       </NavLink>
-      <div className={`${panelCls} w-[min(720px,calc(100vw-2rem))]`}>
-        <div className="grid grid-cols-[1fr_2fr] gap-4 rounded-xl border bg-background p-4 shadow-lg">
+      <div className={`${panelCls} w-[min(480px,calc(100vw-2rem))]`}>
+        <div className="grid grid-cols-2 gap-4 rounded-xl border bg-background p-4 shadow-lg">
           <div>
-            <p className="mb-1.5 px-2.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Бесплатные продукты</p>
-            <ul>{products.map((p) => <li key={p.href}><ToolLink p={p} /></li>)}</ul>
-            <NavLink href="/products/" className="mt-2 flex items-center gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground">
+            <p className={headCls}>Личный кабинет</p>
+            <ul>{cabinetProducts.map((p) => <li key={p.href}><ToolLink p={p} /></li>)}</ul>
+          </div>
+          <div className="border-l pl-4">
+            <p className={headCls}>Без регистрации</p>
+            <ul>{openTools.map((p) => <li key={p.href}><ToolLink p={p} /></li>)}</ul>
+            <NavLink href="/products/" className={allCls}>
               Все продукты <ArrowRight className="size-3" />
             </NavLink>
           </div>
-          <div className="border-l pl-4">
-            <p className="mb-1.5 px-2.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Библиотеки</p>
-            <ul className="grid grid-cols-2">{libraries.map((p) => <li key={p.href}><ToolLink p={p} /></li>)}</ul>
-            <NavLink href="/libraries/" className="mt-2 flex items-center gap-1 px-2.5 text-xs text-muted-foreground hover:text-foreground">
-              Все библиотеки <ArrowRight className="size-3" />
-            </NavLink>
-          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// «Библиотеки»: одна колонка
+function LibrariesMenu() {
+  return (
+    <div className="group relative">
+      <NavLink href="/libraries/" section also={libraries.map((p) => p.href)} className={triggerCls}>
+        Библиотеки <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+      </NavLink>
+      <div className={`${panelCls} w-[min(270px,calc(100vw-2rem))]`}>
+        <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl border bg-background p-3 shadow-lg">
+          <ul>{libraries.map((p) => <li key={p.href}><ToolLink p={p} /></li>)}</ul>
+          <NavLink href="/libraries/" className={allCls}>
+            Все библиотеки <ArrowRight className="size-3" />
+          </NavLink>
         </div>
       </div>
     </div>
@@ -99,23 +119,24 @@ function MobileMenu() {
     <div className="border-b py-3">
       <p className="mb-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{title}</p>
       <ul>
-        {items.map((p) => <li key={p.href}><NavLink section href={p.href} className="block py-2 text-[15px]">{p.label}</NavLink></li>)}
+        {items.map((p) => <li key={p.href}><NavLink section href={p.href} className="block truncate py-2 text-[15px]">{p.label}</NavLink></li>)}
         <li><NavLink href={all.href} className="block py-2 text-[15px] text-muted-foreground">{all.label}</NavLink></li>
       </ul>
     </div>
   );
   return (
-    <details className="group/m md:hidden">
+    <details className="group/m lg:hidden">
       <summary aria-label="Открыть меню" className="inline-flex size-9 cursor-pointer list-none items-center justify-center rounded-md hover:bg-accent [&::-webkit-details-marker]:hidden">
         <Menu className="size-5 group-open/m:hidden" />
         <X className="hidden size-5 group-open/m:block" />
       </summary>
       <div className="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background px-4 pb-6 pt-2 shadow-lg">
         <ul className="border-b py-3">
-          {mobileLinks.map((n) => <li key={n.href}><NavLink section href={n.href} className="block py-2 text-[15px]">{n.label}</NavLink></li>)}
+          {mobileLinks.map((n) => <li key={n.href}><NavLink section href={n.href} className="block truncate py-2 text-[15px]">{n.label}</NavLink></li>)}
         </ul>
         {group("Услуги", services.map((s) => ({ href: `/services/${s.slug}/`, label: s.title })), { href: "/services/", label: "Все услуги" })}
-        {group("Бесплатные продукты", products, { href: "/products/", label: "Все продукты" })}
+        {group("Продукты в личном кабинете", cabinetProducts, { href: "/products/", label: "Все продукты" })}
+        {group("Инструменты без регистрации", openTools, { href: "/products/", label: "Все инструменты" })}
         {group("Библиотеки", libraries, { href: "/libraries/", label: "Все библиотеки" })}
         <div className="mt-5 flex flex-col gap-2">
           <Button asChild size="lg"><a href="https://cabinet.nikalimp.ru/"><User className="size-4" />Личный кабинет</a></Button>
@@ -130,14 +151,15 @@ function MobileMenu() {
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <Container className="grid h-14 grid-cols-[1fr_auto] items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
+      <Container className="grid h-14 grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="flex items-center gap-2 justify-self-start font-semibold tracking-tight">
           <img src="/avatar.webp" alt={site.person} width={28} height={28} className="size-7 shrink-0 rounded-full object-cover shadow-[0_1px_3px_rgb(0_0_0/0.18)]" />
           {site.name}
         </Link>
-        <nav aria-label="Основное меню" className="hidden items-center justify-center gap-5 text-sm text-muted-foreground md:flex lg:gap-7">
+        <nav aria-label="Основное меню" className="hidden items-center justify-center gap-5 text-sm text-muted-foreground lg:flex">
           <ServicesMenu />
-          <ToolsMenu />
+          <ProductsMenu />
+          <LibrariesMenu />
           {navAfter.map((n) => (
             <NavLink key={n.href} href={n.href} section className="hover:text-foreground">{n.label}</NavLink>
           ))}

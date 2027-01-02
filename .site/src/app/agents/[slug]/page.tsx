@@ -118,7 +118,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ sl
                       </div>
                       <p className="mt-2 flex-1 text-sm text-muted-foreground">{p.short}</p>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand">
-                        Инструкция по установке<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                        Инструкция по установке<ArrowRight className="size-3" />
                       </span>
                     </Link>
                   </li>

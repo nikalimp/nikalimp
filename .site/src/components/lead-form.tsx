@@ -89,10 +89,10 @@ export function LeadForm({ offer, siteUrl = "", defaultTask = "", compact = fals
           <span>Согласен на <a href="/consent/" className="underline underline-offset-4">обработку персональных данных</a> по <a href="/privacy-policy/" className="underline underline-offset-4">политике конфиденциальности</a></span>
         </label>
         <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
-          <button type="submit" disabled={state === "sending"} className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-6 font-medium hover:opacity-90 disabled:opacity-60 ${dark ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
+          <button type="submit" disabled={state === "sending"} className={`inline-flex h-11 items-center justify-center gap-1 rounded-lg px-6 font-medium hover:opacity-90 disabled:opacity-60 ${dark ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
             {state === "sending" ? <><Loader2 className="size-4 animate-spin" />Отправляю…</> : <>{o.button}<ArrowRight className="size-4" /></>}
           </button>
-          <a href={site.telegram} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-medium ${dark ? "border-background/30 hover:bg-background/10" : "bg-background hover:bg-accent"}`}><Send className="size-4" />Или напишите в Telegram</a>
+          <a href={site.telegram} target="_blank" rel="noopener" className={`inline-flex h-11 items-center justify-center gap-1 rounded-lg border px-5 text-sm font-medium ${dark ? "border-background/30 hover:bg-background/10" : "bg-background hover:bg-accent"}`}><Send className="size-4" />Или напишите в Telegram</a>
         </div>
         {state === "error" && <p role="alert" className="text-sm text-red-600 dark:text-red-400 sm:col-span-2">{error}. Напишите мне в <a href={site.telegram} target="_blank" rel="noopener" className="underline">Telegram</a> — так точно не потеряется.</p>}
       </form>

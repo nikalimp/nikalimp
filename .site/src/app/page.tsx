@@ -1,17 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BarChart3,
-  Check,
-  Factory,
-  Globe,
-  Layers,
-  LayoutDashboard,
-  MessageSquare,
-  Palette,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getCaseStudies } from "@/lib/case-studies";
 import { getDigests } from "@/lib/digests";
 import { formatDate, getPosts } from "@/lib/posts";
@@ -25,26 +14,17 @@ import { ShowAll } from "@/components/show-all";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { AccountPreview } from "@/components/account-preview";
 import { HeroSiteForm } from "@/components/hero-site-form";
-import { PositioningSection } from "@/components/positioning-section";
+import { BundleSection } from "@/components/bundle-section";
+import { ConsultationBanner } from "@/components/booking-modal";
+import { GrowthRoadmap } from "@/components/growth-roadmap";
 import { Container, Eyebrow, Section } from "@/components/container";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
 import { Cta } from "@/components/cta";
-import { SupportBillingToggle } from "@/components/support-billing-toggle";
+import { SupportPlans } from "@/components/support-plans";
 import { site } from "@/lib/site";
 
 export const metadata = { authors: [{ name: site.person }] };
-
-const featureIcons = {
-  design: Palette,
-  geo: Globe,
-  admin: LayoutDashboard,
-  analytics: BarChart3,
-  support: ShieldCheck,
-  factory: Factory,
-  collections: Layers,
-  consultation: MessageSquare,
-};
 
 const faq = [
   { q: "Сколько стоит новый сайт?", a: `Новый AI-ready сайт под ключ стоит ${offers.website.price}: эксклюзивный дизайн, структура под спрос, разметка Schema.org, llms.txt и запуск на хостинге в РФ. Срок — 2⁠–⁠4 недели.` },
@@ -63,14 +43,6 @@ const eyebrowTips = [
   { label: "GEO", href: "/glossary/geo/", tip: "Generative Engine Optimization: упоминания и рекомендации в ответах нейросетей" },
   { label: "AEO", href: "/glossary/aeo/", tip: "Answer Engine Optimization: попадание в быстрые ответы поиска и голосовых помощников" },
 ];
-
-const GROWTH_TIMELINE = [
-  { period: "1 месяц", title: "Фундамент и индексация", text: "Запуск AI-Ready сайта, подключение Вебмастера, Search Console, Метрики и первых страниц под спрос." },
-  { period: "2⁠–⁠3 месяц", title: "Первые сигналы в ИИ", text: "Сайт индексируется, появляются первые упоминания по брендовым и узким коммерческим запросам." },
-  { period: "4⁠–⁠6 месяц", title: "Рост доли и заявок", text: "Регулярный контент-завод и внешние упоминания выводят бизнес в ответы нейросетей и топ поиска." },
-  { period: "6+ месяцев", title: "Накопительный эффект", text: "Каждая новая статья и кейс усиливают домен: стоимость заявки падает, а органика растёт без рекламы." },
-];
-
 
 const caseStudies = getCaseStudies();
 const [latest, ...earlier] = cases;
@@ -132,124 +104,30 @@ export default function Home() {
         <LogoMarquee />
       </Section>
 
-      {/* 2. Секция про сайты: выбор типа сайта + преимущества администрирования */}
-      <Section id="sites" className="scroll-mt-14 border-t">
+      {/* 2. Комплекс на год и два способа оплаты */}
+      <BundleSection />
+
+      {/* 3. Консультация: голубой фон у всей секции */}
+      <Section id="consultation" className="scroll-mt-14 border-t bg-brand-bg">
         <Container>
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>Разработка</Eyebrow>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              AI-native сайты для людей и нейросетей
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Каждый сайт собран так, чтобы его понимали и клиенты, и ChatGPT с Алисой AI. Выберите формат под вашу задачу.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-4 text-left md:grid-cols-2">
-            <article className="card group relative flex h-full flex-col rounded-xl border bg-background p-6">
-              <p className="text-lg font-semibold">
-                <Link href={offers.website.href} className="after:absolute after:inset-0 after:rounded-xl">
-                  {offers.website.title}
-                </Link>{" "}
-                <span className="text-muted-foreground">{offers.website.audience}</span>
-              </p>
-              <ul className="offer-tips relative z-10 mt-4 flex flex-1 flex-wrap content-start gap-2" aria-label="Что внутри">
-                {offers.website.features.map((f, i) => {
-                  const Icon = featureIcons[f.icon];
-                  const id = `offer-${f.icon}-${i}`;
-                  return (
-                    <li key={f.label} className="tip">
-                      <span
-                        tabIndex={0}
-                        aria-describedby={id}
-                        className="inline-flex cursor-help items-center gap-1.5 rounded-md border bg-card px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Icon className="size-4 text-brand" />
-                        {f.label}
-                      </span>
-                      <span role="tooltip" id={id} className="tip-body">
-                        {f.tip}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-5 flex items-center justify-between border-t pt-4 text-2xl font-semibold tracking-tight tabular-nums">
-                {offers.website.price}
-                <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
-              </p>
-            </article>
-
-            <article className="border-beam flex h-full flex-col rounded-xl border border-brand/40 bg-brand-bg p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-lg font-semibold">{offers.bundle.title}</p>
-                <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-brand">{offers.bundle.saving}</span>
-              </div>
-              <ul className="mt-4 flex-1 space-y-2 text-sm" aria-label="Состав комплекса">
-                {offers.bundle.items.map((item) => (
-                  <li key={item.title} className="flex items-center justify-between gap-3">
-                    <Link href={item.href} className="inline-flex items-center gap-2 hover:text-brand">
-                      <Check className="size-4 shrink-0 text-brand" />
-                      <span>{item.title}</span>
-                    </Link>
-                    <span className="shrink-0 tabular-nums text-muted-foreground">{item.price}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-brand/20 pt-4">
-                <p className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight tabular-nums">
-                  {offers.bundle.price}
-                  <s className="text-base font-normal text-muted-foreground decoration-2">{offers.bundle.oldPrice}</s>
-                </p>
-                <Button asChild size="sm">
-                  <Link href="/brief/">
-                    Получить план и смету <ArrowRight />
-                  </Link>
-                </Button>
-              </div>
-            </article>
-          </div>
-
-          <div className="mt-8 text-center">
-            <Button asChild variant="outline">
-              <Link href="/services/">
-                Все услуги <ArrowRight />
-              </Link>
-            </Button>
-          </div>
+          <ConsultationBanner />
         </Container>
       </Section>
 
-      <PositioningSection />
-
-      <Section id="support" className="scroll-mt-14 border-t bg-card">
+      {/* 4. Администрирование: план на 12 месяцев, затем оплата и запись на звонок */}
+      <Section id="support" className="scroll-mt-14 border-t">
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             <Eyebrow>Администрирование</Eyebrow>
             <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              Сайт с администрированием: каждый месяц видно, что он приносит
+              Сайт растёт весь год, а вы видите это в кабинете
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Мы отказываемся от мертворождённых сайтов «для галочки» и работаем только с проектами, где сайт стабильно растит присутствие в интернете и с каждым месяцем приводит больше бесплатных заявок.
+              Мы не делаем сайты «для галочки». После запуска ведём проект по плану: каждый этап добавляет новый источник трафика, а результат виден в цифрах.
             </p>
-            <SupportBillingToggle compact className="mt-8" />
           </div>
-
-          <ol className="mt-10 grid gap-10 rounded-2xl border bg-background p-5 sm:p-6 lg:grid-cols-4 lg:gap-9">
-            {GROWTH_TIMELINE.map((stage, index) => (
-              <li key={stage.period} className="relative">
-                <p className="font-mono text-xs font-semibold text-brand">{stage.period}</p>
-                <p className="mt-2 font-semibold">{stage.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{stage.text}</p>
-                {index < GROWTH_TIMELINE.length - 1 && (
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="absolute -bottom-7 left-1/2 size-4 -translate-x-1/2 rotate-90 text-brand lg:top-1 lg:-right-6 lg:bottom-auto lg:left-auto lg:translate-x-0 lg:rotate-0"
-                  />
-                )}
-              </li>
-            ))}
-          </ol>
+          <GrowthRoadmap className="mt-12" />
+          <SupportPlans moreLink className="mx-auto mt-14 max-w-4xl" />
         </Container>
       </Section>
 
@@ -361,8 +239,8 @@ export default function Home() {
         </Container>
       </Section>
 
-      {/* 8. Лид-магнит с формой заявки */}
-      <Cta offer="site" center />
+      {/* 8. Лид-магнит: аудит в личном кабинете */}
+      <Cta offer="site" />
     </>
   );
 }

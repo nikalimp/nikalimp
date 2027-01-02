@@ -139,7 +139,7 @@ export default async function RecommendationDetailPage({ params }: { params: Pro
                       <span className="mt-1.5 font-semibold leading-snug group-hover:text-brand">{item.title}</span>
                       <span className="mt-1.5 flex-1 text-xs text-muted-foreground">{item.short}</span>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand">
-                        Открыть<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                        Открыть<ArrowRight className="size-3" />
                       </span>
                     </Link>
                   </li>
